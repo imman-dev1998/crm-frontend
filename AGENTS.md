@@ -21,11 +21,18 @@
 
 ## Source of Truth
 
+- [MVP requirements and acceptance criteria](docs/requirements.md)
+- [Approved MVP decisions](docs/requirements-analysis.md#9-original-findings-and-approved-mvp-decisions)
+- [Approved architecture](docs/architecture.md) and [ADR-01 through ADR-20](docs/decisions.md)
+
+Original references:
+
 - docs/references/relay-crm.html
 - docs/references/relay-crm-documentation.pdf
 
-Preserve the original prototype's UI/UX, functional
-requirements, business rules and system workflows.
+Preserve the original prototype's UI/UX, functional requirements,
+business rules and workflows except where approved MVP decisions
+explicitly supersede prototype behavior.
 
 Do not modify original reference files.
 
@@ -34,13 +41,21 @@ Do not invent functionality.
 
 ## Technical Direction
 
-- Angular SPA.
+- Angular 22.x SPA in a single workspace at the repository root.
 - Client-side rendering.
 - TypeScript strict mode.
 - Standalone components.
 - Feature-based architecture.
-- Angular Router.
-- SCSS.
+- Angular Router: eager Pipeline, lazy secondary screens, dialogs for records.
+- Angular Signals with one shared CRM store and focused feature actions.
+- Typed Reactive Forms with shared validation and domain rules.
+- Angular Material with a custom SCSS theme. Prefer prebuilt components
+  and supported theming APIs. Use CDK for drag and drop, native CSS for
+  charts and the prototype SVG icons.
+- Isolate fictional seed data and versioned LocalStorage behind the
+  local CRM repository and storage adapter. Leave prototype storage untouched.
+- Vitest and Angular TestBed for unit and integration tests; Playwright
+  for browser workflows.
 
 Additional architectural decisions require human approval.
 

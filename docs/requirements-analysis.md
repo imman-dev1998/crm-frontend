@@ -1,6 +1,7 @@
 # Relay CRM — Functional and Requirements Analysis
 
-**Status:** Requirements analysis approved; [MVP decisions](#9-original-findings-and-approved-mvp-decisions) recorded. C24 limits pending agreement.  
+**Status:** Requirements analysis approved; [MVP decisions](#9-original-findings-and-approved-mvp-decisions) recorded. Validation limits, forecast rounding and Pipeline activity scope are resolved.
+
 **Target:** Independent Angular Single Page Application (SPA)  
 **Scope:** CRM frontend with fictional mock data and simulated assistance  
 **Implementation:** Not started
@@ -916,6 +917,8 @@ Won and Lost opportunities are excluded.
 
 #### Weighted forecast
 
+The formula below describes the original prototype. For the MVP, round each open opportunity’s weighted value half-up to cents **before** summing (C13, C16).
+
 $$
 \text{Forecast}=
 \sum_{\text{open opportunities}}
@@ -942,7 +945,7 @@ If there are no closed opportunities, the displayed result is a dash rather than
 | Activities due | Pending activities due today or earlier |
 | Monthly forecast | Weighted open values grouped by expected close month |
 
-The prototype uses USD, displays monetary values rounded to whole dollars and permits monetary inputs with two decimal places.
+The prototype uses USD, displays monetary values rounded to whole dollars and permits monetary inputs with two decimal places. The MVP instead stores integer cents and displays two decimal places. The Pipeline due count uses only activities linked to matching opportunities; global notifications use all due work (C10, C12).
 
 **Won value is an opportunity estimate, not recognized revenue, invoiced revenue or collected payment.**
 
@@ -1180,7 +1183,7 @@ It resets CRM records, settings, audit history and assistant history.
 
 ## 9. Original findings and approved MVP decisions
 
-The findings describe the original prototype or questions raised during review. The **MVP decision** column takes precedence over conflicting prototype behavior and earlier descriptions. Deferred features are not part of the MVP. C24 requires further agreement on the limits themselves.
+The findings describe the original prototype or questions raised during review. The **MVP decision** column takes precedence over conflicting prototype behavior and earlier descriptions. Deferred features are not part of the MVP. The approved clarifications are recorded under C10, C12, C13, C16 and C24.
 
 ### 9.1 High-priority business decisions
 
@@ -1200,13 +1203,13 @@ The findings describe the original prototype or questions raised during review. 
 | ID | Finding | Existing behavior | MVP decision |
 |---|---|---|---|
 | C09 | Board versus open opportunities | Default board includes Won, while open totals exclude Won and Lost. | Show all five stages on the default board. Exclude Won and Lost from open-pipeline totals. |
-| C10 | Filtered KPI behavior | Pipeline, Leads and Activities indicators remain global when their record lists are filtered. Reports indicators are filtered. | Make KPIs reflect active filters consistently. |
+| C10 | Filtered KPI behavior | Pipeline, Leads and Activities indicators remain global when their record lists are filtered. Reports indicators are filtered. | Make KPIs reflect active filters consistently. For the Pipeline due KPI, count only pending activities due today or earlier linked to opportunities matching the active Pipeline filters. Exclude general activities. |
 | C11 | Team navigation | A salesperson's open-pipeline shortcut also displays Won opportunities. | Open the selected salesperson's pipeline with both Won and Lost excluded. |
-| C12 | Due activity navigation | The notification count represents overdue and due-today activities, but clicking it displays all pending activities. | Show only pending activities that are overdue or due today when the user clicks the notification. |
-| C13 | CSV forecast interpretation | CSV includes closed opportunities and calculates their weighted amounts, while dashboard forecasts exclude closed opportunities. | Export the selected records. Apply forecast weighting only to open opportunities. |
+| C12 | Due activity navigation | The notification count represents overdue and due-today activities, but clicking it displays all pending activities. | Show only pending activities that are overdue or due today when the user clicks the notification. The global notification count and destination list are independent of Pipeline filters and include due general activities. |
+| C13 | CSV forecast interpretation | CSV includes closed opportunities and calculates their weighted amounts, while dashboard forecasts exclude closed opportunities. | Export the selected records. Apply forecast weighting only to open opportunities. Use each opportunity’s half-up rounded weighted cents from C16 for CSV rows and all forecast totals. |
 | C14 | Lead score scale | Scores are displayed out of 100, capped at 99, but currently cannot exceed 95. | Keep the existing scoring formula. Its achievable maximum is 95. |
 | C15 | Unassigned performance | Unassigned opportunities contribute to global totals but have no corresponding salesperson performance row. | Include an Unassigned row in salesperson performance reporting. |
-| C16 | Currency precision | Monetary records accept cents, but displayed totals round to whole dollars. | Preserve and display monetary values to two decimal places. |
+| C16 | Currency precision | Monetary records accept cents, but displayed totals round to whole dollars. | Store USD as integer cents and display two decimals. Round each open opportunity’s weighted forecast to the nearest cent, half-up, then sum those cents consistently in dashboards, reports and CSV exports. |
 
 ### 9.3 Workflow and validation gaps
 
@@ -1219,7 +1222,7 @@ The findings describe the original prototype or questions raised during review. 
 | C21 | Whether pending activities should remain open when an opportunity closes. | Keep pending activities open when an opportunity closes and warn the user. |
 | C22 | Whether communications already linked to an opportunity should change when its contact is reassigned. | Preserve historical communications when the opportunity's contact changes. Do not rewrite them. |
 | C23 | Whether phone numbers require format validation. | Use permissive international phone validation, not a country-specific format. |
-| C24 | Whether opportunity values and text fields require maximum limits. | **Limits pending agreement.** Define and document explicit numeric and text length limits once agreed. Do not invent thresholds. |
+| C24 | Whether opportunity values and text fields require maximum limits. | Maximum characters: names, company names and titles 150; email 254; phone 32; subjects 200; notes, descriptions and messages 5,000. Monetary inputs: $0.00–$999,999,999.99 inclusive, up to two decimals. Retain probability and all other validation rules. |
 | C25 | Whether closing or cancelling a modified form requires an unsaved-changes warning. | Warn before discarding modified forms with unsaved changes. |
 | C26 | Whether activity classifications should refresh automatically when the local date changes. | Recalculate activity classifications when the local date changes or the application regains focus. |
 
@@ -1343,11 +1346,11 @@ The following requirements come directly from [AGENTS.md](../AGENTS.md):
 | Backend | Separate repository |
 | Containers | Not permitted |
 
-### 11.2 Recommended feature boundaries — not yet approved
+### 11.2 Approved feature boundaries
 
-C37 approves routes for main modules and dialogs for record details. The specific paths below and the feature architecture remain recommendations.
+C37, ADR-04 and ADR-05 establish the [approved routing model](./architecture.md#2-workspace-routes-and-components): routes for main modules and dialogs for record details.
 
-| Feature | Suggested route |
+| Feature | Route |
 |---|---|
 | Overview | `/overview` |
 | Leads | `/leads` |
@@ -1360,9 +1363,9 @@ C37 approves routes for main modules and dialogs for record details. The specifi
 | Settings | `/settings` |
 | AI Assistant | Global panel, no dedicated route |
 
-**Recommendation:** Redirect the application root to `/pipeline` to preserve the prototype's initial screen.
+Redirect the application root to `/pipeline` to preserve the prototype's initial screen.
 
-### 11.3 Recommended separation of responsibilities
+### 11.3 Approved separation of responsibilities
 
 | Responsibility | Purpose |
 |---|---|
@@ -1377,9 +1380,7 @@ Business calculations should have one authoritative implementation shared across
 
 For example, Overview, Pipeline, Reports and AI Assistant should not independently implement different weighted forecast calculations.
 
-This recommendation does not prescribe a state-management library, UI library or persistence abstraction.
-
-Those remain architectural decisions requiring review.
+The [approved decisions](./decisions.md) specify Signals and a shared CRM store, Angular Material with custom SCSS, CDK drag and drop, and a local repository with a storage adapter.
 
 ### 11.4 Recommended implementation sequence
 
@@ -1439,10 +1440,10 @@ Relay CRM is a well-defined CRM-only frontend prototype with a complete core opp
 - The assistant can be reproduced without external AI services.
 - The existing interface can be preserved without introducing ERP functionality.
 
-#### Remaining decisions before implementation
+#### Approval boundary
 
-- **C24:** Agree on numeric and text length limits for the relevant fields before implementing those validations.
-- **Architecture:** Review the proposed Angular feature boundaries and other architectural choices separately. Requirements approval does not authorize project initialization or implementation.
+- **MVP rules resolved:** See [requirements](./requirements.md) for the approved limits, per-opportunity rounding and Pipeline activity scope, with boundary scenarios AC-23–AC-26.
+- **Architecture approved:** [ADR-01 through ADR-20](./decisions.md) establish the [frontend architecture](./architecture.md). The implementation sequence remains a recommendation.
 
 ---
 

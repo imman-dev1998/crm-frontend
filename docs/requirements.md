@@ -4,7 +4,7 @@
 
 ## 1. Authority and traceability
 
-The [approved requirements analysis](./requirements-analysis.md) is the baseline. Its [Section 9 decisions](./requirements-analysis.md#9-original-findings-and-approved-mvp-decisions) (C01–C38) take precedence where they change prototype behavior. C24 leaves specific limits open. Architecture recommendations, example route paths and suggested implementation phases are not approvals.
+The [approved requirements analysis](./requirements-analysis.md) is the baseline. Its [Section 9 decisions](./requirements-analysis.md#9-original-findings-and-approved-mvp-decisions) (C01–C38) take precedence where they change prototype behavior. The approved clarifications on validation, rounding and activity counts are recorded in Section 8. The [architecture](./architecture.md) and [ADR-01 through ADR-20](./decisions.md) define the approved technical direction.
 
 | Source | How to read the references below |
 |---|---|
@@ -41,7 +41,7 @@ Sources: [HTML layout](./references/relay-crm.html#L15), [initial state](./refer
 | FR-NAV-01 | Start a fresh visit on Pipeline in board view. Provide sidebar navigation to the nine screens below, current-screen indication, workspace breadcrumb, demo avatar, activity notification and assistant toggle. |
 | FR-NAV-02 | Route main screens with Angular Router. Open record details and forms in dialogs. On refresh retain the routed module, not temporary filters. Do not require record URLs (C36–C37). |
 | FR-NAV-03 | Provide live case-insensitive search, immediate filters, ascending/descending sorting on supported columns, empty states and links to related records where shown in the prototype. |
-| FR-NAV-04 | Show pending activity count in navigation, overdue plus due-today pending count on the notification, and Open plus Unread count for Inbox. Clicking the notification shows only the activities counted there (C12). |
+| FR-NAV-04 | Show pending activity count in navigation, overdue plus due-today pending count on the notification, and Open plus Unread count for Inbox. The notification count and its destination list include all due pending activities, including general activities, regardless of Pipeline filters (C12). |
 | FR-NAV-05 | Provide form save/cancel, inline validation feedback, success/error notifications and confirmation dialogs for destructive actions. Warn before discarding unsaved edits (C25). |
 
 ### Overview
@@ -69,7 +69,7 @@ Sources: [PDF pp. 2, 4](./references/relay-crm-documentation.pdf#page=4), [board
 
 | ID | Required behavior |
 |---|---|
-| FR-PIPE-01 | Provide Kanban and sortable list views, search, stage and owner filters, and open value, weighted forecast, open count and due activity count. Show all five stages by default, including Lost. Display counts and value totals per visible lane (C09). |
+| FR-PIPE-01 | Provide Kanban and sortable list views, search, stage and owner filters, and open value, weighted forecast, open count and a due activity count limited to activities linked to matching opportunities (BR-17). Show all five stages by default, including Lost. Display counts and value totals per visible lane (C09). |
 | FR-PIPE-02 | Show title, company, expected value, probability bar and percentage, owner avatar, expected close, priority and earliest pending activity on each card. Indicate overdue work or no planned activity. |
 | FR-PIPE-03 | Create opportunities directly, from a contact, through conversion or from a non-Lost lane. Edit title, contact, owner, stage, probability, value, expected close, priority, source, notes and applicable loss reason. |
 | FR-PIPE-04 | Apply the same stage rules through drag and drop, detail actions and editing. Provide loss-reason entry, closing, reopening and guarded deletion. |
@@ -111,7 +111,7 @@ Sources: [PDF p. 3](./references/relay-crm-documentation.pdf#page=3), [reports](
 |---|---|
 | FR-REP-01 | Filter by salesperson. Show open value, weighted forecast, won value, win rate, weighted forecast by expected closing month and counts for all five stages. |
 | FR-REP-02 | Show salesperson, team, open count, open value, forecast, won value and win rate. Include an Unassigned row so unowned opportunities are represented (C15). |
-| FR-REP-03 | Export selected opportunity records to CSV with opportunity, company, owner, stage, value USD, probability, weighted USD and expected close date. Include selected closed records without applying forecast weighting to them (C13). |
+| FR-REP-03 | Export selected opportunity records to CSV with opportunity, company, owner, stage, value USD, probability, weighted USD and expected close date. Use the per-opportunity rounded amount from BR-15 for each open row. Include selected closed records without applying forecast weighting to them (C13). |
 
 ### Inbox
 
@@ -172,10 +172,10 @@ Sources: [PDF pp. 2–3](./references/relay-crm-documentation.pdf#page=3), [calc
 | ID | Rule |
 |---|---|
 | BR-14 | Recalculate indicators from current records under the active filters. An open opportunity is New, Qualified or Proposal. Open count and value exclude Won and Lost even when both appear on the board (C09–C10). |
-| BR-15 | Weighted forecast = sum of each open opportunity's expected value × probability ÷ 100. Group monthly forecasts by expected closing month. Use the same open-only weighting in CSV (C13). |
+| BR-15 | For each matching open opportunity, multiply its expected value in cents by its integer probability percentage, divide by 100 and round to the nearest whole cent, half-up (0.5 cent rounds to 1 cent). Sum the rounded cents, never the unrounded products. Reuse the same amounts for Overview, Pipeline, Reports, assistant summaries and CSV rows. Group monthly amounts by expected closing month (C13, C16). |
 | BR-16 | Won value = sum of Won estimates. Win rate = Won count ÷ (Won count + Lost count) × 100, rounded to a whole percent. Show a dash when there are no closed opportunities. |
-| BR-17 | Active lead value excludes Converted and Archived. Due work includes only Pending activities due today or earlier. |
-| BR-18 | Preserve USD amounts to cents and display monetary values with two decimal places, including totals and estimates (C16). |
+| BR-17 | Active lead value excludes Converted and Archived. Due work means Pending and due today or earlier. The Pipeline KPI counts each such activity linked to an opportunity matching the active search, stage and owner filters. Exclude unlinked activities even without filters. Do not impose an extra open-stage filter. Global notifications count all due work independently of Pipeline filters (C10, C12). |
+| BR-18 | Store USD amounts as integer cents. Display monetary values, estimates and totals with two decimal places. VAL-04 limits individual inputs, not aggregate totals (C16, C24). |
 
 ### Form validation
 
@@ -186,11 +186,11 @@ Sources: [PDF pp. 2–3, 5](./references/relay-crm-documentation.pdf#page=5), [f
 | VAL-01 | Trim submitted text. Reject blank required fields, show validation feedback and do not save invalid records. Warn before discarding modified, unsaved forms (C25). |
 | VAL-02 | Require company and name for contacts. Email is optional; when present require valid format and case-insensitive uniqueness among other contacts. Phone is optional; validate permissively for international formats, not a single country (C23). |
 | VAL-03 | Require salesperson full name, valid email unique among other salespeople ignoring case, and team. Roles: Sales Representative or Sales Manager. |
-| VAL-04 | Require a lead or opportunity title, existing contact and finite nonnegative USD value with up to two decimal places. Conversion requires an opportunity title, nonnegative value and expected close date. |
+| VAL-04 | Require a lead or opportunity title, an existing contact and a finite USD amount. Conversion requires an opportunity title, value and expected close date. All monetary inputs must be $0.00–$999,999,999.99 inclusive, with up to two decimal places. Reject excess precision rather than rounding submitted amounts (C24). |
 | VAL-05 | Require integer opportunity probability from 0 to 100 and an expected close date. Accept past expected dates and flag them as overdue. Reject Lost without a nonblank reason (C19). |
 | VAL-06 | Require activity title and due date. Accept past, present and future dates (C20). |
 | VAL-07 | Require a subject and nonblank message for communications, or subject and request details for handoffs. |
-| VAL-08 | Additional numeric and text length limits require agreement under C24. Do not infer thresholds from sample data. Existing bounds in VAL-04 and VAL-05 remain in force. |
+| VAL-08 | Maximum characters per field (C24): names, company names and titles **150**; email **254**; phone **32**; subjects **200**; notes, descriptions and messages **5,000**. Apply these limits alongside VAL-01–VAL-07, including existing format, uniqueness, required-field and probability rules. |
 
 ## 5. User workflows
 
@@ -246,18 +246,26 @@ These are verification scenarios, not test results. Use a fresh fictional datase
 | AC-13 | Log a note against an opportunity, then change its contact. Log a manual inquiry and open an incoming Unread inquiry. | The note retains its original contact. Manual inquiry is Logged. Incoming inquiry becomes Read and the Inbox badge updates. | WF-05, FR-IN-01, BR-05, BR-11, VAL-07 |
 | AC-14 | Request a generic draft with closed deals present, then ask about a company with multiple matches. Cancel the draft; try a Guided form. | Generic suggestions omit closed deals. Ambiguity prompts selection. Cancellation creates no communication. Guided actions open reviewable forms; confirmed email is logged locally only. | OBJ-03, WF-06, FR-AI-01–FR-AI-05, BR-13, SCP-03 |
 | AC-15 | Confirm a human request, rename its salesperson and resolve the request in Inbox. | The handoff retains the salesperson ID and original displayed name. Open changes to Resolved. No person is notified; no reassignment or reopening is offered. | WF-07, FR-IN-02, BR-12, SCP-04 |
-| AC-16 | Submit negative values, a fractional or out-of-range probability, missing required data or whitespace-only subjects. Try to discard unsaved edits. | Invalid submissions show feedback and save nothing. Discarding modified data triggers a warning. Zero monetary value is allowed. Additional C24 boundaries await agreement. | FR-NAV-05, VAL-01–VAL-08 |
+| AC-16 | Submit negative values, a fractional or out-of-range probability, missing required data or whitespace-only subjects. Try to discard unsaved edits. | Invalid submissions show feedback and save nothing. Discarding modified data triggers a warning. Zero monetary value is allowed. See AC-23 and AC-24 for the approved boundaries. | FR-NAV-05, VAL-01–VAL-08 |
 | AC-17 | Reload after changes to records, preferences and chat. Export JSON, cancel reset, then confirm reset. | Reload retains persistent data. The backup contains the full local dataset. Cancel preserves changes. Confirm restores fictional defaults, including initial chat and empty audit history. The prototype key is unchanged. | WF-09, FR-SET-01, FR-SET-02, NFR-06–NFR-08 |
 | AC-18 | Test unavailable storage separately from an invalid stored Angular dataset. | Unavailable storage shows a session-only warning and permits in-memory use. Invalid data shows an error and remains untouched unless reset is confirmed. | NFR-06, NFR-07, FR-SET-02 |
 | AC-19 | Review desktop, tablet and phone widths, keyboard focus, board/list switching, linked dialogs and assistant input. | Layout follows the specified breakpoints. Wide tables and lanes remain scrollable. Focus and labels are available. Enter sends and Shift+Enter adds a line break. | FR-NAV-01, FR-PIPE-01, FR-PIPE-02, FR-AI-01, NFR-03–NFR-05 |
 | AC-20 | Review the delivered frontend and run applicable build and test commands in the approved environment. | The SPA works with fictional data without backend or external assistant services. Technical constraints are met and actual verification outcomes are recorded. | SCP-01, SCP-03, SCP-05, NFR-01, NFR-02, NFR-09, NFR-10 |
 | AC-21 | Inspect Overview with more than five due activities and four open deals. Open a related contact, opportunity and task. Try deleting an opportunity linked only to a completed activity or communication. | Overview limits and orders both lists as specified. Related records open correctly. Either link blocks deletion even without a converted lead. | FR-OV-02, FR-CON-02, FR-PIPE-05, BR-09 |
 | AC-22 | Exceed 100 audit entries and 60 assistant messages, then reload with storage available. | The latest 100 audit entries and 60 messages remain. Settings shows the latest 10 audit entries. | FR-SET-01, NFR-08 |
+| AC-23 | For each text category in VAL-08, submit otherwise valid values at its maximum and one character over: 150/151, 254/255, 32/33, 200/201 and 5,000/5,001 respectively. | Accept each maximum. Reject each over-limit value with feedback and no save. Optional fields remain optional and format checks still apply. | VAL-01–VAL-03, VAL-07, VAL-08 |
+| AC-24 | Enter $0.00, $1.2 and $999,999,999.99 in lead, opportunity and conversion forms. Try −$0.01, $1,000,000,000.00 and $1.001. | Store valid amounts as 0, 120 and 99,999,999,999 cents and display two decimals. Reject all three invalid inputs. Probability still requires an integer from 0 to 100 inclusive. | BR-18, VAL-04, VAL-05 |
+| AC-25 | Use two open opportunities of $0.01 at 50% each and a third of $0.01 at 49%, all in one month. Compare the same records across views and CSV. | Weighted rows are $0.01, $0.01 and $0.00. Overview, Pipeline, Reports, the monthly total and the sum of CSV weighted amounts agree at $0.02, not $0.01. | BR-15, BR-18, FR-REP-03 |
+| AC-26 | Create two pending activities (overdue and due today) linked to a matching opportunity, one due today on another opportunity and one overdue general activity. Add a Done and a future activity to the first. Filter Pipeline to the first opportunity, then to no matches, then clear filters. | Pipeline counts 2, 0 and 3 respectively. The global notification and its destination consistently cover all 4 due pending activities. Neither the completed nor future activity contributes. | FR-NAV-04, FR-PIPE-01, BR-10, BR-14, BR-17 |
 
-## 8. Open questions and approval boundary
+## 8. Resolved questions and approval boundary
 
-| ID | Question | Impact |
+All three MVP questions are resolved. The original question ID is retained for traceability.
+
+| ID | Question | Approved resolution |
 |---|---|---|
-| OQ-01 | **C24:** What maximum numeric values and text lengths apply to each relevant field? | Record the agreed limits before implementing those additional checks and boundary tests. VAL-04 and VAL-05 already define the known numeric rules. |
+| OQ-01 | C24: monetary and text limits | Resolved in VAL-04 and VAL-08; covered by scenarios AC-23 and AC-24. |
+| OQ-02 | When is weighted forecast rounded? | Round each open opportunity half-up to cents before summing (BR-15, AC-25). |
+| OQ-03 | Which activities contribute to the Pipeline KPI? | Only due pending activities linked to matching opportunities. Global notifications remain independent (BR-17, AC-26). |
 
-C31, C32, C35, C37 and C38 are deliberate deferrals, not unresolved feature requests. The [architecture recommendations](./requirements-analysis.md#11-angular-spa-implications) remain subject to separate approval. This specification does not authorize implementation.
+C31, C32, C35, C37 and C38 are deliberate deferrals, not unresolved feature requests. Architecture approval does not authorize implementation.

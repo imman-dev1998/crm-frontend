@@ -1,0 +1,45 @@
+# Relay CRM — Frontend architecture decisions
+
+**Status: Approved.** The project owner approved ADR-01 through ADR-20, including the revised ADR-14. This register explains why each decision was made. The [architecture](./architecture.md) describes how the parts fit together; the [requirements](./requirements.md) and [MVP decision register](./requirements-analysis.md#9-original-findings-and-approved-mvp-decisions) define observable behavior.
+
+Approval covers the design, not dependency installation, implementation or Git operations. Follow the [project workflow](../AGENTS.md) for those actions and for changes to approved decisions.
+
+## Application and navigation
+
+| ID | Approved decision | Rationale and trade-off |
+|---|---|---|
+| ADR-01 | Angular 22.x, standalone components, strict TypeScript and client-side rendering. | One compatible Angular, CLI, Material and CDK release line supports the native Node.js/npm environment. A local CRM does not need a rendering server. Pin resolved dependencies through the lockfile. |
+| ADR-02 | One Angular workspace at the frontend repository root. | One application needs one build and dependency tree. Keep documentation and the original references outside application sources. No nested workspace, monorepo tooling, Docker or backend. |
+| ADR-03 | Organize by feature with separate shared UI, domain, state and data-access responsibilities. | Keep related screens, forms and tests together. Shared operations such as conversion belong outside page components. Avoid empty layers and dependencies between feature pages. |
+| ADR-04 | Nine module routes, Pipeline as the default, record details and forms in dialogs, assistant in the persistent shell. | Refresh preserves the active module without persisting temporary filters. This matches C36–C37; individual record URLs are deferred. |
+| ADR-05 | Load Pipeline eagerly and secondary pages lazily. | The normal entry screen is immediately available. Secondary pages may take longer on first access; reuse dialogs without importing entire pages. |
+
+## State and domain
+
+| ID | Approved decision | Rationale and trade-off |
+|---|---|---|
+| ADR-06 | Angular Signals and injectable services, with RxJS selectively for asynchronous operations. | Computed views update from their inputs without a second state framework. Keep filters and draft edits local to prevent unrelated screens from sharing temporary state. |
+| ADR-07 | One application-scoped CRM store with focused feature actions and read-only derived views. | Conversion must update the lead and opportunity together. Keep domain rules outside the store to limit its size. Derive the Pipeline due KPI from matching opportunity IDs, not the global notification count (BR-17, AC-26). |
+| ADR-08 | Typed interfaces, stable string IDs and nullable optional relationships. | Avoid copying customer and owner records into every relationship. Preserve historical contact links and the handoff display name where required, even when current data changes (BR-05, BR-12). |
+| ADR-09 | Store integer USD cents and display two decimals. Round each open opportunity’s weighted value half-up to cents before summing. | A single calculation makes dashboard totals, report groups and CSV rows reconcile. Conversion is required at input and display boundaries. Do not round just the final total (BR-15, BR-18, AC-25). |
+| ADR-10 | Local calendar dates and an injectable date provider; ISO timestamps for audit entries. | Avoid date shifts during conversion and make relative seed dates testable. Refresh classifications at local midnight and on focus return (BR-10, AC-10). |
+
+## Data, forms and presentation
+
+| ID | Approved decision | Rationale and trade-off |
+|---|---|---|
+| ADR-11 | Local CRM repository, fictional seed factory and browser storage adapter. | Isolate synchronous snapshot storage from the UI. Seed only on first use or confirmed reset. Distinguish session-only failures from invalid stored data, which must not be overwritten automatically (NFR-06–NFR-08). |
+| ADR-12 | Use the versioned key `relay-crm-angular-v1`. | Protect the original `relay-crm-v1` dataset. No legacy migration, JSON restore or multi-tab synchronization in the MVP (C33–C35, C38). |
+| ADR-13 | Typed Reactive Forms with common validation rules. | Support conditional loss reasons, dirty-form warnings and the same C24 constraints across entry points. Recheck business invariants at confirmation rather than relying on controls alone (VAL-01–VAL-08). |
+| ADR-14 | Prefer prebuilt Angular Material components with a custom SCSS theme, Relay tokens and supported theming APIs. | Reuse tables, sorting, dialogs, controls and feedback while preserving the prototype’s palette, typography, density and responsive layout. Avoid private selectors and unnecessary wrappers; use focused custom composition where needed. |
+| ADR-15 | Angular CDK Drag and Drop for Kanban moves. | Reuse interaction handling without giving the board its own stage rules. Drag, dialog and edit actions share validation; cancelling a loss leaves the card in its original stage (FR-PIPE-04, AC-09). |
+| ADR-16 | Native CSS charts and existing Relay SVG icons. | The prototype’s simple bars and icons need no charting or external icon dependency. Material controls can host the existing artwork. |
+
+## Verification and integration
+
+| ID | Approved decision | Rationale and trade-off |
+|---|---|---|
+| ADR-17 | Vitest and Angular TestBed for unit and integration tests, with Material harnesses where appropriate. | Exercise rules independently, then test forms, services and routing through supported interfaces. DOM simulation does not establish real browser layout or interaction fidelity. |
+| ADR-18 | Playwright for browser end-to-end testing. | Verify cross-screen workflows, keyboard interaction, drag and drop, responsive layouts and persistence in a browser. Browser setup is an additional development dependency. |
+| ADR-19 | Deterministic local assistant using existing CRM selectors, dialogs and actions. | Local matching and templates support insights, guided tasks and simulated handoffs without external services. Require review before CRM writes and selection when matches are ambiguous (FR-AI-01–FR-AI-05). |
+| ADR-20 | Isolate data access for a future API; do not implement backend infrastructure now. | Keep storage formats out of presentation and domain rules. A future contract may require asynchronous operations, transport mapping and server-side validation. A local snapshot is not a presumed API contract. |
