@@ -1,4 +1,4 @@
-# Relay CRM Frontend
+# CRM Frontend
 
 The internal Angular workspace and npm package name is `crm-frontend`.
 

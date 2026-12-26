@@ -1,0 +1,113 @@
+// Shared visual values from the prototype. Keep state colors independent of branding.
+$breakpoint-compact: 1350px;
+$breakpoint-assistant-overlay: 1180px;
+$breakpoint-icon-navigation: 800px;
+$breakpoint-mobile: 520px;
+
+:root {
+  --crm-background: #f7f7fa;
+  --crm-surface: #fff;
+  --crm-text: #2c2938;
+  --crm-text-muted: #777382;
+  --crm-border: #e4e2e9;
+  --crm-control-border: #dad7e1;
+  --crm-primary: #695472;
+  --crm-primary-hover: #56425f;
+  --crm-on-primary: #fff;
+  --crm-navigation: #45384f;
+  --crm-accent: #167e76;
+  --crm-accent-hover: #126a62;
+  --crm-accent-surface: #e6f4ef;
+  --crm-danger: #b23f53;
+  --crm-warning: #a57123;
+  --crm-focus: #3da9a0;
+
+  --crm-font-family: 'Segoe UI', system-ui, sans-serif;
+  --crm-font-size: 14px;
+  --crm-line-height: 1.45;
+  --crm-font-small: 12px;
+  --crm-heading-size: 27px;
+  --crm-section-heading-size: 17px;
+  --crm-subheading-size: 14px;
+  --crm-heading-tracking: -0.7px;
+  --crm-kpi-size: clamp(16px, 1.85vw, 24px);
+
+  --crm-gap-small: 4px;
+  --crm-gap-controls: 8px;
+  --crm-gap-content: 10px;
+  --crm-gap-board: 12px;
+  --crm-gap-form: 14px;
+  --crm-gap-panel: 15px;
+  --crm-panel-padding: 16px;
+  --crm-content-padding: 23px;
+  --crm-sidebar-width: 205px;
+  --crm-header-height: 69px;
+  --crm-assistant-width: 320px;
+  --crm-button-height: 35px;
+  --crm-field-height: 36px;
+  --crm-table-min-width: 640px;
+  --crm-cell-padding: 11px 13px;
+  --crm-table-header: #f7f6f9;
+  --crm-table-divider: #eeecf1;
+  --crm-table-hover: #fbfafc;
+
+  --crm-radius-badge: 5px;
+  --crm-radius-control: 7px;
+  --crm-radius-card: 8px;
+  --crm-radius-kpi: 9px;
+  --crm-radius-panel: 10px;
+  --crm-radius-dialog: 12px;
+  --crm-shadow-card: 0 2px 4px #38274609;
+  --crm-shadow-panel: 0 2px 4px #38274607;
+  --crm-shadow-dialog: 0 15px 65px #20182e55;
+
+  --crm-stage-new: #8e7698;
+  --crm-stage-qualified: #5294aa;
+  --crm-stage-proposal: #cb9c55;
+  --crm-stage-won: #58a77d;
+  --crm-stage-lost: #c57280;
+  --crm-badge-neutral-bg: #eeeaf1;
+  --crm-badge-neutral-text: #6e6279;
+  --crm-badge-green-bg: #e7f4e9;
+  --crm-badge-green-text: #2b7849;
+  --crm-badge-red-bg: #fae8eb;
+  --crm-badge-red-text: #ac3c4c;
+  --crm-badge-amber-bg: #fff1d9;
+  --crm-badge-amber-text: #9b6318;
+  --crm-badge-blue-bg: #e8eff9;
+  --crm-badge-blue-text: #426b9a;
+  --crm-badge-teal-bg: #e0f3ec;
+  --crm-badge-teal-text: #19776b;
+}
+
+@media (max-width: $breakpoint-compact) {
+  :root {
+    --crm-content-padding: 16px;
+    --crm-sidebar-width: 185px;
+    --crm-assistant-width: 300px;
+  }
+}
+
+@media (max-width: $breakpoint-assistant-overlay) {
+  :root {
+    --crm-assistant-width: min(345px, 100vw);
+  }
+}
+
+@media (max-width: $breakpoint-icon-navigation) {
+  :root {
+    --crm-content-padding: 12px;
+    --crm-sidebar-width: 65px;
+    --crm-header-height: 62px;
+    --crm-kpi-size: 21px;
+  }
+}
+
+@media (max-width: $breakpoint-mobile) {
+  :root {
+    --crm-content-padding: 10px;
+    --crm-sidebar-width: 212px;
+    --crm-assistant-width: 100%;
+    --crm-heading-size: 23px;
+  }
+}
