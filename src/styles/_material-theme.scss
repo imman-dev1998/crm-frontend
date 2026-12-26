@@ -1,0 +1,36 @@
+@use '@angular/material' as mat;
+
+// Apply at document scope so future dialogs and menus inherit the same theme.
+html {
+  color-scheme: light;
+
+  @include mat.theme((
+    color: (
+      theme-type: light,
+      primary: mat.$violet-palette,
+      tertiary: mat.$cyan-palette,
+    ),
+    typography: (
+      plain-family: ('Segoe UI', system-ui, sans-serif),
+      brand-family: ('Segoe UI', system-ui, sans-serif),
+    ),
+    density: -2,
+  ));
+
+  @include mat.theme-overrides((
+    primary: var(--crm-primary),
+    on-primary: var(--crm-on-primary),
+    tertiary: var(--crm-accent),
+    on-tertiary: var(--crm-on-primary),
+    tertiary-container: var(--crm-accent-surface),
+    on-tertiary-container: var(--crm-accent-hover),
+    background: var(--crm-background),
+    on-background: var(--crm-text),
+    surface: var(--crm-surface),
+    on-surface: var(--crm-text),
+    on-surface-variant: var(--crm-text-muted),
+    outline: var(--crm-control-border),
+    outline-variant: var(--crm-border),
+    error: var(--crm-danger),
+  ));
+}
