@@ -1,0 +1,31 @@
+﻿<ng-template #navigationLink let-item>
+  <a
+    class="nav-link"
+    [routerLink]="['/', item.path]"
+    routerLinkActive="is-active"
+    [routerLinkActiveOptions]="{ exact: true }"
+    ariaCurrentWhenActive="page"
+    [attr.aria-label]="item.label"
+    [attr.title]="item.label"
+  >
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icon" /></svg>
+    <span class="nav-label">{{ item.label }}</span>
+  </a>
+</ng-template>
+
+<div class="brand">
+  <span class="brand-mark" aria-hidden="true">◈</span>
+  <strong class="brand-name">{{ displayName() }}</strong>
+</div>
+<nav aria-label="Workspace">
+  <p class="nav-caption" aria-hidden="true">Workspace</p>
+  @for (item of navigationItems; track item.path) {
+    <ng-container *ngTemplateOutlet="navigationLink; context: { $implicit: item }" />
+  }
+</nav>
+<div class="sidebar-bottom">
+  <nav aria-label="Settings">
+    <ng-container *ngTemplateOutlet="navigationLink; context: { $implicit: settings }" />
+  </nav>
+  <p class="sidebar-note">{{ displayName() }} workspace<br />Local demonstration</p>
+</div>

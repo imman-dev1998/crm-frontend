@@ -1,5 +1,5 @@
 
-# Relay CRM — Frontend Development
+# CRM — Frontend Development
 
 ## Project Context
 
@@ -61,14 +61,80 @@ Additional architectural decisions require human approval.
 
 ## Development Standards
 
+- Write maintainable, performant, accessible and type-safe code.
 - Inspect relevant files before implementation.
-- Follow the approved architecture.
+- Follow the approved architecture and project requirements.
+- Report conflicts and obtain approval before deviating.
 - Separate presentation, state, business rules and data access.
-- Use typed domain models and typed forms.
-- Reuse existing components and services where appropriate.
-- Avoid explicit any unless justified.
+- Reuse existing components and services.
 - Avoid unnecessary abstractions and dependencies.
 - Keep mock data outside presentation components.
+
+### TypeScript
+
+- Use strict type checking and typed domain models.
+- Prefer inferred types when obvious.
+- Avoid explicit `any`; use `unknown` when appropriate.
+
+### Angular
+
+- Use standalone components without redundant `standalone: true`.
+- Rely on Angular 22's default OnPush change detection.
+- Keep Pipeline eager-loaded and secondary features lazy-loaded.
+- Declare host bindings and listeners in the decorator's `host` object.
+- Use `NgOptimizedImage` for eligible static images, excluding inline base64 images.
+
+### Components
+
+- Keep each component focused on one responsibility.
+- Prefer `input()` and `output()` over property decorators.
+- Use `model()` for genuine two-way component bindings.
+- Prefer inline templates for small components.
+- Use typed Reactive Forms with shared validation rules.
+- Do not adopt Signal Forms without architectural approval.
+- Prefer direct class and style bindings over `ngClass` and `ngStyle`.
+- Import only required directives and pipes rather than CommonModule.
+- Resolve external template and stylesheet paths relative to the component file.
+
+### State Management
+
+- Use signals for component state and the approved shared CRM store.
+- Use `computed()` for read-only derived state.
+- Use `linkedSignal()` when writable dependent state must reset or synchronize with its source.
+- Keep state transformations pure and predictable.
+- Update signals using `set()` or `update()` without mutating existing state.
+- Prefer AsyncPipe or toSignal() over manual subscriptions.
+- Use takeUntilDestroyed() for subscriptions tied to a component or directive's lifetime.
+
+### Templates
+
+- Keep templates simple and move complex logic into TypeScript.
+- Use built-in `@if`, `@for` and `@switch` control flow.
+- Use stable tracking keys in `@for`.
+- Prefer AsyncPipe for rendering observables.
+- Expose required values from the component instead of relying on unsupported globals.
+
+### Services
+
+- Design services around a single responsibility.
+- Prefer `@Service()` for new root-level singleton services.
+- Use `@Injectable()` where specialized dependency injection requires it.
+- Prefer `inject()` for dependency injection.
+
+### Accessibility
+
+- Target WCAG 2.2 AA compliance.
+- Ensure keyboard navigation, visible focus, accessible names and sufficient color contrast.
+- Prefer semantic HTML and appropriate ARIA attributes.
+- Run available axe accessibility checks and manually verify keyboard interactions.
+- Report accessibility failures or checks that could not be run.
+- Provide keyboard-accessible alternatives for drag-and-drop interactions.
+
+### Applying Standards
+
+- Apply these standards to new or modified code.
+- Do not refactor unrelated code solely to enforce these conventions.
+- Obtain approval before introducing dependencies or changing approved architectural decisions.
 
 ## Scope Restrictions
 
