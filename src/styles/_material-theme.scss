@@ -1,6 +1,6 @@
 @use '@angular/material' as mat;
 
-// Apply at document scope so future dialogs and menus inherit the same theme.
+// Apply at document scope so overlays inherit the same theme.
 html {
   color-scheme: light;
 
@@ -33,4 +33,34 @@ html {
     outline-variant: var(--crm-border),
     error: var(--crm-danger),
   ));
+}
+
+.crm-confirmation-dialog {
+  @include mat.dialog-overrides(
+    (
+      container-shape: var(--crm-radius-dialog),
+      container-elevation-shadow: var(--crm-shadow-dialog),
+    )
+  );
+}
+
+.crm-feedback-success {
+  @include mat.snack-bar-overrides(
+    (
+      container-shape: var(--crm-radius-control),
+      container-color: var(--crm-accent-hover),
+      supporting-text-color: var(--crm-on-primary),
+    )
+  );
+}
+
+.crm-feedback-error {
+  @include mat.snack-bar-overrides(
+    (
+      container-shape: var(--crm-radius-control),
+      container-color: var(--crm-danger),
+      supporting-text-color: var(--crm-on-primary),
+      button-color: var(--crm-on-primary),
+    )
+  );
 }

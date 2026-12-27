@@ -40,6 +40,31 @@ describe('App', () => {
     expect(TestBed.inject(Title).getTitle()).toBe('Example Client CRM');
   });
 
+  it('keeps the assistant toggle expanded state in sync and restores focus on close', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const shell: HTMLElement = fixture.nativeElement;
+    const toggle = shell.querySelector<HTMLButtonElement>('.assistant-toggle')!;
+    const assistant = shell.querySelector<HTMLElement>('#workspace-assistant')!;
+    const close = assistant.querySelector<HTMLButtonElement>('[aria-label="Close assistant"]')!;
+
+    if (assistant.hidden) {
+      toggle.click();
+      await fixture.whenStable();
+    }
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(toggle.getAttribute('aria-controls')).toBe(assistant.id);
+
+    close.focus();
+    expect(document.activeElement).toBe(close);
+    close.click();
+    await fixture.whenStable();
+
+    expect(assistant.hidden).toBe(true);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(toggle);
+  });
+
   it('redirects the root and unknown routes to the Pipeline placeholder', async () => {
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);

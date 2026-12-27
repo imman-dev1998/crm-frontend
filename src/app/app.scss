@@ -111,6 +111,18 @@ svg {
 
   white-space: nowrap;
 
+  // Material's button reset overrides the low-specificity base focus rule.
+  &:focus-visible {
+    outline: 2px solid var(--crm-accent);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    &:focus-visible {
+      outline-color: Highlight;
+    }
+  }
+
   svg {
     width: 16px;
     height: 16px;
