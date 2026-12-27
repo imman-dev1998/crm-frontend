@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, DestroyRef, inject } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { MatButton } from '@angular/material/button';
 import {
@@ -9,7 +9,10 @@ import {
   MatDialogClose,
 } from '@angular/material/dialog';
 import { CrmStore } from '../../state/crm-store';
-import { recordDialog } from '../../shared/record-form';
+import { openScopedDialog, recordDialog } from '../../shared/record-form';
+import { SalesRecordForm, type SalesRecordFormData } from '../../shared/sales-record-form';
+import { LeadDetailDialog } from '../leads/lead-detail-dialog';
+import { OpportunityDetailDialog } from '../pipeline/opportunity-detail-dialog';
 import { ContactFormDialog } from './contact-form-dialog';
 
 @Component({
@@ -32,6 +35,19 @@ import { ContactFormDialog } from './contact-form-dialog';
       border-top: 1px solid var(--crm-border);
       padding: 10px 0;
     }
+    .related-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--crm-gap-controls);
+      margin-bottom: 8px;
+    }
+    .related button {
+      min-width: 0;
+      height: auto;
+      min-height: 35px;
+      text-align: start;
+      white-space: normal;
+    }
     span {
       background: var(--crm-badge-neutral-bg);
       color: var(--crm-badge-neutral-text);
@@ -45,6 +61,7 @@ export class ContactDetailDialog {
   private readonly id = inject<string>(MAT_DIALOG_DATA);
   private readonly store = inject(CrmStore);
   private readonly dialog = inject(MatDialog);
+  private readonly scope = inject(DestroyRef);
   protected readonly contact = computed(() =>
     this.store.data()?.contacts.find((c) => c.id === this.id),
   );
@@ -54,10 +71,10 @@ export class ContactDetailDialog {
     return [
       ...data.opportunities
         .filter((o) => o.contactId === this.id)
-        .map((o) => ({ id: 'opportunity-' + o.id, title: o.title, status: o.stage })),
+        .map((o) => ({ id: o.id, kind: 'opportunity' as const, title: o.title, status: o.stage })),
       ...data.leads
         .filter((l) => l.contactId === this.id)
-        .map((l) => ({ id: 'lead-' + l.id, title: l.title, status: l.status })),
+        .map((l) => ({ id: l.id, kind: 'lead' as const, title: l.title, status: l.status })),
     ];
   });
   protected edit() {
@@ -66,5 +83,28 @@ export class ContactDetailDialog {
       autoFocus: 'input',
       data: this.contact(),
     });
+  }
+
+  protected createRelated(kind: 'lead' | 'opportunity') {
+    const data: SalesRecordFormData = { kind, contactId: this.id };
+    openScopedDialog(
+      this.scope,
+      this.dialog.open(SalesRecordForm, {
+        ...recordDialog,
+        autoFocus: 'input',
+        data,
+      }),
+    );
+  }
+
+  protected openRelated(kind: 'lead' | 'opportunity', id: string) {
+    const component = kind === 'lead' ? LeadDetailDialog : OpportunityDetailDialog;
+    openScopedDialog(
+      this.scope,
+      this.dialog.open<LeadDetailDialog | OpportunityDetailDialog>(component, {
+        ...recordDialog,
+        data: id,
+      }),
+    );
   }
 }

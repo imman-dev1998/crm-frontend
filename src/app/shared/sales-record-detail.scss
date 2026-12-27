@@ -1,0 +1,21 @@
+.actions,
+.related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--crm-gap-controls);
+  align-items: center;
+}
+.related {
+  justify-content: space-between;
+  border-top: 1px solid var(--crm-border);
+  padding: 9px 0;
+}
+h3 {
+  margin: 18px 0 6px;
+}
+p {
+  white-space: pre-wrap;
+}
+.danger {
+  color: var(--crm-danger);
+}

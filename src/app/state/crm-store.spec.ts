@@ -72,6 +72,116 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe('M05 sales record changes', () => {
+  it('confirms archives, requires restoration and converts once in one persisted change', () => {
+    const storage = storageDouble();
+    const store = openStore(storage);
+    const lead = store.data()!.leads[0];
+    const draft = {
+      title: 'Converted review',
+      ownerId: 'u3',
+      valueMinor: 120,
+      expectedCloseDate: '2026-01-31',
+    };
+    expect(store.changeLeadStatus(lead.id, 'archive')).toBe('confirmation-required');
+    expect(store.changeLeadStatus(lead.id, 'archive', true)).toBe('saved');
+    expect(store.changeLeadStatus(lead.id, 'qualify')).toBe('invalid-record');
+    expect(store.saveLead({ ...lead, status: 'Qualified' })).toBe('invalid-record');
+    expect(store.convertLead(lead.id, 'converted', draft)).toBe('invalid-record');
+    expect(store.changeLeadStatus(lead.id, 'restore')).toBe('saved');
+    expect(store.data()!.leads[0].status).toBe('New');
+    expect(store.changeLeadStatus(lead.id, 'qualify')).toBe('saved');
+    storage.setItem.mockClear();
+    expect(store.convertLead(lead.id, 'converted', draft)).toBe('saved');
+    expect(store.convertLead(lead.id, 'duplicate', draft)).toBe('invalid-record');
+    expect(store.saveLead({ ...lead, title: 'Cannot rewrite lead' })).toBe('invalid-record');
+    expect(storage.setItem).toHaveBeenCalledTimes(1);
+    const opportunity = store.data()!.opportunities.at(-1)!;
+    expect(opportunity).toMatchObject({
+      ...draft,
+      stage: 'Qualified',
+      probability: 45,
+      contactId: lead.contactId,
+      source: lead.source,
+      priority: lead.priority,
+      notes: lead.notes,
+      createdDate: TODAY,
+    });
+    expect(store.data()!.leads[0]).toMatchObject({
+      status: 'Converted',
+      convertedOpportunityId: opportunity.id,
+      contactId: lead.contactId,
+    });
+    expect(store.saveOpportunity({ ...opportunity, contactId: 'c2' })).toBe('saved');
+    expect(store.data()!.leads[0].contactId).toBe(lead.contactId);
+    expect(store.deleteOpportunity(opportunity.id, true)).toBe('linked-record');
+  });
+
+  it('validates reference integrity and guards completed activity and communication links independently', () => {
+    const prototype = usdFixture.opportunities[0];
+    const storage = storageDouble(
+      JSON.stringify({
+        ...usdFixture,
+        opportunities: [
+          ...usdFixture.opportunities,
+          { ...prototype, id: 'task-only' },
+          { ...prototype, id: 'message-only' },
+        ],
+        activities: usdFixture.activities.map((task) =>
+          task.status === 'Done' ? { ...task, opportunityId: 'task-only' } : task,
+        ),
+        communications: usdFixture.communications.map((message) => ({
+          ...message,
+          opportunityId: 'message-only',
+        })),
+      }),
+    );
+    const store = openStore(storage);
+    expect(store.status()).toBe('stored');
+    expect(store.deleteOpportunity('task-only', true)).toBe('linked-record');
+    expect(store.deleteOpportunity('message-only', true)).toBe('linked-record');
+    expect(store.saveLead({ ...usdFixture.leads[0], contactId: 'missing' })).toBe('invalid-record');
+    expect(store.saveOpportunity({ ...prototype, ownerId: 'missing' })).toBe('invalid-record');
+    expect(store.saveOpportunity({ ...prototype, probability: 101 })).toBe('invalid-record');
+    expect(storage.setItem).not.toHaveBeenCalled();
+  });
+
+  it('enforces closing and reopening on the saved record without changing linked tasks', () => {
+    const store = openStore(storageDouble());
+    const lead = store.data()!.opportunities[0];
+    const activities = store.data()!.activities;
+    expect(store.moveOpportunity(lead.id, 'Lost', '   ')).toBe('invalid-record');
+    expect(store.moveOpportunity(lead.id, 'Proposal')).toBe('saved');
+    expect(store.data()!.opportunities[0].probability).toBe(75);
+    expect(store.setAutoProbability(false)).toBe('saved');
+    expect(store.moveOpportunity(lead.id, 'New')).toBe('saved');
+    expect(store.data()!.opportunities[0].probability).toBe(75);
+    expect(store.moveOpportunity(lead.id, 'Lost', ' Pricing ')).toBe('saved');
+    expect(store.data()!.opportunities[0]).toMatchObject({
+      probability: 0,
+      closedDate: TODAY,
+      lossReason: 'Pricing',
+    });
+    expect(
+      store.saveOpportunity({
+        ...store.data()!.opportunities[0],
+        stage: 'Qualified',
+        probability: 0,
+      }),
+    ).toBe('saved');
+    const reopened = store.data()!.opportunities[0];
+    expect(reopened).toMatchObject({
+      probability: 45,
+      closedDate: null,
+      lossReason: null,
+      expectedCloseDate: lead.expectedCloseDate,
+    });
+    expect(reopened.history[0].text).toBe('Stage changed: Lost → Qualified');
+    expect(reopened.history[1].text).toBe('Stage changed: New → Lost · Pricing');
+    expect(store.data()!.activities).toBe(activities);
+  });
+});
+
 describe('CRM store initialization and persistence (AC-01, AC-17 and AC-18)', () => {
   it.each([undefined, 'USD'] as const)(
     'seeds and resets using application configuration %s',

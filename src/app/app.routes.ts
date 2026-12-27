@@ -14,15 +14,17 @@ export const routes: Routes = [
   { path: '', redirectTo: DEFAULT_WORKSPACE_PATH, pathMatch: 'full' },
   ...[...WORKSPACE_NAVIGATION, SETTINGS_NAVIGATION].map(({ path, label }) =>
     path === DEFAULT_WORKSPACE_PATH
-      ? { path, component: PipelinePage, data: { label } }
+      ? { path, component: PipelinePage, data: { label }, canDeactivate: [canLeaveRecordPage] }
       : {
           path,
           data: { label },
-          ...(path === 'contacts' || path === 'sales-teams'
+          ...(path === 'contacts' || path === 'sales-teams' || path === 'leads'
             ? { canDeactivate: [canLeaveRecordPage] }
             : {}),
           loadComponent: () => {
             switch (path) {
+              case 'leads':
+                return import('./features/leads/leads-page').then((m) => m.LeadsPage);
               case 'contacts':
                 return import('./features/contacts/contacts-page').then((m) => m.ContactsPage);
               case 'sales-teams':

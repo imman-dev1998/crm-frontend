@@ -1,0 +1,115 @@
+.view-toggle {
+  display: flex;
+  border: 1px solid var(--crm-control-border);
+  border-radius: var(--crm-radius-control);
+  background: var(--crm-surface);
+}
+.view-toggle [aria-pressed='true'] {
+  background: var(--crm-badge-neutral-bg);
+  font-weight: 700;
+}
+.board {
+  display: grid;
+  grid-template-columns: repeat(var(--lane-count), minmax(195px, 1fr));
+  gap: var(--crm-gap-board);
+  padding-bottom: 8px;
+}
+.lane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--crm-border);
+  border-top: 4px solid var(--stage-color, var(--crm-stage-new));
+  border-radius: var(--crm-radius-panel);
+  background: var(--crm-table-header);
+}
+.lane[data-stage='Qualified'] {
+  --stage-color: var(--crm-stage-qualified);
+}
+.lane[data-stage='Proposal'] {
+  --stage-color: var(--crm-stage-proposal);
+}
+.lane[data-stage='Won'] {
+  --stage-color: var(--crm-stage-won);
+}
+.lane[data-stage='Lost'] {
+  --stage-color: var(--crm-stage-lost);
+}
+
+.lane-head,
+.lane-body {
+  padding: 9px;
+}
+.lane-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--crm-subheading-size);
+}
+.lane-body {
+  flex: 1;
+  min-height: 70px;
+}
+.lane-body.cdk-drop-list-receiving {
+  background: var(--crm-accent-surface);
+}
+.deal-card {
+  background: var(--crm-surface);
+  border: 1px solid var(--crm-control-border);
+  border-radius: var(--crm-radius-card);
+  box-shadow: var(--crm-shadow-card);
+  padding: 9px;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+.card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 5px;
+}
+.card-top strong {
+  min-width: 0;
+}
+.drag-handle {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  min-height: 24px;
+  cursor: grab;
+  touch-action: none;
+}
+.drag-handle svg {
+  stroke-width: 3;
+}
+progress {
+  display: block;
+  width: 100%;
+  height: 6px;
+  margin: 5px 0 8px;
+  border: 0;
+  accent-color: var(--crm-accent);
+}
+.deal-card .person {
+  margin-bottom: 7px;
+}
+.next-activity {
+  border-top: 1px solid var(--crm-border);
+  margin-top: 7px;
+  padding-top: 7px;
+}
+.overdue {
+  color: var(--crm-danger);
+}
+.lane-add {
+  align-self: center;
+  margin: 0 6px 8px;
+}
+.cdk-drag-placeholder {
+  opacity: 0.25;
+}
+.hint {
+  margin-top: 9px;
+  color: var(--crm-badge-neutral-text);
+}

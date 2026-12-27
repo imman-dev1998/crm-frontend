@@ -1,0 +1,127 @@
+import {
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatButton } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSort, MatSortHeader, type Sort } from '@angular/material/sort';
+import type { Observable } from 'rxjs';
+import { LEAD_STATUSES, type Lead } from '../../domain/crm';
+import { isActiveLead, leadScore, sumAmounts } from '../../domain/crm-rules';
+import { formatAmount } from '../../domain/money';
+import { canCloseRecordDraft, openScopedDialog, recordDialog } from '../../shared/record-form';
+import { matches } from '../../shared/record-list';
+import { SalesRecordForm, type SalesRecordFormData } from '../../shared/sales-record-form';
+import { salesRecordPeople, sortSalesRows } from '../../shared/sales-record-list';
+import { CrmStore } from '../../state/crm-store';
+import { LeadDetailDialog } from './lead-detail-dialog';
+
+@Component({
+  imports: [MatButton, MatSort, MatSortHeader],
+  templateUrl: './leads-page.html',
+  styleUrls: ['../../shared/record-list.scss', '../../shared/sales-record-page.scss'],
+})
+export class LeadsPage {
+  protected readonly store = inject(CrmStore);
+  private readonly dialog = inject(MatDialog);
+  private readonly scope = inject(DestroyRef);
+  private readonly search = viewChild<ElementRef<HTMLInputElement>>('search');
+  protected readonly statuses = LEAD_STATUSES;
+  protected readonly query = signal('');
+  protected readonly status = signal('all');
+  protected readonly owner = signal('all');
+  protected readonly sort = signal<Sort>({ active: '', direction: '' });
+
+  protected readonly rows = computed(() => {
+    const data = this.store.data();
+    if (!data) return [];
+    const query = this.query();
+    const status = this.status();
+    const owner = this.owner();
+    const contacts = new Map(data.contacts.map((contact) => [contact.id, contact]));
+    const rows = data.leads.flatMap((lead) => {
+      const contact = contacts.get(lead.contactId);
+      if (
+        !contact ||
+        (status !== 'all' && status !== lead.status) ||
+        (owner !== 'all' && owner !== (lead.ownerId ?? ''))
+      )
+        return [];
+      const people = salesRecordPeople(data, lead);
+      if (!matches(query, lead.title, people.company, people.contact, lead.source, people.owner))
+        return [];
+      return [
+        {
+          lead,
+          ...people,
+          score: leadScore(lead, contact),
+          amount: formatAmount(lead.valueMinor, data.currency),
+        },
+      ];
+    });
+    return sortSalesRows(rows, this.sort(), {
+      title: ({ lead }) => lead.title,
+      status: ({ lead }) => lead.status,
+      score: ({ score }) => score,
+      value: ({ lead }) => lead.valueMinor,
+      source: ({ lead }) => lead.source,
+      owner: ({ owner }) => owner,
+    });
+  });
+
+  protected readonly kpis = computed(() => {
+    const currency = this.store.currency();
+    if (!currency) return [];
+    const leads = this.rows().map(({ lead }) => lead);
+    return [
+      { label: 'New leads', value: leads.filter(({ status }) => status === 'New').length },
+      { label: 'Qualified', value: leads.filter(({ status }) => status === 'Qualified').length },
+      { label: 'Converted', value: leads.filter(({ status }) => status === 'Converted').length },
+      {
+        label: 'Lead value',
+        value: formatAmount(sumAmounts(leads.filter(isActiveLead)), currency),
+      },
+    ];
+  });
+
+  canLeave() {
+    return canCloseRecordDraft(this.dialog);
+  }
+
+  protected edit(record?: Lead) {
+    const data: SalesRecordFormData = { kind: 'lead', record };
+    const ref = openScopedDialog(
+      this.scope,
+      this.dialog.open(SalesRecordForm, { ...recordDialog, autoFocus: 'input', data }),
+    );
+    if (record) this.focusIfHidden(ref.afterClosed(), record.id);
+  }
+
+  protected convert(record: Lead) {
+    const data: SalesRecordFormData = { kind: 'conversion', record };
+    openScopedDialog(
+      this.scope,
+      this.dialog.open(SalesRecordForm, { ...recordDialog, autoFocus: 'input', data }),
+    );
+  }
+
+  protected details(id: string) {
+    const ref = openScopedDialog(
+      this.scope,
+      this.dialog.open(LeadDetailDialog, { ...recordDialog, data: id }),
+    );
+    this.focusIfHidden(ref.afterClosed(), id);
+  }
+
+  private focusIfHidden(closed: Observable<unknown>, id: string) {
+    closed.pipe(takeUntilDestroyed(this.scope)).subscribe(() => {
+      if (!this.rows().some(({ lead }) => lead.id === id)) this.search()?.nativeElement.focus();
+    });
+  }
+}

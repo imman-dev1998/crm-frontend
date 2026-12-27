@@ -1,0 +1,89 @@
+@if (details(); as detail) {
+  @let record = detail.record;
+  <h2 mat-dialog-title>
+    {{ record.title }}<small>{{ detail.company }}</small>
+  </h2>
+  <button class="close" aria-label="Close" mat-dialog-close>×</button>
+  <mat-dialog-content>
+    <button matButton="filled" (click)="edit()">Edit opportunity</button>
+    <div class="grid">
+      <div><small>Stage</small>{{ record.stage }}</div>
+      <div><small>Expected value</small>{{ detail.amount }}</div>
+      <div><small>Win probability</small>{{ record.probability }}%</div>
+      <div><small>Salesperson</small>{{ detail.owner }}</div>
+      <div><small>Contact</small>{{ detail.contact }}</div>
+      <div>
+        <small>Expected close</small>{{ record.expectedCloseDate | date: 'mediumDate' }}
+        @if (detail.overdue) {
+          <strong class="danger">· Overdue</strong>
+        }
+      </div>
+      <div><small>Priority</small>{{ record.priority }}</div>
+      <div><small>Source</small>{{ record.source }}</div>
+      @if (record.closedDate) {
+        <div><small>Actual close</small>{{ record.closedDate | date: 'mediumDate' }}</div>
+      }
+      @if (record.lossReason) {
+        <div class="wide">
+          <small>Reason for loss</small>
+          <p>{{ record.lossReason }}</p>
+        </div>
+      }
+    </div>
+
+    <h3>Change stage</h3>
+    <div class="actions" role="group" aria-label="Change stage">
+      @for (stage of stages; track stage) {
+        <button
+          matButton="outlined"
+          [attr.aria-pressed]="record.stage === stage"
+          (click)="move(record, stage)"
+        >
+          {{ stage }}
+        </button>
+      }
+    </div>
+
+    <h3>Notes</h3>
+    <p>{{ record.notes || 'No notes.' }}</p>
+
+    <h3>Activities</h3>
+    @for (task of detail.tasks; track task.id) {
+      <div class="related">
+        <span
+          >{{ task.title
+          }}<small>{{ task.type }} · {{ task.dueDate | date: 'mediumDate' }}</small></span
+        >
+        <span>{{ task.category }}</span>
+      </div>
+    } @empty {
+      <p>No scheduled activities.</p>
+    }
+
+    <h3>Communication</h3>
+    @for (message of detail.messages; track message.id) {
+      <div class="related">
+        <span
+          >{{ message.subject }}<small>{{ message.date | date: 'mediumDate' }}</small></span
+        >
+        <span>{{ message.type }} · {{ message.status }}</span>
+      </div>
+    } @empty {
+      <p>No communication recorded.</p>
+    }
+
+    <h3>Stage history</h3>
+    @for (entry of record.history; track $index) {
+      <div class="related">
+        <span>{{ entry.text }}</span><small>{{ entry.date | date: 'mediumDate' }}</small>
+      </div>
+    }
+
+    @if (detail.linked) {
+      <p>This opportunity cannot be deleted because it has linked records.</p>
+    }
+    <button matButton="outlined" [disabled]="detail.linked" (click)="remove()">
+      Delete opportunity
+    </button>
+  </mat-dialog-content>
+}

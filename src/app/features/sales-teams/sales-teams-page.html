@@ -52,6 +52,14 @@
           </svg>
           Edit
         </button>
+        <a
+          matButton
+          routerLink="/pipeline"
+          [info]="card.pipelineEntry"
+          [attr.aria-label]="'View pipeline for ' + p.name"
+        >
+          View pipeline
+        </a>
       </section>
     } @empty {
       <p role="status" class="empty">No matching records.</p>

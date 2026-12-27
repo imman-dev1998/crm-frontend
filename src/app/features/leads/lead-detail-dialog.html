@@ -1,0 +1,42 @@
+@if (details(); as detail) {
+  @let lead = detail.record;
+  <h2 mat-dialog-title>
+    {{ lead.title }}<small>{{ detail.company }}</small>
+  </h2>
+  <button class="close" aria-label="Close" mat-dialog-close #close>×</button>
+  <mat-dialog-content>
+    <div class="actions">
+      @if (detail.active) {
+        <button matButton="outlined" (click)="openForm('lead')">Edit lead</button>
+        @if (lead.status === 'Qualified') {
+          <button matButton="filled" (click)="openForm('conversion')">
+            Convert to opportunity
+          </button>
+        } @else {
+          <button matButton="filled" (click)="update('qualify', close)">Qualify lead</button>
+        }
+        <button matButton="outlined" (click)="archive(close)">Archive</button>
+      } @else if (lead.status === 'Archived') {
+        <button matButton="outlined" (click)="openForm('lead')">Edit lead</button>
+        <button matButton="outlined" (click)="update('restore', close)">Restore</button>
+      }
+    </div>
+    <div class="grid">
+      <div><small>Status</small>{{ lead.status }}</div>
+      <div><small>Lead score (rule-based)</small>{{ detail.score }} / 100</div>
+      <div><small>Potential value</small>{{ detail.amount }}</div>
+      <div><small>Source</small>{{ lead.source }}</div>
+      <div><small>Salesperson</small>{{ detail.owner }}</div>
+      <div><small>Contact</small>{{ detail.contact }}</div>
+      <div><small>Priority</small>{{ lead.priority }}</div>
+    </div>
+    <h3>Qualification notes</h3>
+    <p>{{ lead.notes || 'No notes.' }}</p>
+    @if (detail.converted; as opportunity) {
+      <h3>Converted opportunity</h3>
+      <button matButton="outlined" (click)="openOpportunity(opportunity.id)">
+        {{ opportunity.title }}
+      </button>
+    }
+  </mat-dialog-content>
+}

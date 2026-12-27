@@ -1,0 +1,117 @@
+<h2 mat-dialog-title>{{ title }}</h2>
+<button class="close" type="button" aria-label="Close" (click)="cancel()">×</button>
+<form [formGroup]="form" (ngSubmit)="save()">
+  <mat-dialog-content>
+    @if (kind === 'conversion') {
+      <p>This lead will be marked Converted and linked to the new opportunity.</p>
+    }
+    <div class="grid">
+      <mat-form-field class="wide" appearance="outline">
+        <mat-label>{{ kind === 'lead' ? 'Lead title' : 'Opportunity title' }}</mat-label>
+        <input matInput required formControlName="title" />
+        <mat-error>{{ form.controls.title.getError('message') }}</mat-error>
+      </mat-form-field>
+      @if (kind !== 'conversion') {
+        <mat-form-field appearance="outline">
+          <mat-label>Contact</mat-label>
+          <mat-select required formControlName="contactId">
+            @for (contact of store.data()?.contacts; track contact.id) {
+              <mat-option [value]="contact.id"
+                >{{ contact.name }} · {{ contact.company }}</mat-option
+              >
+            }
+          </mat-select>
+          <mat-error>Select a contact.</mat-error>
+        </mat-form-field>
+      }
+      <mat-form-field appearance="outline">
+        <mat-label>Salesperson</mat-label>
+        <mat-select formControlName="ownerId">
+          <mat-option value="">Unassigned</mat-option>
+          @for (person of store.data()?.salespeople; track person.id) {
+            <mat-option [value]="person.id">{{ person.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      @switch (kind) {
+        @case ('lead') {
+          <mat-form-field appearance="outline">
+            <mat-label>Status</mat-label>
+            <mat-select formControlName="status">
+              @for (status of statuses; track status) {
+                <mat-option [value]="status">{{ status }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+        @case ('opportunity') {
+          <mat-form-field appearance="outline">
+            <mat-label>Stage</mat-label>
+            <mat-select formControlName="stage">
+              @for (stage of stages; track stage) {
+                <mat-option [value]="stage">{{ stage }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Win probability (%)</mat-label>
+            <input matInput required type="number" formControlName="probability" />
+            <mat-error>{{ form.controls.probability.getError('message') }}</mat-error>
+          </mat-form-field>
+        }
+      }
+      <mat-form-field appearance="outline">
+        <mat-label
+          >{{ kind === 'lead' ? 'Potential value' : 'Expected value' }} ({{
+            store.currency()
+          }})</mat-label
+        >
+        <input matInput required inputmode="decimal" formControlName="amount" />
+        <mat-error>{{ form.controls.amount.getError('message') }}</mat-error>
+      </mat-form-field>
+      @if (kind !== 'lead') {
+        <mat-form-field appearance="outline">
+          <mat-label>Expected close date</mat-label>
+          <input matInput required type="date" formControlName="expectedCloseDate" />
+          <mat-error>{{ form.controls.expectedCloseDate.getError('message') }}</mat-error>
+        </mat-form-field>
+      }
+      @if (kind !== 'conversion') {
+        <mat-form-field appearance="outline">
+          <mat-label>Priority</mat-label>
+          <mat-select formControlName="priority">
+            @for (priority of priorities; track priority) {
+              <mat-option [value]="priority">{{ priority }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>Source</mat-label>
+          <mat-select formControlName="source">
+            @for (source of sources; track source) {
+              <mat-option [value]="source">{{ source }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        @if (kind === 'opportunity' && form.controls.stage.value === 'Lost') {
+          <mat-form-field class="wide" appearance="outline">
+            <mat-label>Reason for loss</mat-label>
+            <textarea matInput required rows="2" formControlName="lossReason"></textarea>
+            <mat-error>{{ form.controls.lossReason.getError('message') }}</mat-error>
+          </mat-form-field>
+        }
+        <mat-form-field class="wide" appearance="outline">
+          <mat-label>{{ kind === 'lead' ? 'Qualification notes' : 'Notes' }}</mat-label>
+          <textarea matInput rows="3" formControlName="notes"></textarea>
+          <mat-error>{{ form.controls.notes.getError('message') }}</mat-error>
+        </mat-form-field>
+      }
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton type="button" (click)="cancel()">Cancel</button>
+    <button matButton="filled" type="submit">
+      {{ kind === 'conversion' ? 'Convert' : 'Save' }}
+    </button>
+  </mat-dialog-actions>
+</form>

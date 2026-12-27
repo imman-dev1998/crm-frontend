@@ -27,9 +27,13 @@
     <h3>Notes</h3>
     <p>{{ c.notes || 'No notes.' }}</p>
     <h3>Related CRM records</h3>
-    @for (item of related(); track item.id) {
+    <div class="related-actions">
+      <button matButton="outlined" (click)="createRelated('lead')">New lead</button>
+      <button matButton="outlined" (click)="createRelated('opportunity')">New opportunity</button>
+    </div>
+    @for (item of related(); track item.kind + ':' + item.id) {
       <div class="related">
-        {{ item.title }}
+        <button matButton (click)="openRelated(item.kind, item.id)">{{ item.title }}</button>
         <span>{{ item.status }}</span>
       </div>
     } @empty {

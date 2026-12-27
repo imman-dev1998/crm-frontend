@@ -10,6 +10,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
+import { RouterLink } from '@angular/router';
 import type { Salesperson } from '../../domain/crm';
 import { CrmStore } from '../../state/crm-store';
 import { initials, matches } from '../../shared/record-list';
@@ -17,9 +18,10 @@ import { canCloseRecordDraft, recordDialog } from '../../shared/record-form';
 import { SalespersonFormDialog } from './salesperson-form-dialog';
 import { opportunityMetrics } from '../../domain/crm-rules';
 import { formatAmount } from '../../domain/money';
+import type { PipelineEntry } from '../pipeline/pipeline-navigation';
 
 @Component({
-  imports: [MatButton],
+  imports: [MatButton, RouterLink],
   selector: 'app-sales-teams-page',
   styleUrls: ['../../shared/record-list.scss', './sales-teams-page.scss'],
   templateUrl: './sales-teams-page.html',
@@ -60,6 +62,7 @@ export class SalesTeamsPage {
         avatar: initials(person.name),
         count: metrics.openCount,
         value: formatAmount(metrics.openValueMinor, data.currency),
+        pipelineEntry: { kind: 'owner', ownerId: person.id } satisfies PipelineEntry,
       };
     });
   });

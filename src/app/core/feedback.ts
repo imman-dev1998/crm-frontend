@@ -16,6 +16,10 @@ export class Feedback {
     });
   }
 
+  warning(message: string): void {
+    this.snackBar.open(message, 'Dismiss', { politeness: 'polite' });
+  }
+
   error(
     message: string,
     options?: { avoidWorkspaceOverlap: true; restoreFocusTo: HTMLElement },

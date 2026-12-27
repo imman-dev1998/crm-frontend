@@ -1,0 +1,118 @@
+<header>
+  <h1>Leads</h1>
+  <button matButton="filled" [disabled]="!store.data()" (click)="edit()">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+    New lead
+  </button>
+</header>
+@if (store.status() === 'invalid-data') {
+  <p role="alert">Stored CRM data is invalid. No records were overwritten.</p>
+} @else {
+  @if (store.status() === 'session-only') {
+    <p role="alert">Storage unavailable. Changes will last only for this session.</p>
+  }
+  <div class="kpis">
+    @for (kpi of kpis(); track kpi.label) {
+      <div class="kpi">
+        <small>{{ kpi.label }}</small><strong>{{ kpi.value }}</strong>
+      </div>
+    }
+  </div>
+  <div class="toolbar">
+    <label class="search">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <circle cx="10" cy="10" r="7" />
+        <path d="m15 15 6 6" />
+      </svg>
+      <input
+        #search
+        type="search"
+        aria-label="Search leads"
+        placeholder="Search leads…"
+        (input)="query.set(search.value)"
+      />
+    </label>
+    <select #statusFilter aria-label="Lead status" (change)="status.set(statusFilter.value)">
+      <option value="all">All statuses</option>
+      @for (status of statuses; track status) {
+        <option [value]="status">{{ status }}</option>
+      }
+    </select>
+    <select #ownerFilter aria-label="Lead salesperson" (change)="owner.set(ownerFilter.value)">
+      <option value="all">All salespeople</option>
+      <option value="">Unassigned</option>
+      @for (person of store.data()?.salespeople; track person.id) {
+        <option [value]="person.id">{{ person.name }}</option>
+      }
+    </select>
+  </div>
+  <section class="panel">
+    <h2 aria-live="polite">Leads ({{ rows().length }})</h2>
+    <div class="scroll-region" role="region" aria-label="Lead list" tabindex="0">
+      <table matSort matSortDisableClear (matSortChange)="sort.set($event)" aria-label="Leads">
+        <thead>
+          <tr>
+            <th mat-sort-header="title">Lead</th>
+            <th mat-sort-header="status">Status</th>
+            <th mat-sort-header="score">Score</th>
+            <th mat-sort-header="value">Potential value</th>
+            <th mat-sort-header="source">Source</th>
+            <th mat-sort-header="owner">Owner</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.lead.id) {
+            @let lead = row.lead;
+            <tr>
+              <td>
+                <button class="record-link" (click)="details(lead.id)">{{ lead.title }}</button>
+                <small>{{ row.company }}</small>
+              </td>
+              <td>
+                <span class="badge" [attr.data-status]="lead.status">{{ lead.status }}</span>
+              </td>
+              <td>{{ row.score }} / 100</td>
+              <td>{{ row.amount }}</td>
+              <td>{{ lead.source }}</td>
+              <td>
+                <span class="person">
+                  @if (row.avatar) {
+                    <span class="avatar" aria-hidden="true">{{ row.avatar }}</span>
+                  }
+                  {{ row.owner }}</span
+                >
+              </td>
+              <td>
+                <div class="actions">
+                  @if (lead.status !== 'Converted') {
+                    <button
+                      matButton="outlined"
+                      [attr.aria-label]="'Edit lead ' + lead.title"
+                      (click)="edit(lead)"
+                    >
+                      Edit
+                    </button>
+                  }
+                  @if (lead.status === 'Qualified') {
+                    <button
+                      matButton="outlined"
+                      [attr.aria-label]="'Convert ' + lead.title"
+                      (click)="convert(lead)"
+                    >
+                      Convert
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td class="empty" colspan="7">No matching records.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

@@ -8,7 +8,7 @@ export const STAGE_PROBABILITIES: Readonly<Record<Stage, number>> = {
   Lost: 0,
 };
 
-export function isOpenOpportunity({ stage }: Opportunity): boolean {
+export function isOpenOpportunity({ stage }: Pick<Opportunity, 'stage'>): boolean {
   return stage !== 'Won' && stage !== 'Lost';
 }
 

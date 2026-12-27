@@ -2,15 +2,34 @@ import { Service, computed, inject, signal } from '@angular/core';
 import { LocalDateProvider } from '../core/local-date-provider';
 import { retainHistory } from '../data-access/crm-snapshot';
 import { LocalCrmRepository } from '../data-access/local-crm-repository';
-import type { AssistantMessage, AssistantMode, Contact, CrmData, Salesperson } from '../domain/crm';
+import {
+  PRIORITIES,
+  SOURCES,
+  type AssistantMessage,
+  type AssistantMode,
+  type Contact,
+  type CrmData,
+  type Lead,
+  type Opportunity,
+  type Salesperson,
+  type Stage,
+} from '../domain/crm';
 import {
   contactHasLinks,
   dueActivities,
   isActiveLead,
+  opportunityHasLinks,
   opportunityMetrics,
+  STAGE_PROBABILITIES,
   sumAmounts,
 } from '../domain/crm-rules';
-import { hasDuplicateEmail, validContact, validSalesperson } from '../domain/validation';
+import {
+  buildOpportunity,
+  type ConversionDraft,
+  type LeadDraft,
+  type OpportunityDraft,
+} from '../domain/sales-record-rules';
+import { hasDuplicateEmail, validContact, validLead, validSalesperson } from '../domain/validation';
 
 export type ChangeResult =
   | 'saved'
@@ -95,6 +114,132 @@ export class CrmStore {
     );
   }
 
+  saveLead(draft: LeadDraft): ChangeResult {
+    const data = this.data();
+    if (!data) return 'invalid-data';
+    const previous = data.leads.find(({ id }) => id === draft.id);
+    if (
+      previous?.status === 'Converted' ||
+      (previous?.status === 'Archived'
+        ? draft.status !== 'Archived'
+        : !['New', 'Contacted', 'Qualified'].includes(draft.status))
+    ) {
+      return 'invalid-record';
+    }
+    const lead: Lead = {
+      ...draft,
+      title: draft.title.trim(),
+      notes: draft.notes.trim(),
+      createdDate: previous?.createdDate ?? this.dates.today(),
+      convertedOpportunityId: null,
+    };
+    if (!validSalesReferences(data, lead) || !validLead(lead)) return 'invalid-record';
+    return this.commit({ ...data, leads: upsert(data.leads, lead) }, `Lead saved: ${lead.title}`);
+  }
+
+  changeLeadStatus(
+    id: string,
+    action: 'qualify' | 'archive' | 'restore',
+    confirmed = false,
+  ): ChangeResult {
+    const data = this.data();
+    if (!data) return 'invalid-data';
+    const lead = data.leads.find((record) => record.id === id);
+    if (!lead || (action === 'restore' ? lead.status !== 'Archived' : !isActiveLead(lead))) {
+      return 'invalid-record';
+    }
+    if (action === 'archive' && !confirmed) return 'confirmation-required';
+    const status = { qualify: 'Qualified', archive: 'Archived', restore: 'New' } as const;
+    const nextStatus = status[action];
+    if (lead.status === nextStatus) return 'unchanged';
+    return this.commit(
+      { ...data, leads: upsert(data.leads, { ...lead, status: nextStatus }) },
+      `Lead moved to ${nextStatus}: ${lead.title}`,
+    );
+  }
+
+  convertLead(id: string, opportunityId: string, draft: ConversionDraft): ChangeResult {
+    const data = this.data();
+    if (!data) return 'invalid-data';
+    const lead = data.leads.find((record) => record.id === id);
+    if (
+      !lead ||
+      lead.status !== 'Qualified' ||
+      data.opportunities.some((record) => record.id === opportunityId)
+    ) {
+      return 'invalid-record';
+    }
+    const opportunity = buildOpportunity(
+      {
+        ...draft,
+        id: opportunityId,
+        contactId: lead.contactId,
+        source: lead.source,
+        priority: lead.priority,
+        notes: lead.notes,
+        stage: 'Qualified',
+        probability: STAGE_PROBABILITIES.Qualified,
+        lossReason: null,
+      },
+      undefined,
+      this.dates.today(),
+      false,
+      `Converted from lead ${lead.title}`,
+    );
+    if (!opportunity || !validSalesReferences(data, opportunity)) return 'invalid-record';
+    return this.commit(
+      {
+        ...data,
+        leads: upsert(data.leads, {
+          ...lead,
+          status: 'Converted',
+          convertedOpportunityId: opportunity.id,
+        }),
+        opportunities: [...data.opportunities, opportunity],
+      },
+      `Lead converted: ${lead.title}`,
+    );
+  }
+
+  saveOpportunity(draft: OpportunityDraft): ChangeResult {
+    const data = this.data();
+    if (!data) return 'invalid-data';
+    const previous = data.opportunities.find(({ id }) => id === draft.id);
+    const opportunity = buildOpportunity(
+      draft,
+      previous,
+      this.dates.today(),
+      data.preferences.autoProbability,
+    );
+    if (!opportunity || !validSalesReferences(data, opportunity)) return 'invalid-record';
+    return this.commit(
+      { ...data, opportunities: upsert(data.opportunities, opportunity) },
+      previous && previous.stage !== opportunity.stage
+        ? `Opportunity moved to ${opportunity.stage}: ${opportunity.title}`
+        : `Opportunity saved: ${opportunity.title}`,
+    );
+  }
+
+  moveOpportunity(id: string, stage: Stage, lossReason: string | null = null): ChangeResult {
+    const current = this.data()?.opportunities.find((record) => record.id === id);
+    if (!current) return 'invalid-record';
+    if (current.stage === stage) return 'unchanged';
+    return this.saveOpportunity({ ...current, stage, lossReason });
+  }
+
+  deleteOpportunity(id: string, confirmed: boolean): ChangeResult {
+    const data = this.data();
+    if (!data) return 'invalid-data';
+    const opportunity = data.opportunities.find((record) => record.id === id);
+    if (!opportunity) return 'unchanged';
+    if (opportunityHasLinks(data, id)) return 'linked-record';
+    if (!confirmed) return 'confirmation-required';
+    return this.commit(
+      { ...data, opportunities: data.opportunities.filter((record) => record.id !== id) },
+      `Opportunity deleted: ${opportunity.title}`,
+    );
+  }
+
   setAutoProbability(autoProbability: boolean): ChangeResult {
     const data = this.data();
     if (!data) return 'invalid-data';
@@ -151,6 +296,16 @@ export class CrmStore {
     this.state.set({ data: next, status: this.repository.save(next) });
     return 'saved';
   }
+}
+
+function validSalesReferences(data: CrmData, record: Lead | Opportunity): boolean {
+  return (
+    !!record.id.trim() &&
+    SOURCES.includes(record.source) &&
+    PRIORITIES.includes(record.priority) &&
+    data.contacts.some(({ id }) => id === record.contactId) &&
+    (record.ownerId === null || data.salespeople.some(({ id }) => id === record.ownerId))
+  );
 }
 
 function upsert<T extends { readonly id: string }>(

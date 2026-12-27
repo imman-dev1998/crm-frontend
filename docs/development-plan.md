@@ -20,7 +20,7 @@ Before implementation of a milestone, inspect affected files and requirements, i
 | M02 — UI foundation and shell | M01 | Complete |
 | M03 — Domain, store and mock persistence | M01 | Complete |
 | M04 — Contacts and Sales teams foundations | M02, M03 | Complete |
-| M05 — Leads and Pipeline | M04 | Not started |
+| M05 — Leads and Pipeline | M04 | Complete |
 | M06 — Activities and due counts | M05 | Not started |
 | M07 — Inbox and communications | M04, M05 | Not started |
 | M08 — Overview and Reports | M05, M06 | Not started |
@@ -68,7 +68,7 @@ M02 and M03 have no functional dependency on each other. After M05, Activities, 
 - **Dependencies and scope:** M04. Build Leads and the five-lane board and sortable list, with direct creation, conversion, details, stage history and CDK moves. Wire contact links and salesperson shortcuts. Use the stored automatic probability preference in tests before Settings exposes its control. Use linked activity/communication fixtures; wire live dialogs and counts in M06–M07.
 - **Deliverables and acceptance:** Archived leads must be restored before qualification. Conversion creates one linked Qualified opportunity at 45% and leaves the lead read-only. Drag, details and edit use the same loss/reopening rules; cancellation leaves the stage unchanged. Linked records block deletion. The team shortcut excludes Won and Lost. Lead, conversion and opportunity forms use the shared parser, currency labels, bounds and precision; Pipeline formats values and forecast in the dataset currency (AC-05–AC-09, AC-24; applicable portions of AC-02, AC-03, AC-11, AC-21, AC-25–AC-26).
 - **Verification:** Run conversion, stage, guard and validation tests. Exercise board/list filtering and creation, contact-prefilled forms, salesperson shortcut, conversion and all three reopening paths in a browser.
-- **Status:** Not started; no verification run.
+- **Status:** Complete (human acceptance on 2026-12-28). The [M05 Playwright suite](../e2e/sales-pipeline.spec.ts) passed 9/9 in Chromium. Independent keyboard checks at 1440 px and 390 px confirmed that Escape returned visible focus to the converted opportunity and Tab moved to the next Pipeline control. With the record filtered out, Escape focused Search opportunities and Tab moved to Stage filter. Scoped axe scans of Pipeline after dialog dismissal found no violations; this was not a full WCAG audit. No blocker was found in the focus fix. Live activity and communication workflows remain deferred to M06–M07.
 
 ## M06 — Activities and due counts
 

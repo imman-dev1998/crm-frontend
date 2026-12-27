@@ -17,6 +17,13 @@ export const recordDialog = {
 
 const routeDismissals = new WeakMap<object, () => Observable<boolean>>();
 
+/** Keep nested record dialogs open on cancelled navigation, but not after their owner is gone. */
+export function openScopedDialog<T, R>(scope: DestroyRef, ref: MatDialogRef<T, R>) {
+  const unregister = scope.onDestroy(() => ref.close());
+  ref.afterClosed().subscribe(unregister);
+  return ref;
+}
+
 export function canCloseRecordDraft(dialog: MatDialog) {
   const draft = dialog.openDialogs.find(
     (ref) => ref.getState() === MatDialogState.OPEN && routeDismissals.has(ref),

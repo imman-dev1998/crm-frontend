@@ -1,0 +1,95 @@
+import { DatePipe } from '@angular/common';
+import { Component, computed, DestroyRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatButton } from '@angular/material/button';
+import {
+  MAT_DIALOG_DATA,
+  MatDialog,
+  MatDialogClose,
+  MatDialogContent,
+  MatDialogRef,
+  MatDialogTitle,
+} from '@angular/material/dialog';
+import { Confirmation } from '../../core/confirmation';
+import { Feedback } from '../../core/feedback';
+import { LocalDateProvider } from '../../core/local-date-provider';
+import { STAGES } from '../../domain/crm';
+import { activityCategory, isOpenOpportunity, opportunityHasLinks } from '../../domain/crm-rules';
+import { formatAmount } from '../../domain/money';
+import { openScopedDialog, recordDialog } from '../../shared/record-form';
+import { SalesRecordForm, type SalesRecordFormData } from '../../shared/sales-record-form';
+import { salesRecordPeople } from '../../shared/sales-record-list';
+import { CrmStore } from '../../state/crm-store';
+import { injectOpportunityMove } from './opportunity-actions';
+
+@Component({
+  imports: [DatePipe, MatButton, MatDialogClose, MatDialogContent, MatDialogTitle],
+  templateUrl: './opportunity-detail-dialog.html',
+  styleUrls: ['../../shared/record-dialog.scss', '../../shared/sales-record-detail.scss'],
+})
+export class OpportunityDetailDialog {
+  private readonly id = inject<string>(MAT_DIALOG_DATA);
+  private readonly store = inject(CrmStore);
+  private readonly dates = inject(LocalDateProvider);
+  private readonly scope = inject(DestroyRef);
+  private readonly ref = inject(MatDialogRef);
+  private readonly dialog = inject(MatDialog);
+  private readonly confirmation = inject(Confirmation);
+  private readonly feedback = inject(Feedback);
+  protected readonly stages = STAGES;
+  protected readonly move = injectOpportunityMove();
+
+  protected readonly details = computed(() => {
+    const data = this.store.data();
+    const record = data?.opportunities.find(({ id }) => id === this.id);
+    if (!data || !record) return null;
+    const today = this.dates.today();
+    return {
+      record,
+      ...salesRecordPeople(data, record),
+      amount: formatAmount(record.valueMinor, data.currency),
+      overdue: isOpenOpportunity(record) && record.expectedCloseDate < today,
+      linked: opportunityHasLinks(data, this.id),
+      tasks: data.activities
+        .filter(({ opportunityId }) => opportunityId === this.id)
+        .map((activity) => ({ ...activity, category: activityCategory(activity, today) })),
+      messages: data.communications.filter(({ opportunityId }) => opportunityId === this.id),
+    };
+  });
+
+  protected edit() {
+    const record = this.details()?.record;
+    if (!record) return;
+    const data: SalesRecordFormData = { kind: 'opportunity', record };
+    openScopedDialog(
+      this.scope,
+      this.dialog.open(SalesRecordForm, {
+        ...recordDialog,
+        autoFocus: 'input',
+        data,
+      }),
+    );
+  }
+
+  protected remove() {
+    const details = this.details();
+    if (!details || this.store.deleteOpportunity(this.id, false) !== 'confirmation-required')
+      return;
+    this.confirmation
+      .confirm({
+        title: 'Delete opportunity?',
+        message: `Permanently remove ${details.record.title}?`,
+        confirmLabel: 'Delete',
+      })
+      .pipe(takeUntilDestroyed(this.scope))
+      .subscribe((confirmed) => {
+        if (!confirmed) return;
+        if (this.store.deleteOpportunity(this.id, true) === 'saved') {
+          this.ref.close();
+          this.feedback.success('Opportunity deleted.');
+        } else {
+          this.feedback.error('This opportunity can no longer be deleted.');
+        }
+      });
+  }
+}
