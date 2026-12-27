@@ -205,10 +205,12 @@ After implementation:
 
 At the end of your response, include:
 
-- Task status: Completed, Blocked, or Needs revision
-- Next responsible agent or human approval
-- Reason for the recommendation
-- If a handoff is necessary, provide a copy-ready prompt with the relevant scope, findings, files, and verification requirements. Otherwise report Next: None and stop.
+- Task status: Completed, Blocked, or Needs revision.
+- Next responsible agent or human approval.
+- Reason for the recommendation.
+- A copy-ready prompt for the next required workflow step, including human approval or acceptance, even when the current task status is Completed. Include the relevant scope, findings, files, and verification requirements.
+
+Only report Next: None when no further workflow step is required. Stop and wait for the user's instruction.
 
 Do not claim unfinished or unverified work is complete.
 
