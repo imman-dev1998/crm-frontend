@@ -35,7 +35,16 @@ html {
   ));
 }
 
-.crm-confirmation-dialog {
+.crm-record-dialog {
+  @include mat.theme-overrides((
+    on-surface-variant: var(--crm-badge-neutral-text),
+    outline: var(--crm-text-muted),
+  ));
+  @include mat.form-field-overrides((outlined-container-shape: var(--crm-radius-control)));
+}
+
+.crm-confirmation-dialog,
+.crm-record-dialog {
   @include mat.dialog-overrides(
     (
       container-shape: var(--crm-radius-dialog),
@@ -63,4 +72,15 @@ html {
       button-color: var(--crm-on-primary),
     )
   );
+}
+
+// Material resets the browser outline on focus; restore a two-tone ring for keyboard use.
+.mat-mdc-button-base:focus-visible {
+  outline: 2px solid var(--crm-accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--crm-surface);
+
+  @media (forced-colors: active) {
+    outline-color: Highlight;
+  }
 }

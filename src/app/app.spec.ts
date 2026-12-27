@@ -104,7 +104,7 @@ describe('App', () => {
     ]);
   });
 
-  it('keeps placeholders, breadcrumbs, and active links in sync with the route', async () => {
+  it('keeps pages, breadcrumbs, and active links in sync with the route', async () => {
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
     const shell: HTMLElement = fixture.nativeElement;
@@ -117,6 +117,9 @@ describe('App', () => {
         path === 'pipeline' ? 'Sales pipeline' : label,
       );
       expect(shell.querySelector('.breadcrumb strong')?.textContent).toBe(label);
+      if (path === 'contacts' || path === 'sales-teams') {
+        expect(shell.querySelector('main input[type="search"]')).not.toBeNull();
+      }
       const activeLinks = shell.querySelectorAll('.sidebar [aria-current="page"]');
       expect(activeLinks).toHaveLength(1);
       expect(activeLinks[0].getAttribute('href')).toBe('/' + path);

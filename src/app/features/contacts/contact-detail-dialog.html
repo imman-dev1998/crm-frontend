@@ -1,0 +1,39 @@
+@if (contact(); as c) {
+  <h2 mat-dialog-title>
+    {{ c.name }}
+    <small>{{ c.company }}</small>
+  </h2>
+  <button class="close" aria-label="Close" mat-dialog-close>×</button>
+  <mat-dialog-content>
+    <button matButton="filled" (click)="edit()">Edit contact</button>
+    <div class="grid">
+      <div>
+        <small>Email</small>
+        {{ c.email || '—' }}
+      </div>
+      <div>
+        <small>Phone</small>
+        {{ c.phone || '—' }}
+      </div>
+      <div>
+        <small>Industry</small>
+        {{ c.industry || '—' }}
+      </div>
+      <div>
+        <small>Created</small>
+        {{ c.createdDate | date: 'mediumDate' }}
+      </div>
+    </div>
+    <h3>Notes</h3>
+    <p>{{ c.notes || 'No notes.' }}</p>
+    <h3>Related CRM records</h3>
+    @for (item of related(); track item.id) {
+      <div class="related">
+        {{ item.title }}
+        <span>{{ item.status }}</span>
+      </div>
+    } @empty {
+      <p>No linked records.</p>
+    }
+  </mat-dialog-content>
+}

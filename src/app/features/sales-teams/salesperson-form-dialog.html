@@ -1,0 +1,38 @@
+<h2 mat-dialog-title>
+  {{ record ? 'Edit salesperson' : 'Add salesperson' }}
+  <small>CRM team member (not a login account).</small>
+</h2>
+<button type="button" class="close" aria-label="Close" (click)="cancel()">×</button>
+<form [formGroup]="form" (ngSubmit)="save()">
+  <mat-dialog-content>
+    <div class="grid">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="wide">
+        <mat-label>Full name</mat-label>
+        <input matInput type="text" formControlName="name" required />
+        <mat-error>{{ form.controls.name.getError('message') }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" formControlName="email" required />
+        <mat-error>{{ form.controls.email.getError('message') }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Team</mat-label>
+        <input matInput type="text" formControlName="team" required />
+        <mat-error>{{ form.controls.team.getError('message') }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Role</mat-label>
+        <select matNativeControl formControlName="role">
+          @for (role of roles; track role) {
+            <option [value]="role">{{ role }}</option>
+          }
+        </select>
+      </mat-form-field>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton type="button" (click)="cancel()">Cancel</button>
+    <button matButton="filled" type="submit">Save</button>
+  </mat-dialog-actions>
+</form>

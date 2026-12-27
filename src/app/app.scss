@@ -161,6 +161,7 @@ svg {
   flex: 1;
   min-width: 0;
   padding: var(--crm-content-padding) var(--crm-content-padding) 45px;
+  padding-bottom: calc(45px + var(--crm-workspace-error-space, 0px));
 }
 
 .assistant {

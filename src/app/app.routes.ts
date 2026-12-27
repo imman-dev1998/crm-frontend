@@ -1,10 +1,14 @@
-import { Routes } from '@angular/router';
+import type { CanDeactivateFn, Routes } from '@angular/router';
+import type { Observable } from 'rxjs';
 import { PipelinePage } from './features/pipeline/pipeline-page';
 import {
   DEFAULT_WORKSPACE_PATH,
   SETTINGS_NAVIGATION,
   WORKSPACE_NAVIGATION,
 } from './layout/workspace-navigation';
+
+const canLeaveRecordPage: CanDeactivateFn<{ canLeave(): boolean | Observable<boolean> }> = (page) =>
+  page.canLeave();
 
 export const routes: Routes = [
   { path: '', redirectTo: DEFAULT_WORKSPACE_PATH, pathMatch: 'full' },
@@ -14,8 +18,21 @@ export const routes: Routes = [
       : {
           path,
           data: { label },
-          loadComponent: () =>
-            import('./features/feature-placeholder').then((m) => m.FeaturePlaceholder),
+          ...(path === 'contacts' || path === 'sales-teams'
+            ? { canDeactivate: [canLeaveRecordPage] }
+            : {}),
+          loadComponent: () => {
+            switch (path) {
+              case 'contacts':
+                return import('./features/contacts/contacts-page').then((m) => m.ContactsPage);
+              case 'sales-teams':
+                return import('./features/sales-teams/sales-teams-page').then(
+                  (m) => m.SalesTeamsPage,
+                );
+              default:
+                return import('./features/feature-placeholder').then((m) => m.FeaturePlaceholder);
+            }
+          },
         },
   ),
   { path: '**', redirectTo: DEFAULT_WORKSPACE_PATH },

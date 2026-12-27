@@ -158,6 +158,24 @@ describe('CRM store initialization and persistence (AC-01, AC-17 and AC-18)', ()
     expectOnlyAngularStorage(storage);
   });
 
+  it('reads legacy v1 emails without permitting new invalid submissions', () => {
+    const contact = { ...usdFixture.contacts[0], email: 'alice@bad!.example' };
+    const person = { ...usdFixture.salespeople[0], email: 'rep@bad!.example' };
+    const raw = JSON.stringify({
+      ...usdFixture,
+      contacts: [contact, ...usdFixture.contacts.slice(1)],
+      salespeople: [person, ...usdFixture.salespeople.slice(1)],
+    });
+    const storage = storageDouble(raw);
+    const store = openStore(storage);
+    expect(store.status()).toBe('stored');
+    expect(store.data()?.contacts[0]).toEqual(contact);
+    expect(store.data()?.salespeople[0]).toEqual(person);
+    expect(store.saveContact(contact)).toBe('invalid-record');
+    expect(store.saveSalesperson(person)).toBe('invalid-record');
+    expect(storage.setItem).not.toHaveBeenCalled();
+  });
+
   const { currency: _currency, ...missingCurrency } = usdFixture;
   it.each([
     ['malformed JSON', '{ "version": 1,'],

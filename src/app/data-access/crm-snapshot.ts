@@ -188,8 +188,8 @@ function validRecords<T extends { readonly id: string }>(
 const snapshot = shape<CrmData & { readonly version: typeof VERSION }>({
   version: oneOf([VERSION]),
   currency: oneOf(CURRENCIES),
-  contacts: validRecords(contact, validContact),
-  salespeople: validRecords(salesperson, validSalesperson),
+  contacts: validRecords(contact, (record) => validContact(record, 'stored-v1')),
+  salespeople: validRecords(salesperson, (record) => validSalesperson(record, 'stored-v1')),
   leads: validRecords(lead, validLead),
   opportunities: validRecords(opportunity, validOpportunity),
   activities: validRecords(activity, validActivity),

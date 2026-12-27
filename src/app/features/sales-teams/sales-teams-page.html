@@ -1,0 +1,60 @@
+<header>
+  <h1>Sales teams</h1>
+  <button matButton="filled" [disabled]="!store.data()" (click)="edit()">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+    Add salesperson
+  </button>
+</header>
+@if (store.status() === 'invalid-data') {
+  <p role="alert">Stored CRM data is invalid. No records were overwritten.</p>
+} @else {
+  @if (store.status() === 'session-only') {
+    <p role="alert">Storage unavailable. Changes will last only for this session.</p>
+  }
+  <label class="search">
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <circle cx="10" cy="10" r="7" />
+      <path d="m15 15 6 6" />
+    </svg>
+    <input
+      type="search"
+      aria-label="Search salespeople"
+      placeholder="Search salesperson or team…"
+      #search
+      (input)="query.set(search.value)"
+    />
+  </label>
+  <div class="cards">
+    @for (card of results(); track card.person.id) {
+      @let p = card.person;
+      <section class="panel">
+        <div class="person">
+          <span class="avatar" aria-hidden="true">{{ card.avatar }}</span>
+          <div>
+            <h3>{{ p.name }}</h3>
+            <small>{{ p.role }} · {{ p.team }}</small>
+          </div>
+        </div>
+        <p class="muted">{{ p.email }}</p>
+        <div class="metrics">
+          <div>
+            <strong>{{ card.count }}</strong>
+            <small>Open opportunities</small>
+          </div>
+          <div>
+            <strong>{{ card.value }}</strong>
+            <small>Open pipeline</small>
+          </div>
+        </div>
+        <button matButton="outlined" [attr.aria-label]="'Edit ' + p.name" (click)="edit(p)">
+          <svg aria-hidden="true" viewBox="0 0 24 24">
+            <path d="m4 17-1 4 4-1 12-12-3-3L4 17Zm10-10 3 3" />
+          </svg>
+          Edit
+        </button>
+      </section>
+    } @empty {
+      <p role="status" class="empty">No matching records.</p>
+    }
+  </div>
+}

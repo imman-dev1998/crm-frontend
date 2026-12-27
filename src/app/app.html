@@ -67,7 +67,7 @@
     </header>
 
     <div class="workspace-content">
-      <main class="main-content"><router-outlet /></main>
+      <main class="main-content" (focusin)="revealFocus()"><router-outlet /></main>
       <aside
         id="workspace-assistant"
         class="assistant"

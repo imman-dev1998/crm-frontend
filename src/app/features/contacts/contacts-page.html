@@ -1,0 +1,90 @@
+<header>
+  <h1>Contacts</h1>
+  <button matButton="filled" [disabled]="!store.data()" (click)="edit()">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+    New contact
+  </button>
+</header>
+@if (store.status() === 'invalid-data') {
+  <p role="alert">Stored CRM data is invalid. No records were overwritten.</p>
+} @else {
+  @if (store.status() === 'session-only') {
+    <p role="alert">Storage unavailable. Changes will last only for this session.</p>
+  }
+  <label class="search">
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <circle cx="10" cy="10" r="7" />
+      <path d="m15 15 6 6" />
+    </svg>
+    <input
+      type="search"
+      aria-label="Search contacts"
+      placeholder="Search contacts, companies or emails…"
+      #search
+      (input)="query.set(search.value)"
+    />
+  </label>
+  <section class="panel">
+    <h2 aria-live="polite">Contacts ({{ rows().length }})</h2>
+    <div class="scroll" role="region" aria-label="Contact list" tabindex="0">
+      <table matSort matSortDisableClear (matSortChange)="sort.set($event)" aria-label="Contacts">
+        <thead>
+          <tr>
+            <th mat-sort-header="name">Contact</th>
+            <th mat-sort-header="email">Email</th>
+            <th>Phone</th>
+            <th mat-sort-header="industry">Industry</th>
+            <th>Opportunities</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.contact.id) {
+            @let c = row.contact;
+            <tr>
+              <td>
+                <div class="person">
+                  <span class="avatar" aria-hidden="true">{{ row.avatar }}</span>
+                  <div>
+                    <button class="link" (click)="details(c.id)">{{ c.name }}</button>
+                    <small>{{ c.company }}</small>
+                  </div>
+                </div>
+              </td>
+              <td>{{ c.email || '—' }}</td>
+              <td>{{ c.phone || '—' }}</td>
+              <td>{{ c.industry || '—' }}</td>
+              <td>{{ row.count }}</td>
+              <td>
+                <div class="actions">
+                  <button
+                    [attr.aria-label]="'Edit contact ' + c.name"
+                    title="Edit contact"
+                    (click)="edit(c)"
+                  >
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <path d="m4 17-1 4 4-1 12-12-3-3L4 17Zm10-10 3 3" />
+                    </svg>
+                  </button>
+                  <button
+                    [attr.aria-label]="'Delete contact ' + c.name"
+                    title="Delete contact"
+                    (click)="remove(c)"
+                  >
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <path d="M3 6h18M9 6V3h6v3m4 0-1 15H6L5 6m5 4v7m4-7v7" />
+                    </svg>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td class="empty" colspan="6">No matching records.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

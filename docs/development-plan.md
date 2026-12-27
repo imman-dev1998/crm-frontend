@@ -19,7 +19,7 @@ Before implementation of a milestone, inspect affected files and requirements, i
 | M01 — Angular workspace | Approved requirements and architecture; setup authorization | Complete |
 | M02 — UI foundation and shell | M01 | Complete |
 | M03 — Domain, store and mock persistence | M01 | Complete |
-| M04 — Contacts and Sales teams foundations | M02, M03 | Not started |
+| M04 — Contacts and Sales teams foundations | M02, M03 | Complete |
 | M05 — Leads and Pipeline | M04 | Not started |
 | M06 — Activities and due counts | M05 | Not started |
 | M07 — Inbox and communications | M04, M05 | Not started |
@@ -60,7 +60,7 @@ M02 and M03 have no functional dependency on each other. After M05, Activities, 
 - **Dependencies and scope:** M02, M03. Implement contact list/details/forms and eligible deletion; salesperson cards, search, creation and editing. Show related-record and owner metrics from seeded records. Complete related lead/opportunity actions and the live Pipeline shortcut in M05.
 - **Deliverables and acceptance:** Contact and salesperson forms respect required fields, email uniqueness and applicable C24 limits. Linked contacts cannot be deleted. Unlinked deletion requires confirmation. Salesperson cards count open opportunities only and display open value in the dataset currency (AC-04; applicable portions of AC-03, AC-11, AC-16, AC-21, AC-23).
 - **Verification:** Run form, selector and relationship tests with linked and unlinked fixtures. In a browser, create, edit, search and cancel on both screens; check errors, empty results and contact deletion guards.
-- **Status:** Not started; no verification run.
+- **Status:** Complete (human acceptance on 2026-12-28) following code review and independent QA. Independent QA verified the M04 acceptance criteria and CR-01–CR-05 with no remaining blockers. The production build passed (401.67 kB initial, 102.43 kB estimated transfer), Vitest/TestBed passed 72/72 across ten files, and Playwright Chromium passed 16/16, including [record workflows](../e2e/records.spec.ts) and layouts at 1440, 800 and 390 px. Axe found no violations across 12 scanned states, and sampled keyboard and contrast checks passed; this was not a full WCAG conformance audit. Related lead/opportunity navigation and creation and the live salesperson Pipeline shortcut remain deferred to M05.
 
 ## M05 — Leads and Pipeline
 

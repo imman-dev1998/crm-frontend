@@ -1,5 +1,5 @@
 import { Service, inject } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import { MatDialog, type MatDialogConfig } from '@angular/material/dialog';
 import { type Observable, map } from 'rxjs';
 import {
   ConfirmationDialog,
@@ -13,11 +13,15 @@ export class Confirmation {
   private nextDescriptionId = 0;
 
   /** Only an explicit confirmation emits true; every dismissal emits false. */
-  confirm(options: ConfirmationOptions): Observable<boolean> {
+  confirm(
+    options: ConfirmationOptions,
+    navigation?: Pick<MatDialogConfig, 'closeOnNavigation'>,
+  ): Observable<boolean> {
     const descriptionId = `crm-confirmation-description-${this.nextDescriptionId++}`;
 
     return this.dialog
       .open<ConfirmationDialog, ConfirmationDialogData, boolean>(ConfirmationDialog, {
+        ...navigation,
         data: { ...options, descriptionId },
         panelClass: 'crm-confirmation-dialog',
         role: 'alertdialog',

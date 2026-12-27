@@ -1,0 +1,44 @@
+<h2 mat-dialog-title>
+  {{ record ? 'Edit contact' : 'New contact' }}
+  <small>Customer information</small>
+</h2>
+<button type="button" class="close" aria-label="Close" (click)="cancel()">×</button>
+<form [formGroup]="form" (ngSubmit)="save()">
+  <mat-dialog-content>
+    <div class="grid">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Company</mat-label>
+        <input matInput type="text" formControlName="company" required />
+        <mat-error>{{ form.controls.company.getError('message') }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Contact name</mat-label>
+        <input matInput type="text" formControlName="name" required />
+        <mat-error>{{ form.controls.name.getError('message') }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" formControlName="email" />
+        <mat-error>{{ form.controls.email.getError('message') }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Phone</mat-label>
+        <input matInput type="tel" formControlName="phone" />
+        <mat-error>{{ form.controls.phone.getError('message') }}</mat-error>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="wide">
+        <mat-label>Industry</mat-label>
+        <input matInput type="text" formControlName="industry" />
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="wide">
+        <mat-label>Notes</mat-label>
+        <textarea matInput rows="4" formControlName="notes"></textarea>
+        <mat-error>{{ form.controls.notes.getError('message') }}</mat-error>
+      </mat-form-field>
+    </div>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton type="button" (click)="cancel()">Cancel</button>
+    <button matButton="filled" type="submit">Save</button>
+  </mat-dialog-actions>
+</form>

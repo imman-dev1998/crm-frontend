@@ -1,0 +1,36 @@
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 13px;
+}
+.panel {
+  padding: 17px;
+}
+.avatar {
+  width: 37px;
+  height: 37px;
+  font-size: 13px;
+}
+.muted {
+  margin-top: 10px;
+}
+.metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--crm-border);
+  margin: 14px 0;
+}
+.metrics div {
+  flex: 1 0 min-content;
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
+strong {
+  font-size: 21px;
+  letter-spacing: -0.5px;
+}
+.metrics div:last-child {
+  min-width: min(135px, 100%);
+}

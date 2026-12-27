@@ -1,0 +1,58 @@
+@use '../../styles/breakpoints' as *;
+:host {
+  display: block;
+  overflow: auto;
+  color: var(--crm-text);
+  overflow-wrap: anywhere;
+}
+h2[mat-dialog-title] {
+  font: 700 20px/1.4 var(--crm-font-family);
+  padding-right: 55px;
+}
+small {
+  display: block;
+  color: var(--crm-badge-neutral-text);
+  font-weight: 400;
+}
+.close {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  border: none;
+  background: transparent;
+  color: var(--crm-primary);
+  cursor: pointer;
+  width: 32px;
+  height: 32px;
+  font-size: 22px;
+}
+mat-dialog-content {
+  color: var(--crm-text);
+  font: inherit;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--crm-gap-form);
+  padding-top: 8px;
+}
+.wide {
+  grid-column: 1/-1;
+}
+mat-form-field {
+  min-width: 0;
+}
+textarea {
+  resize: vertical;
+}
+button[matButton] {
+  border-radius: var(--crm-radius-control);
+}
+mat-dialog-actions {
+  border-top: 1px solid var(--crm-border);
+}
+@media (max-width: $breakpoint-mobile) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

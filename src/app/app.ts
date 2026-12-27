@@ -1,4 +1,5 @@
 ﻿import { BreakpointObserver } from '@angular/cdk/layout';
+import { DOCUMENT } from '@angular/common';
 import { Component, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
@@ -13,6 +14,7 @@ import {
 import { filter, map } from 'rxjs';
 import { CLIENT_BRANDING } from './core/config/client-branding';
 import { WorkspaceSidebar } from './layout/workspace-sidebar';
+import { revealWorkspaceFocus } from './layout/workspace-focus';
 
 @Component({
   imports: [MatButton, RouterLink, RouterOutlet, WorkspaceSidebar],
@@ -21,6 +23,7 @@ import { WorkspaceSidebar } from './layout/workspace-sidebar';
   templateUrl: './app.html',
 })
 export class App {
+  private readonly document = inject(DOCUMENT);
   private readonly breakpoints = inject(BreakpointObserver);
   private readonly mobileNavigation = viewChild<ElementRef<HTMLDialogElement>>('mobileNavigation');
   protected readonly branding = inject(CLIENT_BRANDING);
@@ -76,5 +79,11 @@ export class App {
 
   protected toggleAssistant(): void {
     this.assistantOpen.update((open) => !open);
+  }
+
+  protected revealFocus(): void {
+    this.document.defaultView?.requestAnimationFrame(() => {
+      revealWorkspaceFocus(this.document.activeElement);
+    });
   }
 }

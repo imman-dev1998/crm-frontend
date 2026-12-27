@@ -99,6 +99,10 @@ describe('shared validation and relationships', () => {
     expect(textIssue('   ', 'email')).toBeNull();
     expect(textIssue('  ', 'name', true)).toBe('required');
     expect(textIssue('bad@example', 'email')).toBe('format');
+    expect(textIssue('alice@bad!.example', 'email')).toBe('format');
+    expect(textIssue('alice@-bad.example', 'email')).toBe('format');
+    expect(textIssue('alice..smith@example.test', 'email')).toBe('format');
+    expect(textIssue(' Alice.Smith+tag@foo-bar.example ', 'email')).toBeNull();
     expect(textIssue('+63 (2) 8123-4567 ext. 9', 'phone')).toBeNull();
     expect(textIssue('not a phone', 'phone')).toBe('format');
     expect(
