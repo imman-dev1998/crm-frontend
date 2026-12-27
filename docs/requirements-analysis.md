@@ -917,7 +917,7 @@ Won and Lost opportunities are excluded.
 
 #### Weighted forecast
 
-The formula below describes the original prototype. For the MVP, round each open opportunity’s weighted value half-up to cents **before** summing (C13, C16).
+The formula below describes the original prototype. For the MVP, round each open opportunity’s weighted value half-up to a whole minor unit **before** summing (C13, C16).
 
 $$
 \text{Forecast}=
@@ -945,7 +945,7 @@ If there are no closed opportunities, the displayed result is a dash rather than
 | Activities due | Pending activities due today or earlier |
 | Monthly forecast | Weighted open values grouped by expected close month |
 
-The prototype uses USD, displays monetary values rounded to whole dollars and permits monetary inputs with two decimal places. The MVP instead stores integer cents and displays two decimal places. The Pipeline due count uses only activities linked to matching opportunities; global notifications use all due work (C10, C12).
+The prototype uses USD, displays monetary values rounded to whole dollars and permits monetary inputs with two decimal places. The MVP instead uses one configured currency per dataset (PHP by default; USD supported), stores integer minor units and displays two decimal places (C16). The Pipeline due count uses only activities linked to matching opportunities; global notifications use all due work (C10, C12).
 
 **Won value is an opportunity estimate, not recognized revenue, invoiced revenue or collected payment.**
 
@@ -1206,10 +1206,10 @@ The findings describe the original prototype or questions raised during review. 
 | C10 | Filtered KPI behavior | Pipeline, Leads and Activities indicators remain global when their record lists are filtered. Reports indicators are filtered. | Make KPIs reflect active filters consistently. For the Pipeline due KPI, count only pending activities due today or earlier linked to opportunities matching the active Pipeline filters. Exclude general activities. |
 | C11 | Team navigation | A salesperson's open-pipeline shortcut also displays Won opportunities. | Open the selected salesperson's pipeline with both Won and Lost excluded. |
 | C12 | Due activity navigation | The notification count represents overdue and due-today activities, but clicking it displays all pending activities. | Show only pending activities that are overdue or due today when the user clicks the notification. The global notification count and destination list are independent of Pipeline filters and include due general activities. |
-| C13 | CSV forecast interpretation | CSV includes closed opportunities and calculates their weighted amounts, while dashboard forecasts exclude closed opportunities. | Export the selected records. Apply forecast weighting only to open opportunities. Use each opportunity’s half-up rounded weighted cents from C16 for CSV rows and all forecast totals. |
+| C13 | CSV forecast interpretation | CSV includes closed opportunities and calculates their weighted amounts, while dashboard forecasts exclude closed opportunities. | Export the selected records in the existing column order, using the dataset currency code in the `Value` and `Weighted` headers. Write exact two-decimal amounts without symbols or grouping. Use the shared half-up rounded forecast for each open row, including `0.00` when applicable. Leave closed-row weights blank (FR-REP-03, C16). |
 | C14 | Lead score scale | Scores are displayed out of 100, capped at 99, but currently cannot exceed 95. | Keep the existing scoring formula. Its achievable maximum is 95. |
 | C15 | Unassigned performance | Unassigned opportunities contribute to global totals but have no corresponding salesperson performance row. | Include an Unassigned row in salesperson performance reporting. |
-| C16 | Currency precision | Monetary records accept cents, but displayed totals round to whole dollars. | Store USD as integer cents and display two decimals. Round each open opportunity’s weighted forecast to the nearest cent, half-up, then sum those cents consistently in dashboards, reports and CSV exports. |
+| C16 | Dataset currency and monetary precision | Monetary records accept cents, but displayed totals round to whole dollars. | Use one currency per dataset: application configuration defaults to PHP and can select USD for a new dataset or confirmed reset. The stored currency is authoritative. Store integer minor units, display two decimals, and round each open forecast row half-up to a whole minor unit before summing exactly. No exchange rates, FX conversion, per-record currency or mixed-currency totals (BR-15, BR-18, C33). |
 
 ### 9.3 Workflow and validation gaps
 
@@ -1222,7 +1222,7 @@ The findings describe the original prototype or questions raised during review. 
 | C21 | Whether pending activities should remain open when an opportunity closes. | Keep pending activities open when an opportunity closes and warn the user. |
 | C22 | Whether communications already linked to an opportunity should change when its contact is reassigned. | Preserve historical communications when the opportunity's contact changes. Do not rewrite them. |
 | C23 | Whether phone numbers require format validation. | Use permissive international phone validation, not a country-specific format. |
-| C24 | Whether opportunity values and text fields require maximum limits. | Maximum characters: names, company names and titles 150; email 254; phone 32; subjects 200; notes, descriptions and messages 5,000. Monetary inputs: $0.00–$999,999,999.99 inclusive, up to two decimals. Retain probability and all other validation rules. |
+| C24 | Whether opportunity values and text fields require maximum limits. | Maximum characters: names, company names and titles 150; email 254; phone 32; subjects 200; notes, descriptions and messages 5,000. Monetary inputs: `0.00`–`999,999,999.99` inclusive in the dataset currency, up to two decimal places; reject excess precision. Retain probability and all other validation rules. |
 | C25 | Whether closing or cancelling a modified form requires an unsaved-changes warning. | Warn before discarding modified forms with unsaved changes. |
 | C26 | Whether activity classifications should refresh automatically when the local date changes. | Recalculate activity classifications when the local date changes or the application regains focus. |
 
@@ -1241,7 +1241,7 @@ The findings describe the original prototype or questions raised during review. 
 
 | ID | Decision required | MVP decision |
 |---|---|---|
-| C33 | Whether Angular must remain compatible with the existing `relay-crm-v1` data structure and key. | Use a separate, versioned Angular storage key. No legacy migration is required for the MVP. |
+| C33 | Whether Angular must remain compatible with the existing `relay-crm-v1` data structure and key. | Use a separate, versioned Angular storage key and never migrate the original prototype. No earlier Angular snapshot format existed. The current format requires an explicit supported currency; its stored currency takes precedence over configuration. Missing or unsupported currency and unknown schemas follow C34. |
 | C34 | Whether invalid stored data should be replaced automatically or preserved for recovery. | Preserve invalid data for recovery, show an error and require confirmation before resetting. |
 | C35 | Whether JSON backup restoration is required in the future. It is not part of the current documented functionality. | Defer JSON backup restoration. |
 | C36 | Whether filters, board mode and navigation state should survive browser refresh. | Reset temporary filters on refresh. Preserve the active module through Angular Router. |

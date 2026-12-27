@@ -67,6 +67,7 @@ Do not invent functionality.
 - [Angular Material documentation](https://material.angular.dev)
 - Verify guidance against the project's installed versions.
 - Do not override approved architectural decisions without human approval.
+- Use the official angular-developer skill when working on Angular-related tasks. Follow the approved project architecture and development standards if its recommendations differ.
 
   
 Additional architectural decisions require human approval.
@@ -172,10 +173,13 @@ Before implementation:
 
 During implementation:
 
-1. Follow the approved plan.
-2. Keep changes focused.
-3. Preserve unrelated functionality.
-4. Add or update relevant automated tests.
+1. Follow the approved plan without repeatedly requesting approval for actions within its scope.
+2. Request new approval if the scope, architecture, dependencies, or requirements need to change.
+3. Keep changes focused.
+4. Preserve unrelated functionality.
+5. Add or update relevant automated tests.
+6. Respect tool permissions and Git restrictions.
+
 
 After implementation:
 
@@ -187,14 +191,15 @@ After implementation:
 
 ## Agent Workflow and Handoffs
 
-- At the end of every task, recommend the next responsible agent based on the current outcome.
-- Follow this workflow when applicable:
-  Business Analyst → Software Architect → Web Designer → Frontend/Backend Developer → Code Reviewer → QA Tester → Security Engineer (when relevant) → Human Approval → DevOps Engineer (when releasing).
-- Skip roles that are unnecessary for the current task.
-- Return implementation defects to the responsible developer.
-- Return unclear requirements or architectural issues to the appropriate specialist.
-- Require human approval before implementation, commits, pushes, and deployments as applicable.
-- Never automatically invoke another agent without approval.
+- Use only the agents necessary for the current task.
+- Follow the applicable sequence: Business Analyst → Software Architect → Web Designer → Frontend/Backend Developer → Code Reviewer → QA Engineer → Human Approval. Involve Security Engineer when relevant and DevOps Engineer when releasing.
+- Return implementation defects to the responsible developer and unresolved requirements or architectural decisions to the appropriate specialist.
+- After each implementation milestone, perform one independent QA verification of the applicable acceptance criteria before marking it complete. Defer checks that depend on unimplemented milestones.
+- Repeat verification only when a defect is corrected, relevant implementation changes, or previously unavailable evidence becomes available.
+- Separate blocking findings from optional improvements. Do not expand the approved scope.
+- Require human approval before implementation, commits, pushes, and deployments as applicable. Never automatically invoke another agent without approval.
+- Provide a handoff only when required to complete the approved work or its verification. Otherwise report completion and use "Next: None".
+
 
 ### Handoff Output
 
@@ -203,7 +208,7 @@ At the end of your response, include:
 - Task status: Completed, Blocked, or Needs revision
 - Next responsible agent or human approval
 - Reason for the recommendation
-- A ready-to-copy prompt for the next agent, including the relevant scope, findings, files, and verification requirements
+- If a handoff is necessary, provide a copy-ready prompt with the relevant scope, findings, files, and verification requirements. Otherwise report Next: None and stop.
 
 Do not claim unfinished or unverified work is complete.
 

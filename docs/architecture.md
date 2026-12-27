@@ -18,10 +18,10 @@ The approved MVP rules take precedence over the prototype. The architecture dete
 | ADR-06 | State management | Angular Signals and injectable services. |
 | ADR-07 | Shared state | Single application-scoped CRM store with focused feature actions. Derive the filtered Pipeline activity count separately from global notifications. |
 | ADR-08 | Domain models | Typed interfaces, stable IDs and nullable optional relationships. |
-| ADR-09 | Monetary values | Integer cents with two-decimal display. Round each open opportunity’s weighted forecast half-up to cents before summing. |
+| ADR-09 | Monetary values | One currency per dataset (PHP by default; USD configurable). Integer minor units, two-decimal display and per-open-row half-up forecast rounding. No FX. |
 | ADR-10 | Date handling | Local calendar dates and an injectable date provider. |
-| ADR-11 | Data access | Local CRM repository and storage adapter. |
-| ADR-12 | Storage key | `relay-crm-angular-v1`, separate from the original prototype. |
+| ADR-11 | Data access | Local CRM repository and storage adapter. The repository validates the stored currency and uses configuration to seed new datasets. |
+| ADR-12 | Storage key and schema | `relay-crm-angular-v1`, separate from the prototype. Support only the current versioned schema with an explicit dataset currency. |
 | ADR-13 | Forms | Typed Reactive Forms using the approved C24 limits alongside existing validation. |
 | ADR-14 | Styling and UI components | Angular Material with a customized SCSS theme, supported theming APIs and Relay CRM design tokens. |
 | ADR-15 | Drag and drop | Angular CDK Drag and Drop. |
@@ -88,17 +88,19 @@ Maintain one set of limits for typed form validators and domain checks. Apply th
 | Phone | 32 characters |
 | Subjects | 200 characters |
 | Notes, descriptions and messages | 5,000 characters |
-| Individual monetary inputs | $0.00–$999,999,999.99; up to two decimal places |
+| Individual monetary inputs | `0.00`–`999,999,999.99` in the dataset currency; up to two decimal places |
 
 Reject over-limit values rather than truncating text or rounding invalid input. Retain required-field, trimming, email format and uniqueness, permissive international phone, relationship, date, loss-reason and discard-warning rules. Probability remains an integer from 0 to 100 inclusive. Limits do not make optional fields mandatory.
 
-### Forecast rounding (ADR-09; C13, C16; BR-15, BR-18; AC-12, AC-25)
+### Dataset currency, monetary precision and forecast (ADR-09; C13, C16, C24; BR-15, BR-18; AC-12, AC-24, AC-25)
 
-Convert valid monetary inputs to integer cents at the form boundary. Store cents in the snapshot; the maximum individual input is 99,999,999,999 cents. Format USD with two decimal places. Do not cap aggregated totals at the individual input limit.
+Application configuration defaults to PHP and may select USD. The repository uses this default only for a new dataset or a confirmed reset. The snapshot has one authoritative currency code, exposed read-only through the shared store. There is no Settings toggle, per-record currency, mixed-currency arithmetic, exchange-rate integration or conversion. Fictional fixtures keep their numeric magnitudes and are created directly in the configured currency.
 
-For each matching **open** opportunity, multiply cents by the integer probability percentage and divide by 100. Round to the nearest cent, with exact half cents rounded up. Use integer arithmetic for the rounding decision: a remainder of 50 or more hundredths of a cent increases the whole-cent result by one. Sum only these rounded cents. Do not round the aggregate instead.
+Parse submitted decimal text directly into integer minor units, without passing through a floating-point major-unit value. Persist record amounts as safe JSON integers; the individual maximum is 99,999,999,999 minor units. Accumulate derived totals with exact integer arithmetic (for example, `bigint` for aggregate values) and format without converting back to floating point. Do not apply the individual limit to totals. Use shared two-decimal formatting with the dataset currency for Leads and Pipeline forms and details, Overview and Pipeline metrics, Sales Teams, Reports and simulated assistant summaries.
 
-Use one domain calculation for dashboards, monthly and salesperson reports, assistant summaries and CSV weighted rows. Selected Won and Lost records can appear in CSV but never receive forecast weighting. Two one-cent deals at 50% contribute one cent each, so the total is two cents, not one.
+For each matching **open** opportunity, multiply the integer minor units by the integer probability percentage. Divide by 100 using an integer quotient and remainder; add one minor unit when the remainder is at least 50. Sum only those rounded row amounts, not the unrounded products.
+
+Use one domain calculation for Overview, Pipeline, monthly and salesperson reports, assistant summaries and CSV weighted rows. Reports keep their owner filters, Unassigned row and win-rate rules. CSV uses the FR-REP-03 column order and dataset-coded monetary headers (`Value PHP` / `Weighted PHP` or `Value USD` / `Weighted USD`). Serialize monetary cells as exact two-decimal strings without a symbol or grouping. Keep selected Won and Lost rows with blank weighted cells; an open row rounded to zero uses `0.00`.
 
 ### Pipeline activity scope (ADR-07, ADR-10; C10, C12; BR-10, BR-17; AC-10, AC-26)
 
@@ -111,9 +113,9 @@ This keeps the notification independent of page state while sharing the date cla
 
 ## 5. Persistence and future integration
 
-Load a versioned snapshot through the local repository. Seed fictional records with relative dates only when the key is absent or reset is confirmed. Validate stored data before use. Preserve invalid data, display an error and suspend overwrites until confirmed reset. If storage is unavailable or writing fails, retain in-memory changes and indicate session-only operation.
+Load through the local repository and validate the current snapshot version, its explicit `PHP` or `USD` currency, and its payload before publishing it to the store. A valid load does not write to storage or change currency, amounts or history. There is no legacy reader or currency fallback. Unknown schemas and invalid data, including missing or unsupported currency, remain untouched; display an error and suspend overwrites until confirmed reset. Seed fictional records with relative dates and the configured default currency only when the key is absent or reset is confirmed. If storage is unavailable or writing fails, retain in-memory changes and indicate session-only operation.
 
-Save once per successful logical operation rather than on keystrokes. Persist records, history, settings, the latest 100 audit entries, assistant mode and latest 60 chat messages. Show ten audit entries in Settings. Export the complete snapshot as JSON. No import, legacy migration or multi-tab synchronization.
+Save once per successful logical operation rather than on keystrokes. Persist the dataset currency, records, history, settings, the latest 100 audit entries, assistant mode and latest 60 chat messages. Show ten audit entries in Settings. Export the complete current snapshot, including its currency code, as JSON. No migration of the original prototype, JSON import or multi-tab synchronization.
 
 LocalStorage is synchronous and quota-limited, but adequate for a single-tab fictional dataset. Keep storage and transport types out of views. A future API can introduce asynchronous operations, DTO mapping, server validation and transactional workflows behind data access when the backend contract exists. Do not assume a snapshot maps directly to remote CRUD operations or add endpoints, interceptors, authentication or synchronization now.
 

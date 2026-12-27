@@ -48,13 +48,14 @@ ng test
 
 ## Running end-to-end tests
 
-For end-to-end (e2e) testing, run:
+Install the Chromium browser that matches the project's Playwright version, then run the shell smoke tests:
 
 ```bash
-ng e2e
+npx playwright install chromium
+npm run test:e2e
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+Playwright starts and stops its own Angular server on `127.0.0.1:4201`, independently of the default development server.
 
 ## Additional Resources
 
