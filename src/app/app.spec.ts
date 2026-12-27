@@ -90,7 +90,10 @@ describe('App', () => {
     const links = shell.querySelectorAll('.sidebar nav a');
 
     expect(
-      Array.from(links, (link) => [link.getAttribute('href'), link.textContent?.trim()]),
+      Array.from(links, (link) => [
+        link.getAttribute('href'),
+        link.querySelector('.nav-label')?.textContent?.trim(),
+      ]),
     ).toEqual([
       ['/overview', 'Overview'],
       ['/leads', 'Leads'],

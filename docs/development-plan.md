@@ -21,7 +21,7 @@ Before implementation of a milestone, inspect affected files and requirements, i
 | M03 — Domain, store and mock persistence | M01 | Complete |
 | M04 — Contacts and Sales teams foundations | M02, M03 | Complete |
 | M05 — Leads and Pipeline | M04 | Complete |
-| M06 — Activities and due counts | M05 | Not started |
+| M06 — Activities and due counts | M05 | Complete |
 | M07 — Inbox and communications | M04, M05 | Not started |
 | M08 — Overview and Reports | M05, M06 | Not started |
 | M09 — Settings and local data controls | M03, M05 | Not started |
@@ -76,7 +76,7 @@ M02 and M03 have no functional dependency on each other. After M05, Activities, 
 - **Dependencies and scope:** M05. Schedule, edit, complete, reopen and delete general and opportunity-linked activities. Add date classification, alert navigation and linked-activity actions and displays in Pipeline. Exclude general activities from the Pipeline KPI, not the global badge.
 - **Deliverables and acceptance:** Closing an opportunity warns about pending work without closing the tasks. Date changes and focus return update date categories. The filtered Pipeline example yields 2, 0 and 3 while the global notification stays at 4 (AC-10, AC-26; activity portions of AC-08 and AC-21).
 - **Verification:** Run controlled-date tests with overdue, due-today, future and completed records. In a browser, open the global notification, complete and reopen a linked activity, vary Pipeline filters and compare list, badge and card behavior.
-- **Status:** Not started; no verification run.
+- **Status:** Complete (human acceptance on 2026-12-28). Independent QA verified AC-10, AC-26 and the activity portions of AC-08 and AC-21. The production build succeeded with two non-blocking budget warnings (initial bundle and `app.scss`). All 101/101 unit tests and 32/32 Chromium tests passed, including 7/7 in the [M06 Playwright suite](../e2e/activities.spec.ts). Keyboard checks at 390, 520, 521, 800 and 1440 px confirmed M06-01: after saving an edit, visible focus returned to Edit if the row remained in the Due list or to Search activities if it left the list. Tab then moved to Delete or Activity status, respectively. Scoped axe checks found no violations in the tested states after transitions settled; this was not a full WCAG audit. Live communications (M07), Overview activity lists (M08) and Assistant scheduling (M10) remain deferred.
 
 ## M07 — Inbox and communications
 

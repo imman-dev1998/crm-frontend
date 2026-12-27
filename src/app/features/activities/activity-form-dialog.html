@@ -1,0 +1,51 @@
+<h2 mat-dialog-title>{{ record ? 'Edit activity' : 'Schedule activity' }}</h2>
+<button type="button" class="close" aria-label="Close" (click)="cancel()">×</button>
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-dialog-content class="grid">
+    <mat-form-field class="wide">
+      <mat-label>Activity title</mat-label>
+      <input matInput formControlName="title" aria-label="Activity title" required />
+      <mat-error>{{ form.controls.title.getError('message') }}</mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Type</mat-label>
+      <select matNativeControl formControlName="type" aria-label="Type">
+        @for (type of types; track type) {
+          <option [value]="type">{{ type }}</option>
+        }
+      </select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Due date</mat-label>
+      <input matInput type="date" formControlName="dueDate" aria-label="Due date" required />
+      <mat-error>Enter a valid due date.</mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Related opportunity</mat-label>
+      <select matNativeControl formControlName="opportunityId" aria-label="Related opportunity">
+        <option value="">None</option>
+        @for (opportunity of store.data()?.opportunities; track opportunity.id) {
+          <option [value]="opportunity.id">{{ opportunity.title }}</option>
+        }
+      </select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Assigned to</mat-label>
+      <select matNativeControl formControlName="ownerId" aria-label="Assigned to">
+        <option value="">Unassigned</option>
+        @for (person of store.data()?.salespeople; track person.id) {
+          <option [value]="person.id">{{ person.name }}</option>
+        }
+      </select>
+    </mat-form-field>
+    <mat-form-field class="wide">
+      <mat-label>Notes</mat-label>
+      <textarea matInput formControlName="notes" aria-label="Notes" rows="3"></textarea>
+      <mat-error>{{ form.controls.notes.getError('message') }}</mat-error>
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button type="button" matButton (click)="cancel()">Cancel</button>
+    <button type="submit" matButton="filled">Save activity</button>
+  </mat-dialog-actions>
+</form>

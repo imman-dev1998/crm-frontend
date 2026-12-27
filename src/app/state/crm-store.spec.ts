@@ -4,7 +4,7 @@ import { DEFAULT_CRM_CURRENCY } from '../core/config/default-currency';
 import { CRM_CLOCK } from '../core/local-date-provider';
 import { CRM_STORAGE, CRM_STORAGE_KEY } from '../data-access/crm-storage';
 import { seedCrm } from '../data-access/fictional-seed';
-import type { AssistantMessage, Currency } from '../domain/crm';
+import type { Activity, AssistantMessage, Currency } from '../domain/crm';
 import { CrmStore } from './crm-store';
 
 const TODAY = '2026-01-01';
@@ -70,6 +70,70 @@ function expectOnlyAngularStorage(storage: ReturnType<typeof storageDouble>) {
 afterEach(() => {
   TestBed.resetTestingModule();
   vi.useRealTimers();
+});
+
+describe('M06 activity lifecycle', () => {
+  it('updates independent pending and due counts across lifecycle and midnight (AC-10)', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 0, 1, 23, 59, 59, 900));
+    const store = openStore(
+      storageDouble(JSON.stringify({ ...usdFixture, activities: [] })),
+      undefined,
+      () => new Date(),
+    );
+    const draft = {
+      title: 'Follow up',
+      notes: '',
+      type: 'Call',
+      opportunityId: null,
+      ownerId: null,
+    } as const;
+    for (const dueDate of ['2025-12-31', TODAY, '2026-01-02']) {
+      expect(store.saveActivity({ ...draft, dueDate }, null)).toBe('saved');
+    }
+    const todayActivity = store.due()[1];
+    const counts = () => [store.pendingActivityCount(), store.due().length];
+    expect(counts()).toEqual([3, 2]);
+    expect(store.setActivityStatus(todayActivity.id, 'Done')).toBe('saved');
+    expect(counts()).toEqual([2, 1]);
+    expect(
+      store.saveActivity({ ...draft, title: 'Updated', dueDate: TODAY }, todayActivity.id),
+    ).toBe('saved');
+    const current = () => store.data()?.activities.find(({ id }) => id === todayActivity.id);
+    expect(current()).toMatchObject({ title: 'Updated', status: 'Done', completedDate: TODAY });
+    expect(store.setActivityStatus(todayActivity.id, 'Pending')).toBe('saved');
+    expect(current()).toMatchObject({ status: 'Pending', completedDate: null });
+    expect(counts()).toEqual([3, 2]);
+    vi.advanceTimersByTime(100);
+    expect(counts()).toEqual([3, 3]);
+  });
+
+  it('rejects invalid drafts and only deletes with confirmation (AC-21)', () => {
+    const linked: Activity = { ...usdFixture.activities[0], status: 'Done', completedDate: TODAY };
+    const store = openStore(
+      storageDouble(
+        JSON.stringify({
+          ...usdFixture,
+          activities: [linked],
+          leads: [],
+          communications: [],
+        }),
+      ),
+    );
+    expect(store.saveActivity({ ...linked, title: ' ' }, linked.id)).toBe('invalid-record');
+    expect(store.saveActivity({ ...linked, opportunityId: 'missing' }, linked.id)).toBe(
+      'invalid-record',
+    );
+    expect(store.saveActivity({ ...linked, ownerId: 'missing' }, linked.id)).toBe('invalid-record');
+    expect(store.saveActivity({ ...linked, dueDate: '2026-02-30' }, linked.id)).toBe(
+      'invalid-record',
+    );
+    expect(store.deleteOpportunity(linked.opportunityId!, true)).toBe('linked-record');
+    expect(store.deleteActivity(linked.id, false)).toBe('confirmation-required');
+    expect(store.data()?.activities).toEqual([linked]);
+    expect(store.deleteActivity(linked.id, true)).toBe('saved');
+    expect(store.deleteOpportunity(linked.opportunityId!, false)).toBe('confirmation-required');
+  });
 });
 
 describe('M05 sales record changes', () => {

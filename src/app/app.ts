@@ -15,6 +15,7 @@ import { filter, map } from 'rxjs';
 import { CLIENT_BRANDING } from './core/config/client-branding';
 import { WorkspaceSidebar } from './layout/workspace-sidebar';
 import { revealWorkspaceFocus } from './layout/workspace-focus';
+import { CrmStore } from './state/crm-store';
 
 @Component({
   imports: [MatButton, RouterLink, RouterOutlet, WorkspaceSidebar],
@@ -23,6 +24,7 @@ import { revealWorkspaceFocus } from './layout/workspace-focus';
   templateUrl: './app.html',
 })
 export class App {
+  protected readonly due = inject(CrmStore).due;
   private readonly document = inject(DOCUMENT);
   private readonly breakpoints = inject(BreakpointObserver);
   private readonly mobileNavigation = viewChild<ElementRef<HTMLDialogElement>>('mobileNavigation');

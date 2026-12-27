@@ -28,6 +28,7 @@ import {
   activityCategory,
   isOpenOpportunity,
   opportunityMetrics,
+  pipelineDueCount,
   sumAmounts,
 } from '../../domain/crm-rules';
 import { formatAmount } from '../../domain/money';
@@ -157,11 +158,13 @@ export class PipelinePage {
   protected readonly kpis = computed(() => {
     const currency = this.store.currency();
     if (!currency) return [];
-    const metrics = opportunityMetrics(this.rows().map(({ record }) => record));
+    const opportunities = this.rows().map(({ record }) => record);
+    const metrics = opportunityMetrics(opportunities);
     return [
       { label: 'Open pipeline value', value: formatAmount(metrics.openValueMinor, currency) },
       { label: 'Weighted forecast', value: formatAmount(metrics.forecastMinor, currency) },
       { label: 'Open opportunities', value: metrics.openCount },
+      { label: 'Activities due', value: pipelineDueCount(this.store.due(), opportunities) },
     ];
   });
 

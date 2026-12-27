@@ -1,6 +1,24 @@
 @use '../styles/breakpoints' as *;
 @use '@angular/material' as mat;
 
+.activity-notification {
+  position: relative;
+}
+
+.activity-count {
+  position: absolute;
+  top: -3px;
+  right: -5px;
+  min-width: 17px;
+  padding-inline: 3px;
+  border-radius: 999px;
+  background: var(--crm-primary);
+  color: white;
+  font-size: 11px;
+  line-height: 17px;
+  text-align: center;
+}
+
 .workspace {
   display: grid;
   grid-template-columns: var(--crm-sidebar-width) minmax(0, 1fr);

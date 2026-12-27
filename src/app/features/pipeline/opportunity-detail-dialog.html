@@ -48,6 +48,9 @@
     <p>{{ record.notes || 'No notes.' }}</p>
 
     <h3>Activities</h3>
+    <button matButton="outlined" (click)="activityActions.edit({ opportunityId: record.id })">
+      Schedule activity
+    </button>
     @for (task of detail.tasks; track task.id) {
       <div class="related">
         <span
@@ -55,6 +58,23 @@
           }}<small>{{ task.type }} · {{ task.dueDate | date: 'mediumDate' }}</small></span
         >
         <span>{{ task.category }}</span>
+        <div class="actions">
+          <button
+            matButton="outlined"
+            [attr.aria-label]="'Edit activity ' + task.title"
+            (click)="activityActions.edit({ record: task })"
+          >
+            Edit
+          </button>
+          @let action = task.status === 'Pending' ? 'Done' : 'Reopen';
+          <button
+            matButton="outlined"
+            [attr.aria-label]="action + ': ' + task.title"
+            (click)="activityActions.toggle(task)"
+          >
+            {{ action }}
+          </button>
+        </div>
       </div>
     } @empty {
       <p>No scheduled activities.</p>

@@ -3,9 +3,11 @@ import { LocalDateProvider } from '../core/local-date-provider';
 import { retainHistory } from '../data-access/crm-snapshot';
 import { LocalCrmRepository } from '../data-access/local-crm-repository';
 import {
+  ACTIVITY_TYPES,
   PRIORITIES,
   SOURCES,
   type AssistantMessage,
+  type Activity,
   type AssistantMode,
   type Contact,
   type CrmData,
@@ -29,7 +31,15 @@ import {
   type LeadDraft,
   type OpportunityDraft,
 } from '../domain/sales-record-rules';
-import { hasDuplicateEmail, validContact, validLead, validSalesperson } from '../domain/validation';
+import {
+  hasDuplicateEmail,
+  validActivity,
+  validContact,
+  validLead,
+  validSalesperson,
+} from '../domain/validation';
+
+export type ActivityDraft = Omit<Activity, 'id' | 'status' | 'completedDate'>;
 
 export type ChangeResult =
   | 'saved'
@@ -60,6 +70,65 @@ export class CrmStore {
       : null;
   });
   readonly due = computed(() => dueActivities(this.data()?.activities ?? [], this.dates.today()));
+  readonly pendingActivityCount = computed(
+    () => this.data()?.activities.filter(({ status }) => status === 'Pending').length ?? 0,
+  );
+
+  saveActivity(draft: ActivityDraft, id: string | null): ChangeResult {
+    const data = this.data();
+    if (!data) return 'invalid-data';
+    const previous = data.activities.find((record) => record.id === id);
+    if (id !== null && !previous) return 'invalid-record';
+    const activity: Activity = {
+      ...draft,
+      id: id ?? crypto.randomUUID(),
+      title: draft.title.trim(),
+      notes: draft.notes.trim(),
+      status: previous?.status ?? 'Pending',
+      completedDate: previous?.completedDate ?? null,
+    };
+    if (
+      !ACTIVITY_TYPES.includes(activity.type) ||
+      !validActivity(activity) ||
+      (activity.ownerId !== null && !data.salespeople.some(({ id }) => id === activity.ownerId)) ||
+      (activity.opportunityId !== null &&
+        !data.opportunities.some(({ id }) => id === activity.opportunityId))
+    )
+      return 'invalid-record';
+    return this.commit(
+      { ...data, activities: upsert(data.activities, activity) },
+      `Activity ${previous ? 'updated' : 'scheduled'}: ${activity.title}`,
+    );
+  }
+
+  setActivityStatus(id: string, status: Activity['status']): ChangeResult {
+    const data = this.data();
+    if (!data) return 'invalid-data';
+    const activity = data.activities.find((record) => record.id === id);
+    if (!activity) return 'invalid-record';
+    if (activity.status === status) return 'unchanged';
+    const updated: Activity = {
+      ...activity,
+      status,
+      completedDate: status === 'Done' ? this.dates.today() : null,
+    };
+    return this.commit(
+      { ...data, activities: upsert(data.activities, updated) },
+      `Activity ${status === 'Done' ? 'completed' : 'reopened'}: ${activity.title}`,
+    );
+  }
+
+  deleteActivity(id: string, confirmed: boolean): ChangeResult {
+    const data = this.data();
+    if (!data) return 'invalid-data';
+    const activity = data.activities.find((record) => record.id === id);
+    if (!activity) return 'unchanged';
+    if (!confirmed) return 'confirmation-required';
+    return this.commit(
+      { ...data, activities: data.activities.filter((record) => record.id !== id) },
+      `Activity deleted: ${activity.title}`,
+    );
+  }
 
   saveContact(input: Contact): ChangeResult {
     const data = this.data();

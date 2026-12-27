@@ -20,6 +20,7 @@ import { openScopedDialog, recordDialog } from '../../shared/record-form';
 import { SalesRecordForm, type SalesRecordFormData } from '../../shared/sales-record-form';
 import { salesRecordPeople } from '../../shared/sales-record-list';
 import { CrmStore } from '../../state/crm-store';
+import { injectActivityActions } from '../activities/activity-actions';
 import { injectOpportunityMove } from './opportunity-actions';
 
 @Component({
@@ -38,6 +39,7 @@ export class OpportunityDetailDialog {
   private readonly feedback = inject(Feedback);
   protected readonly stages = STAGES;
   protected readonly move = injectOpportunityMove();
+  protected readonly activityActions = injectActivityActions();
 
   protected readonly details = computed(() => {
     const data = this.store.data();

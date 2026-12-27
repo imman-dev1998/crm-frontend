@@ -55,6 +55,7 @@ nav {
 }
 
 .nav-link {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--crm-gap-content);
@@ -77,6 +78,15 @@ nav {
       color: var(--crm-accent);
     }
   }
+}
+
+.pending-count {
+  margin-inline-start: auto;
+  padding: 1px 5px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 1.2;
 }
 
 .sidebar-bottom {
@@ -119,6 +129,13 @@ svg {
     .nav-link {
       justify-content: center;
       padding-inline: 7px;
+    }
+
+    .pending-count {
+      position: absolute;
+      top: 2px;
+      right: 2px;
+      padding-inline: 3px;
     }
   }
 }

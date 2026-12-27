@@ -1,0 +1,23 @@
+table {
+  min-width: 840px;
+}
+
+.badge[data-status='Overdue'] {
+  color: var(--crm-badge-red-text);
+  background: var(--crm-badge-red-bg);
+}
+
+.badge[data-status='Due today'] {
+  color: var(--crm-badge-amber-text);
+  background: var(--crm-badge-amber-bg);
+}
+
+.badge[data-status='Upcoming'] {
+  color: var(--crm-badge-blue-text);
+  background: var(--crm-badge-blue-bg);
+}
+
+.badge[data-status='Done'] {
+  color: var(--crm-badge-green-text);
+  background: var(--crm-badge-green-bg);
+}

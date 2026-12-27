@@ -1,7 +1,8 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, input } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { SETTINGS_NAVIGATION, WORKSPACE_NAVIGATION } from './workspace-navigation';
+import { CrmStore } from '../state/crm-store';
 
 @Component({
   selector: 'app-workspace-sidebar',
@@ -11,6 +12,7 @@ import { SETTINGS_NAVIGATION, WORKSPACE_NAVIGATION } from './workspace-navigatio
   host: { '[class.compact]': 'compact()' },
 })
 export class WorkspaceSidebar {
+  protected readonly pendingCount = inject(CrmStore).pendingActivityCount;
   readonly displayName = input.required<string>();
   readonly compact = input(false);
   protected readonly navigationItems = WORKSPACE_NAVIGATION;

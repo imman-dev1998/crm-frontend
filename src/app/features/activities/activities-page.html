@@ -1,0 +1,139 @@
+<header>
+  <h1>Activities</h1>
+  <button matButton="filled" [disabled]="!store.data()" (click)="actions.edit({})">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+    Schedule activity
+  </button>
+</header>
+@if (store.status() === 'invalid-data') {
+  <p role="alert">Stored CRM data is invalid. No records were overwritten.</p>
+} @else {
+  @if (store.status() === 'session-only') {
+    <p role="alert">Storage unavailable. Changes will last only for this session.</p>
+  }
+  <div class="kpis">
+    @for (kpi of kpis(); track kpi.label) {
+      <div class="kpi">
+        <small>{{ kpi.label }}</small
+        ><strong>{{ kpi.value }}</strong>
+      </div>
+    }
+  </div>
+  <div class="toolbar">
+    <label class="search">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <circle cx="10" cy="10" r="7" />
+        <path d="m15 15 6 6" />
+      </svg>
+      <input
+        #search
+        type="search"
+        aria-label="Search activities"
+        placeholder="Search activities…"
+        [value]="query()"
+        (input)="query.set(search.value)"
+      />
+    </label>
+    <select #statusFilter aria-label="Activity status" (change)="status.set(statusFilter.value)">
+      @for (option of statuses; track option) {
+        <option [value]="option" [selected]="status() === option">
+          {{ option === 'All' ? 'All statuses' : option }}
+        </option>
+      }
+    </select>
+    <select
+      #ownerFilter
+      aria-label="Activity salesperson"
+      [value]="owner()"
+      (change)="owner.set(ownerFilter.value)"
+    >
+      <option value="all">All salespeople</option>
+      <option value="">Unassigned</option>
+      @for (person of store.data()?.salespeople; track person.id) {
+        <option [value]="person.id">{{ person.name }}</option>
+      }
+    </select>
+  </div>
+  <section class="panel">
+    <h2 aria-live="polite">Activities ({{ rows().length }})</h2>
+    <div class="scroll-region" role="region" aria-label="Activity list" tabindex="0">
+      <table
+        matSort
+        matSortDisableClear
+        matSortActive="due"
+        matSortDirection="asc"
+        (matSortChange)="sort.set($event)"
+        aria-label="Activities"
+      >
+        <thead>
+          <tr>
+            <th mat-sort-header="title">Activity</th>
+            <th mat-sort-header="type">Type</th>
+            <th>Opportunity</th>
+            <th>Owner</th>
+            <th mat-sort-header="due">Due date</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.activity.id) {
+            @let activity = row.activity;
+            @let action = activity.status === 'Pending' ? 'Done' : 'Reopen';
+            <tr>
+              <td>
+                <button class="record-link" (click)="edit(activity)">
+                  {{ activity.title }}
+                </button>
+              </td>
+              <td>{{ activity.type }}</td>
+              <td>
+                @if (activity.opportunityId; as opportunityId) {
+                  <button class="record-link" (click)="openOpportunity(opportunityId)">
+                    {{ row.opportunity }}
+                  </button>
+                } @else {
+                  —
+                }
+              </td>
+              <td>{{ row.assignee }}</td>
+              <td>{{ activity.dueDate | date: 'mediumDate' }}</td>
+              <td>
+                <span class="badge" [attr.data-status]="row.category">{{ row.category }}</span>
+              </td>
+              <td>
+                <div class="actions">
+                  <button
+                    matButton="outlined"
+                    [attr.aria-label]="action + ': ' + activity.title"
+                    (click)="toggle(activity)"
+                  >
+                    {{ action }}
+                  </button>
+                  <button
+                    matButton="outlined"
+                    [attr.aria-label]="'Edit activity ' + activity.title"
+                    (click)="edit(activity)"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    matButton="outlined"
+                    [attr.aria-label]="'Delete activity ' + activity.title"
+                    (click)="remove(activity)"
+                  >
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="empty">No matching activities.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

@@ -55,10 +55,19 @@
           </svg>
           AI Assistant
         </button>
-        <a routerLink="/activities" class="icon-button" aria-label="Activities" title="Activities">
+        <a
+          routerLink="/activities"
+          [info]="'due-activities'"
+          class="icon-button activity-notification"
+          [attr.aria-label]="'Due activities: ' + due().length"
+          title="Due activities"
+        >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0" />
           </svg>
+          @if (due().length) {
+            <span class="activity-count" aria-hidden="true">{{ due().length }}</span>
+          }
         </a>
         <span class="avatar" role="img" aria-label="Demo user Jamie Lee" title="Demo user Jamie Lee"
           >JL</span

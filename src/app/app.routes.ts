@@ -18,11 +18,18 @@ export const routes: Routes = [
       : {
           path,
           data: { label },
-          ...(path === 'contacts' || path === 'sales-teams' || path === 'leads'
+          ...(path === 'contacts' ||
+          path === 'sales-teams' ||
+          path === 'leads' ||
+          path === 'activities'
             ? { canDeactivate: [canLeaveRecordPage] }
             : {}),
           loadComponent: () => {
             switch (path) {
+              case 'activities':
+                return import('./features/activities/activities-page').then(
+                  (m) => m.ActivitiesPage,
+                );
               case 'leads':
                 return import('./features/leads/leads-page').then((m) => m.LeadsPage);
               case 'contacts':
