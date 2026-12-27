@@ -1,0 +1,304 @@
+import { DOCUMENT } from '@angular/common';
+import { TestBed } from '@angular/core/testing';
+import { DEFAULT_CRM_CURRENCY } from '../core/config/default-currency';
+import { CRM_CLOCK } from '../core/local-date-provider';
+import { CRM_STORAGE, CRM_STORAGE_KEY } from '../data-access/crm-storage';
+import { seedCrm } from '../data-access/fictional-seed';
+import type { AssistantMessage, Currency } from '../domain/crm';
+import { CrmStore } from './crm-store';
+
+const TODAY = '2026-01-01';
+const PROTOTYPE_KEY = 'relay-crm-v1';
+const PROTOTYPE_DATA = '{"prototype":"unchanged"}';
+const usdData = seedCrm(TODAY, 'USD');
+const usdFixture = {
+  version: 1,
+  ...usdData,
+  opportunities: [
+    {
+      ...usdData.opportunities[0],
+      valueMinor: 13_579,
+      history: [
+        { date: '2025-12-19', text: 'Historical change retained.' },
+        ...usdData.opportunities[0].history,
+      ],
+    },
+    ...usdData.opportunities.slice(1),
+  ],
+};
+
+function storageDouble(initial: string | null = null) {
+  const entries = new Map([[PROTOTYPE_KEY, PROTOTYPE_DATA]]);
+  if (initial !== null) entries.set(CRM_STORAGE_KEY, initial);
+  return {
+    entries,
+    getItem: vi.fn((key: string) => entries.get(key) ?? null),
+    setItem: vi.fn((key: string, value: string) => {
+      entries.set(key, value);
+    }),
+    removeItem: vi.fn((key: string) => {
+      entries.delete(key);
+    }),
+    clear: vi.fn(() => entries.clear()),
+  };
+}
+
+function openStore(
+  storage: ReturnType<typeof storageDouble>,
+  currency?: Currency,
+  clock = () => new Date(2026, 0, 1, 12),
+) {
+  TestBed.configureTestingModule({
+    providers: [
+      { provide: CRM_CLOCK, useValue: clock },
+      { provide: CRM_STORAGE, useValue: storage },
+      ...(currency ? [{ provide: DEFAULT_CRM_CURRENCY, useValue: currency }] : []),
+    ],
+  });
+  return TestBed.inject(CrmStore);
+}
+
+function expectOnlyAngularStorage(storage: ReturnType<typeof storageDouble>) {
+  expect(storage.entries.get(PROTOTYPE_KEY)).toBe(PROTOTYPE_DATA);
+  expect(storage.getItem.mock.calls.flat()).toEqual(expect.arrayContaining([CRM_STORAGE_KEY]));
+  expect(storage.getItem.mock.calls.every(([key]) => key === CRM_STORAGE_KEY)).toBe(true);
+  expect(storage.setItem.mock.calls.every(([key]) => key === CRM_STORAGE_KEY)).toBe(true);
+  expect(storage.removeItem).not.toHaveBeenCalled();
+  expect(storage.clear).not.toHaveBeenCalled();
+}
+
+afterEach(() => {
+  TestBed.resetTestingModule();
+  vi.useRealTimers();
+});
+
+describe('CRM store initialization and persistence (AC-01, AC-17 and AC-18)', () => {
+  it.each([undefined, 'USD'] as const)(
+    'seeds and resets using application configuration %s',
+    (configuration) => {
+      const storage = storageDouble();
+      const store = openStore(storage, configuration);
+      const currency = configuration ?? 'PHP';
+      expect(store.status()).toBe('stored');
+      expect(store.currency()).toBe(currency);
+      expect(storage.setItem).toHaveBeenCalledTimes(1);
+      const result = store.data()!;
+      expect([
+        result.contacts.length,
+        result.salespeople.length,
+        result.leads.length,
+        result.opportunities.length,
+        result.activities.length,
+        result.communications.length,
+      ]).toEqual([13, 4, 4, 9, 9, 3]);
+      expect(result.contacts[0].createdDate).toBe('2025-12-12');
+      expect(result.opportunities[0].expectedCloseDate).toBe('2026-01-06');
+      expect(store.metrics()).toEqual({
+        openCount: 6,
+        openValueMinor: 11_140_000n,
+        forecastMinor: 5_270_000n,
+        wonValueMinor: 4_900_000n,
+        winRate: 67,
+        activeLeadValueMinor: 7_550_000n,
+      });
+      expect(store.due().map(({ id }) => id)).toEqual(['a1', 'a2', 'a3']);
+
+      store.setAutoProbability(false);
+      store.setAssistantMode('guided');
+      storage.setItem.mockClear();
+      store.reset(true);
+      expect(storage.setItem).toHaveBeenCalledTimes(1);
+      expect(store.data()).toEqual(result);
+      expect(JSON.parse(storage.entries.get(CRM_STORAGE_KEY)!)).toMatchObject({
+        version: 1,
+        currency,
+      });
+      expectOnlyAngularStorage(storage);
+    },
+  );
+
+  it('preserves explicit USD, amounts and history across PHP-configured load, edit, reload and backup', () => {
+    const original = JSON.stringify(usdFixture, null, 2);
+    const storage = storageDouble(original);
+    const store = openStore(storage);
+    expect(store.currency()).toBe('USD');
+    expect(store.status()).toBe('stored');
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(storage.entries.get(CRM_STORAGE_KEY)).toBe(original);
+
+    expect(store.saveContact({ ...usdFixture.contacts[0], name: '  Fictional Editor  ' })).toBe(
+      'saved',
+    );
+    expect(storage.setItem).toHaveBeenCalledTimes(1);
+    store.setAutoProbability(false);
+    store.setAssistantMode('guided');
+    store.appendAssistantMessages([{ role: 'user', text: 'Show my pipeline.' }]);
+    expect(storage.setItem).toHaveBeenCalledTimes(4);
+    const edited = storage.entries.get(CRM_STORAGE_KEY);
+    storage.setItem.mockClear();
+    TestBed.resetTestingModule();
+    const reloaded = openStore(storage);
+
+    expect(reloaded.currency()).toBe('USD');
+    expect(reloaded.data()?.opportunities).toEqual(usdFixture.opportunities);
+    expect(reloaded.data()?.leads).toEqual(usdFixture.leads);
+    expect(reloaded.data()?.contacts[0].name).toBe('Fictional Editor');
+    expect(reloaded.data()?.preferences.autoProbability).toBe(false);
+    expect(reloaded.data()?.assistant.mode).toBe('guided');
+    expect(reloaded.data()?.assistant.messages.at(-1)?.text).toBe('Show my pipeline.');
+    expect(JSON.parse(reloaded.exportBackup()!)).toEqual(JSON.parse(edited!));
+    reloaded.reset(false);
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(storage.entries.get(CRM_STORAGE_KEY)).toBe(edited);
+
+    reloaded.reset(true);
+    expect(reloaded.currency()).toBe('PHP');
+    expect(reloaded.data()).toEqual(seedCrm(TODAY, 'PHP'));
+    expect(storage.setItem).toHaveBeenCalledTimes(1);
+    expectOnlyAngularStorage(storage);
+  });
+
+  const { currency: _currency, ...missingCurrency } = usdFixture;
+  it.each([
+    ['malformed JSON', '{ "version": 1,'],
+    ['missing currency', JSON.stringify(missingCurrency)],
+    ['unsupported currency', JSON.stringify({ ...usdFixture, currency: 'EUR' })],
+    ['unknown schema', JSON.stringify({ ...usdFixture, version: 2 })],
+    ['missing payload', JSON.stringify({ ...usdFixture, contacts: null })],
+    [
+      'fractional stored money',
+      JSON.stringify({
+        ...usdFixture,
+        opportunities: [{ ...usdFixture.opportunities[0], valueMinor: 1.01 }],
+      }),
+    ],
+    ['broken relationship', JSON.stringify({ ...usdFixture, salespeople: [] })],
+  ])('preserves %s until confirmed reset', (_description, raw) => {
+    const storage = storageDouble(raw);
+    const store = openStore(storage, 'USD');
+    expect(store.status()).toBe('invalid-data');
+    expect(store.data()).toBeNull();
+    expect(store.currency()).toBeNull();
+    expect(store.saveContact(usdFixture.contacts[0])).toBe('invalid-data');
+    expect(store.setAutoProbability(false)).toBe('invalid-data');
+    expect(store.exportBackup()).toBeNull();
+    store.reset(false);
+    expect(storage.entries.get(CRM_STORAGE_KEY)).toBe(raw);
+    expect(storage.setItem).not.toHaveBeenCalled();
+
+    store.reset(true);
+    expect(store.status()).toBe('stored');
+    expect(store.data()).toEqual(seedCrm(TODAY, 'USD'));
+    expect(storage.setItem).toHaveBeenCalledTimes(1);
+    expectOnlyAngularStorage(storage);
+  });
+
+  it('uses session-only data if a read fails without risking the unread saved value', () => {
+    const storage = storageDouble(JSON.stringify(usdFixture));
+    storage.getItem.mockImplementationOnce(() => {
+      throw new Error('Storage blocked');
+    });
+    const store = openStore(storage);
+    expect(store.status()).toBe('session-only');
+    expect(store.currency()).toBe('PHP');
+    expect(store.setAutoProbability(false)).toBe('saved');
+    expect(store.data()?.preferences.autoProbability).toBe(false);
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(storage.entries.get(CRM_STORAGE_KEY)).toBe(JSON.stringify(usdFixture));
+    expectOnlyAngularStorage(storage);
+  });
+
+  it('keeps failed writes in memory and persists them on a later successful operation', () => {
+    const storage = storageDouble(JSON.stringify(usdFixture));
+    const store = openStore(storage);
+    storage.setItem.mockImplementationOnce(() => {
+      throw new Error('Quota exceeded');
+    });
+    expect(store.setAutoProbability(false)).toBe('saved');
+    expect(store.status()).toBe('session-only');
+    expect(store.data()?.preferences.autoProbability).toBe(false);
+    expect(storage.entries.get(CRM_STORAGE_KEY)).toBe(JSON.stringify(usdFixture));
+
+    store.setAssistantMode('guided');
+    expect(store.status()).toBe('stored');
+    expect(storage.setItem).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(storage.entries.get(CRM_STORAGE_KEY)!)).toMatchObject({
+      currency: 'USD',
+      preferences: { autoProbability: false },
+      assistant: { mode: 'guided' },
+    });
+    expectOnlyAngularStorage(storage);
+  });
+
+  it('keeps the invalid-data recovery guard if a confirmed reset fails to persist', () => {
+    const storage = storageDouble('corrupt');
+    const store = openStore(storage);
+    storage.setItem.mockImplementationOnce(() => {
+      throw new Error('Quota exceeded');
+    });
+    store.reset(true);
+    expect(store.status()).toBe('invalid-data');
+    expect(store.setAutoProbability(false)).toBe('invalid-data');
+    expect(storage.entries.get(CRM_STORAGE_KEY)).toBe('corrupt');
+    expect(storage.setItem).toHaveBeenCalledTimes(1);
+    store.reset(true);
+    expect(store.status()).toBe('stored');
+    expectOnlyAngularStorage(storage);
+  });
+});
+
+describe('CRM store logical edits and derived state', () => {
+  it('keeps the latest 100 audit entries and 60 messages, showing 10 recent audit entries (AC-22)', () => {
+    const storage = storageDouble();
+    const store = openStore(storage);
+    for (let index = 0; index < 105; index++) {
+      store.saveContact({ ...usdFixture.contacts[0], name: `Editor ${index}` });
+    }
+    const messages = Array.from({ length: 65 }, (_, index): AssistantMessage => ({
+      role: 'user',
+      text: `Message ${index}`,
+    }));
+    store.appendAssistantMessages(messages);
+    expect(storage.setItem).toHaveBeenCalledTimes(107);
+    TestBed.resetTestingModule();
+    storage.setItem.mockClear();
+    const reloaded = openStore(storage);
+    expect(reloaded.data()?.audit).toHaveLength(100);
+    expect(reloaded.data()?.audit[99].text).toBe('Contact saved: Editor 5');
+    expect(reloaded.recentAudit()).toHaveLength(10);
+    expect(reloaded.recentAudit()[0].text).toBe('Contact saved: Editor 104');
+    expect(reloaded.data()?.assistant.messages).toEqual(messages.slice(-60));
+    expect(storage.setItem).not.toHaveBeenCalled();
+  });
+
+  it('does not write rejected or unconfirmed operations', () => {
+    const storage = storageDouble(JSON.stringify(usdFixture));
+    const store = openStore(storage);
+    const contact = usdFixture.contacts[0];
+    expect(store.saveContact({ ...contact, name: ' ' })).toBe('invalid-record');
+    expect(store.saveContact({ ...contact, id: 'new', email: contact.email.toUpperCase() })).toBe(
+      'duplicate-email',
+    );
+    expect(store.deleteContact(contact.id, true)).toBe('linked-record');
+    expect(store.setAutoProbability(true)).toBe('unchanged');
+    expect(storage.setItem).not.toHaveBeenCalled();
+
+    expect(store.saveContact({ ...contact, id: 'new', email: '' })).toBe('saved');
+    expect(store.deleteContact('new', false)).toBe('confirmation-required');
+    expect(storage.setItem).toHaveBeenCalledTimes(1);
+    expect(store.deleteContact('new', true)).toBe('saved');
+    expect(storage.setItem).toHaveBeenCalledTimes(2);
+  });
+
+  it('updates due work when local midnight passes and when focus returns', () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 0, 1, 23, 59, 59, 900));
+    const store = openStore(storageDouble(), undefined, () => new Date());
+    expect(store.due()).toHaveLength(3);
+    vi.advanceTimersByTime(100);
+    expect(store.due()).toHaveLength(4);
+    vi.setSystemTime(new Date(2026, 0, 8, 12));
+    TestBed.inject(DOCUMENT).defaultView!.dispatchEvent(new Event('focus'));
+    expect(store.due()).toHaveLength(8);
+  });
+});
