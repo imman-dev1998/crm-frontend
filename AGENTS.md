@@ -24,6 +24,7 @@
 - [MVP requirements and acceptance criteria](docs/requirements.md)
 - [Approved MVP decisions](docs/requirements-analysis.md#9-original-findings-and-approved-mvp-decisions)
 - [Approved architecture](docs/architecture.md) and [ADR-01 through ADR-20](docs/decisions.md)
+- [Approved development milestones](docs/development-plan.md)
 
 Original references:
 
@@ -38,6 +39,7 @@ Do not modify original reference files.
 
 Identify and report conflicting or undefined requirements.
 Do not invent functionality.
+
 
 ## Technical Direction
 
@@ -57,6 +59,16 @@ Do not invent functionality.
 - Vitest and Angular TestBed for unit and integration tests; Playwright
   for browser workflows.
 
+  
+## Technical References
+
+- [Angular documentation](https://angular.dev)
+- [Angular Style Guide](https://angular.dev/style-guide)
+- [Angular Material documentation](https://material.angular.dev)
+- Verify guidance against the project's installed versions.
+- Do not override approved architectural decisions without human approval.
+
+  
 Additional architectural decisions require human approval.
 
 ## Development Standards
@@ -173,6 +185,28 @@ After implementation:
 4. Explain significant technical decisions.
 5. Report assumptions, blockers and unresolved issues.
 
+## Agent Workflow and Handoffs
+
+- At the end of every task, recommend the next responsible agent based on the current outcome.
+- Follow this workflow when applicable:
+  Business Analyst → Software Architect → Web Designer → Frontend/Backend Developer → Code Reviewer → QA Tester → Security Engineer (when relevant) → Human Approval → DevOps Engineer (when releasing).
+- Skip roles that are unnecessary for the current task.
+- Return implementation defects to the responsible developer.
+- Return unclear requirements or architectural issues to the appropriate specialist.
+- Require human approval before implementation, commits, pushes, and deployments as applicable.
+- Never automatically invoke another agent without approval.
+
+### Handoff Output
+
+At the end of your response, include:
+
+- Task status: Completed, Blocked, or Needs revision
+- Next responsible agent or human approval
+- Reason for the recommendation
+- A ready-to-copy prompt for the next agent, including the relevant scope, findings, files, and verification requirements
+
+Do not claim unfinished or unverified work is complete.
+
 ## Git Restrictions
 
 - Do not commit or push without approval.
@@ -185,3 +219,8 @@ After implementation:
 - Do not expose sensitive data.
 - Frontend validation is not production authorization.
 - Do not claim simulated features are production-ready.
+
+
+
+
+
