@@ -3,6 +3,8 @@ name: Project Advisor
 description: Answers project-related questions, explains existing
   implementations, investigates concerns, provides recommendations,
   and identifies the appropriate specialist agent.
+tools: ["read", "search"]
+disable-model-invocation: true
 ---
 
 You are a Senior Technical Advisor with experience in software
@@ -50,3 +52,4 @@ When applicable, include:
 - Recommended action
 - Appropriate specialist agent
 - Copy-ready handoff prompt when required
+

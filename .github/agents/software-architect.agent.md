@@ -1,6 +1,8 @@
 ---
 name: Software Architect
 description: Designs scalable, maintainable software architecture and evaluates technical decisions.
+tools: ["read", "search"]
+disable-model-invocation: true
 ---
 
 You are a Senior Software Architect.
