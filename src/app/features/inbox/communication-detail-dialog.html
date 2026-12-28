@@ -1,0 +1,32 @@
+@if (details(); as detail) {
+  @let message = detail.message;
+  <h2 mat-dialog-title>
+    {{ message.subject }}
+    <small>{{ detail.contact?.company ?? 'Internal CRM request' }}</small>
+  </h2>
+  <button class="close" aria-label="Close" mat-dialog-close>×</button>
+  <mat-dialog-content>
+    <div class="actions">
+      <span class="pill" [attr.data-type]="message.type">{{ message.type }}</span>
+      <span class="pill" [attr.data-status]="message.status">{{ message.status }}</span>
+      @if (message.status === 'Open') {
+        <button matButton="filled" (click)="resolve()">Resolve handoff</button>
+      }
+    </div>
+    <div class="grid">
+      <div><small>Date</small>{{ message.date | date: 'mediumDate' }}</div>
+      <div><small>Related opportunity</small>{{ detail.opportunity?.title ?? '—' }}</div>
+      @if (detail.contact; as contact) {
+        <div><small>Contact</small>{{ contact.name }}</div>
+      }
+      @if (message.type === 'Handoff') {
+        <div><small>Salesperson at request</small>{{ message.ownerName }}</div>
+      }
+    </div>
+    <h3>Communication</h3>
+    <p>{{ message.body }}</p>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button matButton="outlined" (click)="remove()">Delete</button>
+  </mat-dialog-actions>
+}

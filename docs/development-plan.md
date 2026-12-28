@@ -22,7 +22,7 @@ Before implementation of a milestone, inspect affected files and requirements, i
 | M04 — Contacts and Sales teams foundations | M02, M03 | Complete |
 | M05 — Leads and Pipeline | M04 | Complete |
 | M06 — Activities and due counts | M05 | Complete |
-| M07 — Inbox and communications | M04, M05 | Not started |
+| M07 — Inbox and communications | M04, M05 | Complete |
 | M08 — Overview and Reports | M05, M06 | Not started |
 | M09 — Settings and local data controls | M03, M05 | Not started |
 | M10 — Simulated Assistant and handoffs | M02, M05, M06, M07, M08 | Not started |
@@ -84,7 +84,8 @@ M02 and M03 have no functional dependency on each other. After M05, Activities, 
 - **Dependencies and scope:** M04, M05. Build Inbox list, status badges, search and filters, details, local logging and confirmed deletion. Wire Pipeline notes and linked communication details. Implement read and resolve operations; test handoffs from fixtures until M10.
 - **Deliverables and acceptance:** Note history keeps the original contact after an opportunity is reassigned. Manual inquiry starts Logged; Unread becomes Read on opening. Handoffs resolve Open → Resolved without external contact. Communications block linked-record deletion (AC-13, communication portion of AC-21, Inbox portion of AC-15).
 - **Verification:** Run communication, handoff and badge tests with seeded items. In a browser, log a note via Pipeline, change the opportunity contact, inspect historical links, mark an inquiry read and resolve an Open handoff.
-- **Status:** Not started; no verification run.
+- **Status:** Complete (human acceptance on 2026-12-28). The 2026-12-28 review found no blocking issues: AC-13 passed (original note contact retained, manual inquiry Logged, incoming inquiry marked Read with badge update); the Inbox portion of AC-15 passed (seeded handoff resolved locally after a salesperson rename, retaining the original owner ID and name, without reassignment or reopening); and the communication portion of AC-21 passed (a communication alone blocked opportunity deletion). The production build passed with two non-blocking budget warnings (initial bundle and `app.scss`), and Vitest/TestBed passed 104/104. Existing Chromium QA passed all 18 targeted [Inbox](../e2e/inbox.spec.ts) and [Activities](../e2e/activities.spec.ts) tests.
+- **M07-01:** Accepted by the human reviewer on 2026-12-28. Independent Chromium QA confirmed at 390 and 1440 px, with normal and reduced motion, that deleting the last linked communication by keyboard returns visible focus to **Log note** and the next Tab moves to **Delete opportunity**. Axe found no violations with the resulting dialog open in all four cases; this was not a full WCAG audit. Overview and Assistant handoff creation remain outside M07 acceptance.
 
 ## M08 — Overview and Reports
 

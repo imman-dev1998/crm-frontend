@@ -81,12 +81,20 @@
     }
 
     <h3>Communication</h3>
+    <button #logNote matButton="outlined" (click)="communications.log(record.id)">Log note</button>
     @for (message of detail.messages; track message.id) {
-      <div class="related">
+      <div #messageRow class="related">
         <span
           >{{ message.subject }}<small>{{ message.date | date: 'mediumDate' }}</small></span
         >
         <span>{{ message.type }} · {{ message.status }}</span>
+        <button
+          matButton="outlined"
+          [attr.aria-label]="'Open communication: ' + message.subject"
+          (click)="communications.open(message, messageRow, logNote)"
+        >
+          Open
+        </button>
       </div>
     } @empty {
       <p>No communication recorded.</p>

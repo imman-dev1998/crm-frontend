@@ -19,6 +19,7 @@ export const routes: Routes = [
           path,
           data: { label },
           ...(path === 'contacts' ||
+          path === 'inbox' ||
           path === 'sales-teams' ||
           path === 'leads' ||
           path === 'activities'
@@ -26,6 +27,8 @@ export const routes: Routes = [
             : {}),
           loadComponent: () => {
             switch (path) {
+              case 'inbox':
+                return import('./features/inbox/inbox-page').then((m) => m.InboxPage);
               case 'activities':
                 return import('./features/activities/activities-page').then(
                   (m) => m.ActivitiesPage,

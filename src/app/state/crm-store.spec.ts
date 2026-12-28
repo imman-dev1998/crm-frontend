@@ -72,6 +72,112 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe('M07 local communications', () => {
+  const draft = {
+    subject: ' Follow-up ',
+    body: ' Confirm delivery. ',
+    type: 'Note' as const,
+    opportunityId: null,
+    contactId: null,
+  };
+
+  it('uses the opportunity contact, guards both links and deletes only on confirmation (AC-13, AC-21)', () => {
+    const storage = storageDouble(
+      JSON.stringify({
+        ...usdFixture,
+        leads: [],
+        activities: [],
+        communications: [],
+      }),
+    );
+    const store = openStore(storage);
+    expect(store.logCommunication({ ...draft, opportunityId: 'd1', contactId: 'c2' })).toBe(
+      'saved',
+    );
+    const message = store.data()!.communications[0];
+    expect(message).toMatchObject({
+      subject: 'Follow-up',
+      body: 'Confirm delivery.',
+      status: 'Logged',
+      contactId: 'c1',
+      date: TODAY,
+    });
+    expect(store.deleteOpportunity('d1', true)).toBe('linked-record');
+    expect(store.deleteCommunication(message.id, false)).toBe('confirmation-required');
+    expect(storage.setItem).toHaveBeenCalledTimes(1);
+    expect(store.deleteCommunication(message.id, true)).toBe('saved');
+    expect(store.deleteCommunication(message.id, true)).toBe('unchanged');
+    expect(store.deleteOpportunity('d1', false)).toBe('confirmation-required');
+    expect(store.logCommunication({ ...draft, contactId: 'c10', type: 'Call' })).toBe('saved');
+    expect(store.deleteContact('c10', true)).toBe('linked-record');
+    expect(store.data()!.communications[0]).toMatchObject({ type: 'Call', status: 'Logged' });
+    expect(storage.setItem).toHaveBeenCalledTimes(3);
+  });
+
+  it('rejects stale links and invalid text, and accepts both maxima without truncation', () => {
+    const storage = storageDouble(JSON.stringify(usdFixture));
+    const store = openStore(storage);
+    for (const invalid of [
+      { subject: ' ' },
+      { body: '  ' },
+      { subject: 'x'.repeat(201) },
+      { body: 'x'.repeat(5001) },
+      { contactId: 'missing' },
+      { opportunityId: 'missing' },
+    ]) {
+      expect(store.logCommunication({ ...draft, ...invalid })).toBe('invalid-record');
+    }
+    expect(storage.setItem).not.toHaveBeenCalled();
+    const subject = 'x'.repeat(200);
+    const body = 'x'.repeat(5000);
+    expect(store.logCommunication({ ...draft, type: 'Email', subject, body })).toBe('saved');
+    expect(store.data()!.communications[0]).toMatchObject({
+      subject,
+      body,
+      status: 'Simulated sent',
+    });
+    expect(storage.setItem).toHaveBeenCalledTimes(1);
+  });
+
+  it('counts only Open and Unread and writes each permitted transition once (AC-13, AC-15)', () => {
+    const handoff = {
+      ...draft,
+      id: 'request',
+      date: TODAY,
+      type: 'Handoff',
+      status: 'Open',
+      ownerId: 'u1',
+      ownerName: 'Jamie Lee',
+    };
+    const storage = storageDouble(
+      JSON.stringify({
+        ...usdFixture,
+        communications: [handoff, ...usdFixture.communications],
+      }),
+    );
+    const store = openStore(storage);
+    expect(store.inboxCount()).toBe(2);
+    expect(store.logCommunication({ ...draft, type: 'Inquiry' })).toBe('saved');
+    const manual = store.data()!.communications[0];
+    expect(manual.status).toBe('Logged');
+    expect(store.markInquiryRead(manual.id)).toBe('unchanged');
+    expect(store.markInquiryRead('request')).toBe('invalid-record');
+    expect(store.resolveHandoff('m3')).toBe('invalid-record');
+    expect(store.markInquiryRead('m3')).toBe('saved');
+    expect(store.markInquiryRead('m3')).toBe('unchanged');
+    expect(store.inboxCount()).toBe(1);
+    expect(store.resolveHandoff('request')).toBe('saved');
+    expect(store.resolveHandoff('request')).toBe('unchanged');
+    expect(store.inboxCount()).toBe(0);
+    expect(store.data()!.communications.find(({ id }) => id === 'request')).toEqual({
+      ...handoff,
+      status: 'Resolved',
+    });
+    expect(storage.setItem).toHaveBeenCalledTimes(3);
+    expectOnlyAngularStorage(storage);
+  });
+});
+
 describe('M06 activity lifecycle', () => {
   it('updates independent pending and due counts across lifecycle and midnight (AC-10)', () => {
     vi.useFakeTimers();

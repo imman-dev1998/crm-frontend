@@ -1,0 +1,65 @@
+<h2 mat-dialog-title>Log communication</h2>
+<button type="button" class="close" aria-label="Close" (click)="cancel()">×</button>
+<form [formGroup]="form" (ngSubmit)="save()" novalidate>
+  <mat-dialog-content class="grid">
+    <small class="wide">Simulation only — nothing is sent outside this browser.</small>
+    <mat-form-field>
+      <mat-label>Subject</mat-label>
+      <input matInput formControlName="subject" aria-label="Subject" required />
+      <mat-error>{{ form.controls.subject.getError('message') }}</mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Type</mat-label>
+      <select matNativeControl formControlName="type" aria-label="Type">
+        @for (type of types; track type) {
+          <option [value]="type">{{ type }}</option>
+        }
+      </select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Related opportunity</mat-label>
+      <select matNativeControl formControlName="opportunityId" aria-label="Related opportunity">
+        <option value="">None</option>
+        @for (record of store.data()?.opportunities; track record.id) {
+          <option [value]="record.id">{{ record.title }}</option>
+        }
+      </select>
+    </mat-form-field>
+    @if (linkedContact(); as contact) {
+      <mat-form-field>
+        <mat-label>Contact</mat-label>
+        <input
+          matInput
+          aria-label="Contact"
+          readonly
+          [value]="contact.name + ' · ' + contact.company"
+        />
+      </mat-form-field>
+    } @else {
+      <mat-form-field>
+        <mat-label>Contact</mat-label>
+        <select matNativeControl formControlName="contactId" aria-label="Contact">
+          <option value="">None</option>
+          @for (person of store.data()?.contacts; track person.id) {
+            <option [value]="person.id">{{ person.name }} · {{ person.company }}</option>
+          }
+        </select>
+      </mat-form-field>
+    }
+    <mat-form-field class="wide">
+      <mat-label>Message / notes</mat-label>
+      <textarea
+        matInput
+        formControlName="body"
+        aria-label="Message / notes"
+        rows="5"
+        required
+      ></textarea>
+      <mat-error>{{ form.controls.body.getError('message') }}</mat-error>
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button type="button" matButton (click)="cancel()">Cancel</button>
+    <button type="submit" matButton="filled">Confirm and log</button>
+  </mat-dialog-actions>
+</form>

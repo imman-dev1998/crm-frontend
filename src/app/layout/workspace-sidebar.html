@@ -7,7 +7,11 @@
     [routerLinkActiveOptions]="{ exact: true }"
     ariaCurrentWhenActive="page"
     [attr.aria-label]="
-      item.path === 'activities' ? 'Activities, ' + pendingCount() + ' pending' : item.label
+      item.path === 'activities'
+        ? 'Activities, ' + pendingCount() + ' pending'
+        : item.path === 'inbox'
+          ? 'Inbox, ' + inboxCount() + ' open or unread'
+          : item.label
     "
     [attr.title]="item.label"
   >
@@ -15,6 +19,8 @@
     <span class="nav-label">{{ item.label }}</span>
     @if (item.path === 'activities' && pendingCount()) {
       <span class="pending-count" aria-hidden="true">{{ pendingCount() }}</span>
+    } @else if (item.path === 'inbox' && inboxCount()) {
+      <span class="pending-count" aria-hidden="true">{{ inboxCount() }}</span>
     }
   </a>
 </ng-template>

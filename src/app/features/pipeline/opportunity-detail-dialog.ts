@@ -21,6 +21,7 @@ import { SalesRecordForm, type SalesRecordFormData } from '../../shared/sales-re
 import { salesRecordPeople } from '../../shared/sales-record-list';
 import { CrmStore } from '../../state/crm-store';
 import { injectActivityActions } from '../activities/activity-actions';
+import { injectCommunicationActions } from '../inbox/communication-actions';
 import { injectOpportunityMove } from './opportunity-actions';
 
 @Component({
@@ -40,6 +41,7 @@ export class OpportunityDetailDialog {
   protected readonly stages = STAGES;
   protected readonly move = injectOpportunityMove();
   protected readonly activityActions = injectActivityActions();
+  protected readonly communications = injectCommunicationActions();
 
   protected readonly details = computed(() => {
     const data = this.store.data();
@@ -55,7 +57,9 @@ export class OpportunityDetailDialog {
       tasks: data.activities
         .filter(({ opportunityId }) => opportunityId === this.id)
         .map((activity) => ({ ...activity, category: activityCategory(activity, today) })),
-      messages: data.communications.filter(({ opportunityId }) => opportunityId === this.id),
+      messages: data.communications
+        .filter(({ opportunityId }) => opportunityId === this.id)
+        .sort((a, b) => b.date.localeCompare(a.date)),
     };
   });
 

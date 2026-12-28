@@ -13,6 +13,7 @@ import { CrmStore } from '../state/crm-store';
 })
 export class WorkspaceSidebar {
   protected readonly pendingCount = inject(CrmStore).pendingActivityCount;
+  protected readonly inboxCount = inject(CrmStore).inboxCount;
   readonly displayName = input.required<string>();
   readonly compact = input(false);
   protected readonly navigationItems = WORKSPACE_NAVIGATION;

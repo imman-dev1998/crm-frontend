@@ -1,0 +1,25 @@
+.pill {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: var(--crm-radius-badge);
+  font-size: var(--crm-font-small);
+  background: var(--crm-badge-neutral-bg);
+  color: var(--crm-badge-neutral-text);
+}
+[data-type]:not([data-type='Handoff'], [data-type='Email']) {
+  background: var(--crm-badge-blue-bg);
+  color: var(--crm-badge-blue-text);
+}
+[data-type='Email'] {
+  background: var(--crm-badge-teal-bg);
+  color: var(--crm-badge-teal-text);
+}
+[data-status='Open'],
+[data-status='Unread'] {
+  background: var(--crm-badge-amber-bg);
+  color: var(--crm-badge-amber-text);
+}
+[data-status='Resolved'] {
+  background: var(--crm-badge-green-bg);
+  color: var(--crm-badge-green-text);
+}

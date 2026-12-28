@@ -4,11 +4,13 @@ import { retainHistory } from '../data-access/crm-snapshot';
 import { LocalCrmRepository } from '../data-access/local-crm-repository';
 import {
   ACTIVITY_TYPES,
+  LOGGABLE_TYPES,
   PRIORITIES,
   SOURCES,
   type AssistantMessage,
   type Activity,
   type AssistantMode,
+  type Communication,
   type Contact,
   type CrmData,
   type Lead,
@@ -34,12 +36,19 @@ import {
 import {
   hasDuplicateEmail,
   validActivity,
+  validCommunication,
   validContact,
   validLead,
   validSalesperson,
 } from '../domain/validation';
 
 export type ActivityDraft = Omit<Activity, 'id' | 'status' | 'completedDate'>;
+export type CommunicationDraft = Pick<
+  Communication,
+  'subject' | 'body' | 'opportunityId' | 'contactId'
+> & {
+  type: (typeof LOGGABLE_TYPES)[number];
+};
 
 export type ChangeResult =
   | 'saved'
@@ -73,6 +82,76 @@ export class CrmStore {
   readonly pendingActivityCount = computed(
     () => this.data()?.activities.filter(({ status }) => status === 'Pending').length ?? 0,
   );
+
+  readonly inboxCount = computed(
+    () =>
+      this.data()?.communications.filter(({ status }) => status === 'Open' || status === 'Unread')
+        .length ?? 0,
+  );
+
+  logCommunication(draft: CommunicationDraft): ChangeResult {
+    const data = this.data();
+    if (!data) return 'invalid-data';
+    const { opportunityId, type } = draft;
+    const opportunity = data.opportunities.find(({ id }) => id === opportunityId);
+    if (opportunityId !== null && !opportunity) return 'invalid-record';
+    const contactId = opportunity?.contactId ?? draft.contactId;
+    if (contactId !== null && !data.contacts.some(({ id }) => id === contactId))
+      return 'invalid-record';
+    if (!LOGGABLE_TYPES.includes(type)) return 'invalid-record';
+    const record = {
+      id: crypto.randomUUID(),
+      date: this.dates.today(),
+      subject: draft.subject.trim(),
+      body: draft.body.trim(),
+      contactId,
+      opportunityId,
+    };
+    const message: Communication =
+      type === 'Email'
+        ? { ...record, type, status: 'Simulated sent' }
+        : { ...record, type, status: 'Logged' };
+    if (!validCommunication(message)) return 'invalid-record';
+    return this.commit(
+      { ...data, communications: [message, ...data.communications] },
+      `Communication logged: ${message.subject}`,
+    );
+  }
+
+  markInquiryRead(id: string): ChangeResult {
+    const data = this.data();
+    if (!data) return 'invalid-data';
+    const message = data.communications.find((record) => record.id === id);
+    if (message?.type !== 'Inquiry') return 'invalid-record';
+    if (message.status !== 'Unread') return 'unchanged';
+    const updated: Communication = { ...message, status: 'Read' };
+    return this.commit({ ...data, communications: upsert(data.communications, updated) });
+  }
+
+  resolveHandoff(id: string): ChangeResult {
+    const data = this.data();
+    if (!data) return 'invalid-data';
+    const message = data.communications.find((record) => record.id === id);
+    if (message?.type !== 'Handoff') return 'invalid-record';
+    if (message.status !== 'Open') return 'unchanged';
+    const updated: Communication = { ...message, status: 'Resolved' };
+    return this.commit(
+      { ...data, communications: upsert(data.communications, updated) },
+      `Handoff resolved: ${message.subject}`,
+    );
+  }
+
+  deleteCommunication(id: string, confirmed: boolean): ChangeResult {
+    const data = this.data();
+    if (!data) return 'invalid-data';
+    const message = data.communications.find((record) => record.id === id);
+    if (!message) return 'unchanged';
+    if (!confirmed) return 'confirmation-required';
+    return this.commit(
+      { ...data, communications: data.communications.filter((record) => record.id !== id) },
+      `Communication deleted: ${message.subject}`,
+    );
+  }
 
   saveActivity(draft: ActivityDraft, id: string | null): ChangeResult {
     const data = this.data();

@@ -6,6 +6,7 @@ export const PRIORITIES = ['Low', 'Medium', 'High'] as const;
 export const SALES_ROLES = ['Sales Representative', 'Sales Manager'] as const;
 export const ACTIVITY_TYPES = ['Call', 'Email', 'Meeting', 'Task'] as const;
 export const COMMUNICATION_TYPES = ['Email', 'Note', 'Call', 'Inquiry', 'Handoff'] as const;
+export const LOGGABLE_TYPES = COMMUNICATION_TYPES.filter((type) => type !== 'Handoff');
 export const ASSISTANT_MODES = ['ai', 'guided'] as const;
 
 export type Currency = (typeof CURRENCIES)[number];
