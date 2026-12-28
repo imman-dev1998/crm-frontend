@@ -13,7 +13,7 @@ import { Feedback } from '../../core/feedback';
 import { isActiveLead, leadScore } from '../../domain/crm-rules';
 import { formatAmount } from '../../domain/money';
 import { openScopedDialog, recordDialog } from '../../shared/record-form';
-import { SalesRecordForm, type SalesRecordFormData } from '../../shared/sales-record-form';
+import { SalesRecordActions } from '../sales-records/sales-record-actions';
 import { salesRecordPeople } from '../../shared/sales-record-list';
 import { CrmStore } from '../../state/crm-store';
 import { OpportunityDetailDialog } from '../pipeline/opportunity-detail-dialog';
@@ -28,6 +28,7 @@ export class LeadDetailDialog {
   private readonly store = inject(CrmStore);
   private readonly scope = inject(DestroyRef);
   private readonly dialog = inject(MatDialog);
+  private readonly salesRecords = inject(SalesRecordActions);
   private readonly confirmation = inject(Confirmation);
   private readonly feedback = inject(Feedback);
   protected readonly details = computed(() => {
@@ -48,15 +49,7 @@ export class LeadDetailDialog {
   protected openForm(kind: 'lead' | 'conversion') {
     const record = this.details()?.record;
     if (!record) return;
-    const data: SalesRecordFormData = { kind, record };
-    openScopedDialog(
-      this.scope,
-      this.dialog.open(SalesRecordForm, {
-        ...recordDialog,
-        autoFocus: 'input',
-        data,
-      }),
-    );
+    openScopedDialog(this.scope, this.salesRecords.open({ kind, record }));
   }
 
   protected openOpportunity(id: string) {

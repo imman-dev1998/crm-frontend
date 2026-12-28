@@ -12,6 +12,7 @@ import {
   DestroyRef,
   ElementRef,
   inject,
+  Injector,
   signal,
   viewChild,
   viewChildren,
@@ -34,7 +35,6 @@ import {
 import { formatAmount } from '../../domain/money';
 import { canCloseRecordDraft, openScopedDialog, recordDialog } from '../../shared/record-form';
 import { matches } from '../../shared/record-list';
-import type { SalesRecordFormData } from '../../shared/sales-record-form';
 import { salesRecordPeople, sortSalesRows } from '../../shared/sales-record-list';
 import { CrmStore } from '../../state/crm-store';
 import { injectOpportunityMove } from './opportunity-actions';
@@ -62,6 +62,7 @@ import { isPipelineEntry } from './pipeline-navigation';
 export class PipelinePage {
   protected readonly store = inject(CrmStore);
   private readonly dialog = inject(MatDialog);
+  private readonly injector = inject(Injector);
   private readonly scope = inject(DestroyRef);
   private readonly dates = inject(LocalDateProvider);
   private readonly router = inject(Router);
@@ -187,16 +188,11 @@ export class PipelinePage {
   }
 
   protected async edit(record?: Opportunity, stage?: Stage) {
-    const { SalesRecordForm } = await import('../../shared/sales-record-form');
+    const { SalesRecordActions } = await import('../sales-records/sales-record-actions');
     if (this.scope.destroyed) return;
-    const data: SalesRecordFormData = { kind: 'opportunity', record, stage };
     const ref = openScopedDialog(
       this.scope,
-      this.dialog.open(SalesRecordForm, {
-        ...recordDialog,
-        autoFocus: 'input',
-        data,
-      }),
+      this.injector.get(SalesRecordActions).open({ kind: 'opportunity', record, stage }),
     );
     if (record) this.restoreRecordFocus(ref.afterClosed(), record.id);
   }

@@ -10,7 +10,7 @@ import {
 } from '@angular/material/dialog';
 import { CrmStore } from '../../state/crm-store';
 import { openScopedDialog, recordDialog } from '../../shared/record-form';
-import { SalesRecordForm, type SalesRecordFormData } from '../../shared/sales-record-form';
+import { SalesRecordActions } from '../sales-records/sales-record-actions';
 import { LeadDetailDialog } from '../leads/lead-detail-dialog';
 import { OpportunityDetailDialog } from '../pipeline/opportunity-detail-dialog';
 import { ContactFormDialog } from './contact-form-dialog';
@@ -61,6 +61,7 @@ export class ContactDetailDialog {
   private readonly id = inject<string>(MAT_DIALOG_DATA);
   private readonly store = inject(CrmStore);
   private readonly dialog = inject(MatDialog);
+  private readonly salesRecords = inject(SalesRecordActions);
   private readonly scope = inject(DestroyRef);
   protected readonly contact = computed(() =>
     this.store.data()?.contacts.find((c) => c.id === this.id),
@@ -86,15 +87,7 @@ export class ContactDetailDialog {
   }
 
   protected createRelated(kind: 'lead' | 'opportunity') {
-    const data: SalesRecordFormData = { kind, contactId: this.id };
-    openScopedDialog(
-      this.scope,
-      this.dialog.open(SalesRecordForm, {
-        ...recordDialog,
-        autoFocus: 'input',
-        data,
-      }),
-    );
+    openScopedDialog(this.scope, this.salesRecords.open({ kind, contactId: this.id }));
   }
 
   protected openRelated(kind: 'lead' | 'opportunity', id: string) {

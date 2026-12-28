@@ -208,8 +208,13 @@ After implementation:
 - Mark a milestone complete only after applicable acceptance
   criteria are verified, blocking findings are resolved,
   required verification evidence is recorded, and human
-  acceptance is obtained.
-  
+  acceptance is obtained.  
+- The Project Advisor is an optional entry point for general
+  questions, investigations, recommendations, and agent selection.
+- The Project Advisor may answer informational questions directly
+  without initiating the implementation workflow.
+- The Project Advisor must not implement changes or automatically
+  invoke other agents.
 
 
 ### Handoff Output

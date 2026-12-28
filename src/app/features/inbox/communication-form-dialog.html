@@ -3,12 +3,12 @@
 <form [formGroup]="form" (ngSubmit)="save()" novalidate>
   <mat-dialog-content class="grid">
     <small class="wide">Simulation only — nothing is sent outside this browser.</small>
-    <mat-form-field>
+    <mat-form-field appearance="outline">
       <mat-label>Subject</mat-label>
       <input matInput formControlName="subject" aria-label="Subject" required />
       <mat-error>{{ form.controls.subject.getError('message') }}</mat-error>
     </mat-form-field>
-    <mat-form-field>
+    <mat-form-field appearance="outline">
       <mat-label>Type</mat-label>
       <select matNativeControl formControlName="type" aria-label="Type">
         @for (type of types; track type) {
@@ -16,7 +16,7 @@
         }
       </select>
     </mat-form-field>
-    <mat-form-field>
+    <mat-form-field appearance="outline">
       <mat-label>Related opportunity</mat-label>
       <select matNativeControl formControlName="opportunityId" aria-label="Related opportunity">
         <option value="">None</option>
@@ -26,7 +26,7 @@
       </select>
     </mat-form-field>
     @if (linkedContact(); as contact) {
-      <mat-form-field>
+      <mat-form-field appearance="outline">
         <mat-label>Contact</mat-label>
         <input
           matInput
@@ -36,7 +36,7 @@
         />
       </mat-form-field>
     } @else {
-      <mat-form-field>
+      <mat-form-field appearance="outline">
         <mat-label>Contact</mat-label>
         <select matNativeControl formControlName="contactId" aria-label="Contact">
           <option value="">None</option>
@@ -46,7 +46,7 @@
         </select>
       </mat-form-field>
     }
-    <mat-form-field class="wide">
+    <mat-form-field appearance="outline" class="wide">
       <mat-label>Message / notes</mat-label>
       <textarea
         matInput

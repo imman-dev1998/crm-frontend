@@ -15,7 +15,7 @@
         <mat-form-field appearance="outline">
           <mat-label>Contact</mat-label>
           <mat-select required formControlName="contactId">
-            @for (contact of store.data()?.contacts; track contact.id) {
+            @for (contact of options.contacts(); track contact.id) {
               <mat-option [value]="contact.id"
                 >{{ contact.name }} · {{ contact.company }}</mat-option
               >
@@ -28,7 +28,7 @@
         <mat-label>Salesperson</mat-label>
         <mat-select formControlName="ownerId">
           <mat-option value="">Unassigned</mat-option>
-          @for (person of store.data()?.salespeople; track person.id) {
+          @for (person of options.salespeople(); track person.id) {
             <mat-option [value]="person.id">{{ person.name }}</mat-option>
           }
         </mat-select>
@@ -63,7 +63,7 @@
       <mat-form-field appearance="outline">
         <mat-label
           >{{ kind === 'lead' ? 'Potential value' : 'Expected value' }} ({{
-            store.currency()
+            options.currency()
           }})</mat-label
         >
         <input matInput required inputmode="decimal" formControlName="amount" />

@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { MatDialog } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { DEFAULT_CRM_CURRENCY } from '../core/config/default-currency';
 import { CRM_CLOCK } from '../core/local-date-provider';
 import { CRM_STORAGE } from '../data-access/crm-storage';
+import { SalesRecordActions } from '../features/sales-records/sales-record-actions';
 import { CrmStore } from '../state/crm-store';
-import { SalesRecordForm, type SalesRecordFormData } from './sales-record-form';
+import type { SalesRecordFormData } from './sales-record-form';
 
 const kinds = ['lead', 'opportunity', 'conversion'] as const;
 const currencies = ['PHP', 'USD'] as const;
@@ -25,7 +25,7 @@ describe.each(cases)('$currency $kind amounts (AC-24)', ({ currency, kind }) => 
     const qualified = store.data()!.leads.find((lead) => lead.status === 'Qualified')!;
     const data: SalesRecordFormData =
       kind === 'conversion' ? { kind, record: qualified } : { kind, contactId: 'c1' };
-    const instance = TestBed.inject(MatDialog).open(SalesRecordForm, { data }).componentInstance;
+    const instance = TestBed.inject(SalesRecordActions).open(data).componentInstance;
     instance['form'].controls.title.setValue('Monetary test record');
     return { instance, store, form: instance['form'] };
   }

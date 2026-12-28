@@ -17,9 +17,9 @@ import { isActiveLead, leadScore, sumAmounts } from '../../domain/crm-rules';
 import { formatAmount } from '../../domain/money';
 import { canCloseRecordDraft, openScopedDialog, recordDialog } from '../../shared/record-form';
 import { matches } from '../../shared/record-list';
-import { SalesRecordForm, type SalesRecordFormData } from '../../shared/sales-record-form';
 import { salesRecordPeople, sortSalesRows } from '../../shared/sales-record-list';
 import { CrmStore } from '../../state/crm-store';
+import { SalesRecordActions } from '../sales-records/sales-record-actions';
 import { LeadDetailDialog } from './lead-detail-dialog';
 
 @Component({
@@ -30,6 +30,7 @@ import { LeadDetailDialog } from './lead-detail-dialog';
 export class LeadsPage {
   protected readonly store = inject(CrmStore);
   private readonly dialog = inject(MatDialog);
+  private readonly salesRecords = inject(SalesRecordActions);
   private readonly scope = inject(DestroyRef);
   private readonly search = viewChild<ElementRef<HTMLInputElement>>('search');
   protected readonly statuses = LEAD_STATUSES;
@@ -95,20 +96,12 @@ export class LeadsPage {
   }
 
   protected edit(record?: Lead) {
-    const data: SalesRecordFormData = { kind: 'lead', record };
-    const ref = openScopedDialog(
-      this.scope,
-      this.dialog.open(SalesRecordForm, { ...recordDialog, autoFocus: 'input', data }),
-    );
+    const ref = openScopedDialog(this.scope, this.salesRecords.open({ kind: 'lead', record }));
     if (record) this.focusIfHidden(ref.afterClosed(), record.id);
   }
 
   protected convert(record: Lead) {
-    const data: SalesRecordFormData = { kind: 'conversion', record };
-    openScopedDialog(
-      this.scope,
-      this.dialog.open(SalesRecordForm, { ...recordDialog, autoFocus: 'input', data }),
-    );
+    openScopedDialog(this.scope, this.salesRecords.open({ kind: 'conversion', record }));
   }
 
   protected details(id: string) {

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, type Signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
@@ -13,31 +13,41 @@ import {
 import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatOption, MatSelect } from '@angular/material/select';
-import { Router } from '@angular/router';
-import { Feedback } from '../core/feedback';
 import { LocalDateProvider } from '../core/local-date-provider';
 import {
   PRIORITIES,
   SOURCES,
   STAGES,
+  type Contact,
+  type Currency,
   type Lead,
   type LeadStatus,
   type Opportunity,
+  type Salesperson,
   type Stage,
 } from '../domain/crm';
 import { isOpenOpportunity, STAGE_PROBABILITIES } from '../domain/crm-rules';
 import { addCalendarDays, isLocalDate } from '../domain/local-date';
 import { amountDecimal, parseAmountMinor } from '../domain/money';
+import type { OpportunityDraft } from '../domain/sales-record-rules';
 import { isProbability } from '../domain/validation';
-import type { PipelineEntry } from '../features/pipeline/pipeline-navigation';
-import { reportOpportunitySave } from '../features/pipeline/opportunity-feedback';
-import { CrmStore } from '../state/crm-store';
 import { injectDraftGuard, textValidator } from './record-form';
 
 export type SalesRecordFormData =
   | { kind: 'lead'; record?: Lead; contactId?: string }
   | { kind: 'opportunity'; record?: Opportunity; contactId?: string; stage?: Stage }
   | { kind: 'conversion'; record: Lead };
+
+export type SalesRecordDraft = Omit<OpportunityDraft, 'id'> & { status: LeadStatus };
+
+export interface SalesRecordFormInput {
+  record: SalesRecordFormData;
+  contacts: Signal<readonly Contact[]>;
+  salespeople: Signal<readonly Salesperson[]>;
+  currency: Signal<Currency | null>;
+  autoProbability: Signal<boolean | undefined>;
+  save: (draft: SalesRecordDraft, close: () => void) => void;
+}
 
 @Component({
   imports: [
@@ -57,13 +67,11 @@ export type SalesRecordFormData =
   styleUrl: './record-dialog.scss',
 })
 export class SalesRecordForm {
-  protected readonly store = inject(CrmStore);
   private readonly fb = inject(NonNullableFormBuilder);
-  private readonly feedback = inject(Feedback);
   private readonly ref = inject<MatDialogRef<SalesRecordForm>>(MatDialogRef);
-  private readonly router = inject(Router);
   private readonly dates = inject(LocalDateProvider);
-  private readonly input = inject<SalesRecordFormData>(MAT_DIALOG_DATA);
+  protected readonly options = inject<SalesRecordFormInput>(MAT_DIALOG_DATA);
+  private readonly input = this.options.record;
   protected readonly kind = this.input.kind;
   private readonly record = this.input.record;
   private readonly opportunity = this.input.kind === 'opportunity' ? this.input.record : undefined;
@@ -141,12 +149,12 @@ export class SalesRecordForm {
       closing ||
       (this.opportunity &&
         stage !== this.opportunity.stage &&
-        (!isOpenOpportunity(this.opportunity) || this.store.data()?.preferences.autoProbability));
+        (!isOpenOpportunity(this.opportunity) || this.options.autoProbability()));
     if (mustDefault) {
       probability.setValue(STAGE_PROBABILITIES[stage], { emitEvent: false });
       probability.disable({ emitEvent: false });
     } else {
-      if (!this.opportunity && this.store.data()?.preferences.autoProbability) {
+      if (!this.opportunity && this.options.autoProbability()) {
         probability.setValue(STAGE_PROBABILITIES[stage], { emitEvent: false });
       } else if (probability.disabled) {
         probability.setValue(this.editableProbability, { emitEvent: false });
@@ -178,46 +186,22 @@ export class SalesRecordForm {
       this.form.markAllAsTouched();
       return;
     }
-    const id =
-      this.kind === 'conversion' ? crypto.randomUUID() : (this.record?.id ?? crypto.randomUUID());
-    const fields = { title, ownerId: ownerId || null, valueMinor };
-    const record = { ...fields, id, contactId, source, priority, notes };
-    const result =
-      this.input.kind === 'conversion'
-        ? this.store.convertLead(this.input.record.id, id, { ...fields, expectedCloseDate })
-        : this.kind === 'lead'
-          ? this.store.saveLead({ ...record, status })
-          : this.store.saveOpportunity({
-              ...record,
-              stage,
-              probability,
-              expectedCloseDate,
-              lossReason,
-            });
-    if (result !== 'saved') {
-      this.feedback.error(
-        this.kind === 'conversion'
-          ? 'This lead can no longer be converted.'
-          : 'Unable to save this record.',
-      );
-      return;
-    }
-
-    this.ref.close();
-    if (this.kind === 'conversion') {
-      this.feedback.success('Lead converted to opportunity.');
-      const info: PipelineEntry = { kind: 'conversion', opportunityId: id };
-      void this.router.navigate(['/pipeline'], { info });
-    } else if (this.kind === 'opportunity') {
-      reportOpportunitySave(
-        this.store,
-        this.feedback,
-        id,
-        this.opportunity?.stage,
-        this.opportunity ? 'Opportunity updated.' : 'Opportunity created.',
-      );
-    } else {
-      this.feedback.success(this.record ? 'Lead updated.' : 'Lead created.');
-    }
+    this.options.save(
+      {
+        title,
+        contactId,
+        ownerId: ownerId || null,
+        valueMinor,
+        status,
+        source,
+        priority,
+        notes,
+        stage,
+        probability,
+        expectedCloseDate,
+        lossReason,
+      },
+      () => this.ref.close(),
+    );
   }
 }
