@@ -1,0 +1,8 @@
+{
+  "servers": {
+    "angular-cli": {
+      "command": "cmd",
+      "args": ["/c", "npx", "-y", "@angular/cli@22", "mcp", "--read-only"]
+    }
+  }
+}
