@@ -170,6 +170,12 @@ Before implementation:
 3. Identify affected components and dependencies.
 4. Propose a plan for substantial changes.
 5. Wait for human approval.
+6. Update affected documentation when implementation,
+   configuration, architecture, or workflow changes make
+   existing documentation inaccurate or incomplete.
+7. Resolve blocking findings within the approved scope
+   before marking work complete. Report unresolved
+   blockers and distinguish them from optional improvements.
 
 During implementation:
 
@@ -199,6 +205,11 @@ After implementation:
 - Separate blocking findings from optional improvements. Do not expand the approved scope.
 - Require human approval before implementation, commits, pushes, and deployments as applicable. Never automatically invoke another agent without approval.
 - Provide a handoff only when required to complete the approved work or its verification. Otherwise report completion and use "Next: None".
+- Mark a milestone complete only after applicable acceptance
+  criteria are verified, blocking findings are resolved,
+  required verification evidence is recorded, and human
+  acceptance is obtained.
+  
 
 
 ### Handoff Output
@@ -208,9 +219,14 @@ At the end of your response, include:
 - Task status: Completed, Blocked, or Needs revision.
 - Next responsible agent or human approval.
 - Reason for the recommendation.
-- A copy-ready prompt for the next required workflow step, including human approval or acceptance, even when the current task status is Completed. Include the relevant scope, findings, files, and verification requirements.
+- When another workflow step is required, provide a
+  copy-ready prompt for the next responsible agent or
+  human reviewer. Include the relevant scope, findings,
+  files, and verification requirements.
+- When no further action is required, report
+  "Next: None" and omit the handoff prompt.
 
-Only report Next: None when no further workflow step is required. Stop and wait for the user's instruction.
+Stop and wait for the user's instruction.
 
 Do not claim unfinished or unverified work is complete.
 
@@ -227,6 +243,29 @@ Do not claim unfinished or unverified work is complete.
 - Frontend validation is not production authorization.
 - Do not claim simulated features are production-ready.
 
+
+## Context Routing
+
+- Read the authoritative documentation relevant to the
+  current task and its affected dependencies.
+- Use targeted sections where sufficient. Read additional
+  context when necessary to resolve dependencies,
+  inconsistencies, or uncertainties.
+- Avoid repeatedly loading unchanged documentation when
+  the relevant context is already available.
+
+| Task | Primary references |
+|---|---|
+| Requirements and business rules | docs/requirements.md, docs/requirements-analysis.md |
+| Architecture and technical decisions | docs/architecture.md, docs/decisions.md |
+| Milestone implementation | Relevant section of docs/development-plan.md and applicable requirements |
+| UI/UX implementation | Original prototype, applicable requirements and approved MVP decisions |
+| Code review | Changed files, affected dependencies, applicable requirements and ADRs |
+| QA verification | Applicable acceptance criteria, milestone verification requirements and relevant tests |
+
+Always respect the Source of Truth and approved decisions.
+Context routing does not override mandatory instructions
+or verification requirements.
 
 
 
