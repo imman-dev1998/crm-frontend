@@ -1,0 +1,72 @@
+/* Draft: extracted from Relay-Sales-Prototype.html, not yet approved.
+   Semantic values only; no component styles, scripts or framework dependencies.
+   Import only after review; map these values to the target component library. */
+:root {
+  --sales-brand: #75546d;
+  --sales-brand-hover: #5d4055;
+  --sales-brand-deep: #493345;
+  --sales-brand-soft: #efe8ed;
+  --sales-accent: #147b75;
+  --sales-accent-dark: #10635e;
+  --sales-accent-soft: #e6f1ee;
+  --sales-canvas: #f5f4f3;
+  --sales-surface: #ffffff;
+  --sales-heading: #302a2e;
+  --sales-text: #39343a;
+  --sales-muted: #706a70;
+  --sales-border: #dedbdd;
+  --sales-field-border: #d2cbcf;
+  --sales-sidebar-bg: #5d4055;
+  --sales-sidebar-brand-bg: #493345;
+  --sales-sidebar-text: #f5eff3;
+  --sales-sidebar-label: #d3c1ce;
+  --sales-sidebar-hover: #ffffff13;
+  --sales-sidebar-selected: #ffffff1b;
+  --sales-sidebar-selected-marker: #80c9b7;
+  --sales-sidebar-selected-icon: #a8ded1;
+  --sales-table-header: #eeeced;
+  --sales-table-header-text: #5f575d;
+  --sales-table-divider: #eae7e8;
+  --sales-table-alternate: #fcfbfc;
+  --sales-table-hover: #f2f7f4;
+  --sales-filter-surface: #f9f8f8;
+  --sales-dialog-footer: #faf8f9;
+  --sales-focus-source: #7bc0b6; /* contrast review required */
+  --sales-neutral: #69616a;
+  --sales-neutral-bg: #eeebed;
+  --sales-info: #1b7972;
+  --sales-info-bg: #e4f2ef;
+  --sales-success: #25744e;
+  --sales-success-bg: #e8f3ea;
+  --sales-warning: #91600c;
+  --sales-warning-bg: #f9efd7;
+  --sales-danger: #a33e48;
+  --sales-danger-bg: #fae8e8;
+  --sales-font: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --sales-font-base: 13px;
+  --sales-font-title: 23px;
+  --sales-font-section: 14px;
+  --sales-font-button: 12.5px;
+  --sales-font-table: 12.5px;
+  --sales-font-label: 11.5px;
+  --sales-font-pill: 10.75px;
+  --sales-weight-normal: 500;
+  --sales-weight-medium: 600;
+  --sales-weight-emphasis: 650;
+  --sales-radius-default: 4px;
+  --sales-radius-control: 3px;
+  --sales-radius-dialog: 5px;
+  --sales-radius-chart: 2px;
+  --sales-shadow-floating: 0 8px 28px #3c293921;
+  --sales-shadow-dialog: 0 18px 60px #30222f40;
+  --sales-shadow-assistant: -10px 0 24px #392a3826;
+  --sales-overlay: #33253180;
+  --sales-sidebar-width: 198px;
+  --sales-assistant-width: 325px;
+  --sales-content-max-width: 1800px;
+  --sales-table-row-height: 46px;
+  --sales-button-padding: 8px 11px;
+  --sales-field-padding: 8px 9px;
+  --sales-card-header-padding: 11px 13px;
+  --sales-content-padding: 19px 20px 24px;
+}

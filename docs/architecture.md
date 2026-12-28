@@ -23,7 +23,7 @@ The approved MVP rules take precedence over the prototype. The architecture dete
 | ADR-11 | Data access | Local CRM repository and storage adapter. The repository validates the stored currency and uses configuration to seed new datasets. |
 | ADR-12 | Storage key and schema | `relay-crm-angular-v1`, separate from the prototype. Support only the current versioned schema with an explicit dataset currency. |
 | ADR-13 | Forms | Typed Reactive Forms using the approved C24 limits alongside existing validation. |
-| ADR-14 | Styling and UI components | Angular Material with a customized SCSS theme, supported theming APIs and Relay CRM design tokens. |
+| ADR-14 | Styling and UI components | Apply the approved [SALES palette, typography and compact component styling](./references/sales-design-system.md#approved-crm-baseline) through CRM tokens, a custom SCSS theme and supported Angular Material APIs. |
 | ADR-15 | Drag and drop | Angular CDK Drag and Drop. |
 | ADR-16 | Charts and icons | Native CSS charts and prototype SVG icons. |
 | ADR-17 | Unit and integration testing | Vitest and Angular TestBed. |
@@ -123,7 +123,11 @@ LocalStorage is synchronous and quota-limited, but adequate for a single-tab fic
 
 Use matching Angular, Material and CDK 22.x releases with typed Reactive Forms. Import Material components selectively: navigation, toolbar, tables and sorting, cards, chips, form fields, inputs, native-adapter datepicker, selects, buttons, dialogs and snackbars where practical. Convert datepicker values to local calendar dates without UTC shifts. Material components must not define domain or storage types.
 
-Apply a custom light SCSS theme using documented Material theme and component override APIs. Preserve [prototype colors and spacing](./references/relay-crm.html#L7), Segoe UI, plum navigation, teal accents, compact density, stage colors, focus indicators and responsive breakpoints (NFR-03–NFR-05). Avoid private DOM selectors and deep overrides. Keep Relay-specific KPI cards, avatars, charts, SVG icons, Kanban lanes and assistant messages. Use CDK for dragging, not for business decisions. Prefer direct Material use to generic wrappers.
+**Visual baseline (ADR-14).** On December 29, 2026, the project owner approved the [CRM mapping of SALES styling](./references/sales-design-system.md#approved-crm-baseline). Use [CRM tokens](../src/styles/_tokens.scss) for custom components and the [light Material theme](../src/styles/_material-theme.scss). The [raw SALES tokens](./references/sales-tokens.css) are reference data, not a stylesheet to import. Use documented theme and component override APIs, not private DOM selectors or deep overrides.
+
+**CRM constraints.** Preserve functionality, interactions, layouts, shell dimensions, [responsive breakpoints](../src/styles/_breakpoints.scss) and Pipeline stage colors (NFR-03–NFR-05). WCAG 2.2 AA takes precedence over source values. Keep decorative borders light, use `#706a70` for required control boundaries and future assistant-note text, and use a two-tone `#10635e`/white focus indicator with a forced-colors outline.
+
+Keep Relay-specific KPI cards, avatars, charts, SVG icons, Kanban lanes and assistant messages. Use CDK for dragging, not for business decisions. Prefer direct Material use to generic wrappers.
 
 Use CLI-managed build and test tools, Vitest, jsdom, Angular TestBed and Material harnesses. Use Playwright for real-browser workflows, keyboard navigation, dialogs, drag and drop and responsive comparisons. No additional state, chart, UI or mock-server framework is needed. Dependency installation requires separate approval.
 
