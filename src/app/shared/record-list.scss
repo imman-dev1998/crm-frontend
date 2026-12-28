@@ -11,12 +11,6 @@ header {
   flex-wrap: wrap;
   margin-bottom: 18px;
 }
-button[matButton] {
-  border-radius: var(--crm-radius-control);
-  min-height: 35px;
-  padding-inline: 13px;
-  letter-spacing: normal;
-}
 svg {
   width: 16px;
   height: 16px;
@@ -33,6 +27,7 @@ svg {
   border: 1px solid var(--crm-border);
 }
 .search {
+  border-color: var(--crm-control-border);
   max-width: 320px;
   min-height: var(--crm-field-height);
   border-radius: var(--crm-radius-control);
@@ -49,9 +44,6 @@ svg {
   outline: none;
   box-shadow: none;
 }
-.search:focus-within {
-  outline: 2px solid var(--crm-accent);
-}
 .search input::placeholder,
 small,
 .muted {
@@ -59,7 +51,6 @@ small,
 }
 .panel {
   border-radius: var(--crm-radius-panel);
-  box-shadow: var(--crm-shadow-panel);
   overflow-wrap: anywhere;
   min-width: 0;
 }
@@ -86,6 +77,29 @@ small {
   color: var(--crm-danger);
   margin-bottom: 12px;
 }
+table {
+  font-size: var(--crm-font-control);
+}
+
+th {
+  background: var(--crm-table-header);
+  color: var(--crm-table-header-text);
+  font-size: var(--crm-font-label);
+  font-weight: var(--crm-weight-emphasis);
+}
+
+tbody tr {
+  height: var(--crm-table-row-height);
+}
+
+tbody tr:nth-child(even) {
+  background: var(--crm-table-alternate);
+}
+
+tbody tr:hover {
+  background: var(--crm-table-hover);
+}
+
 @media (max-width: $breakpoint-mobile) {
   .search {
     max-width: none;

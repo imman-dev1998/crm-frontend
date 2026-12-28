@@ -26,6 +26,7 @@ test('Contact validation, keyboard save, edit, reload and confirmed removal', as
   await page.goto('/contacts');
   const button = (name: string) => page.getByRole('button', { name, exact: true });
   await button('New contact').click();
+  await expect(page.getByRole('textbox', { name: 'Company', exact: true })).toBeFocused();
   await page.getByLabel('Company').fill('Demo company');
   await page.getByLabel('Contact name').fill('   ');
   await page.getByLabel('Email', { exact: true }).fill('EVELYN@HARBORSTUDIO.EXAMPLE');
@@ -39,6 +40,7 @@ test('Contact validation, keyboard save, edit, reload and confirmed removal', as
   await button('Sample Person').click();
   await expect(page.getByText('No linked records.')).toBeVisible();
   await button('Edit contact').click();
+  await expect(page.getByRole('textbox', { name: 'Company', exact: true })).toBeFocused();
   await page.getByLabel('Contact name').fill('New Person');
   await button('Save').click();
   await expect(page.getByRole('dialog', { name: /New Person/ })).toBeVisible();
@@ -201,11 +203,12 @@ test('filtered Contacts restore the trigger when retained and search when remove
 
   await page.getByRole('button', { name: 'Evelyn Wu', exact: true }).click();
   await page.getByRole('button', { name: 'Edit contact', exact: true }).click();
+  await expect(page.getByRole('textbox', { name: 'Company', exact: true })).toBeFocused();
   await page.getByLabel('Contact name').fill('Renamed Contact');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   const detail = page.getByRole('dialog', { name: /Renamed Contact/ });
   await expect(page.getByLabel('Contact name')).toHaveCount(0);
-  await expect(detail).toBeVisible();
+  await expect(detail.getByRole('button', { name: 'Edit contact', exact: true })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(search).toBeFocused();
   await expect(page.getByText('No matching records.')).toBeVisible();

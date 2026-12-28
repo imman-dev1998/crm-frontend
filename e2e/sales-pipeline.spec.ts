@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import type { CrmData, Opportunity } from '../src/app/domain/crm';
+import { auditAccessibility } from './audit-accessibility';
 
 const storageKey = 'relay-crm-angular-v1';
 const button = (scope: Page | Locator, name: string) =>
@@ -115,6 +116,37 @@ test('M05: retained USD dataset and half-up weighted forecast reconcile in both 
   ).toBeVisible();
 });
 
+test('QA-02: desktop board paints the labeled probability bar teal at 1440px', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/pipeline');
+
+  const title = 'Harbor Studio renewal';
+  const board = page.getByRole('region', { name: 'Pipeline board' });
+  const card = board.locator('article').filter({ has: button(page, title) });
+  const progress = card.getByRole('progressbar', { name: `Win probability for ${title}` });
+  await expect(progress).toHaveJSProperty('value', 15);
+  await expect(progress).toHaveJSProperty('max', 100);
+  await expect(card.getByText('15%', { exact: true })).toBeInViewport();
+
+  const png = await progress.screenshot({ scale: 'css' });
+  const [fill, track] = await page.evaluate(async (base64) => {
+    const response = await fetch(`data:image/png;base64,${base64}`);
+    const bitmap = await createImageBitmap(await response.blob());
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const context = canvas.getContext('2d')!;
+    context.drawImage(bitmap, 0, 0);
+    const rgbAt = (fraction: number) =>
+      Array.from(
+        context.getImageData(Math.floor(bitmap.width * fraction), Math.floor(bitmap.height / 2), 1, 1)
+          .data,
+      ).slice(0, 3);
+    return [rgbAt(0.075), rgbAt(0.5)];
+  }, png.toString('base64'));
+  expect(fill).toEqual([20, 123, 117]);
+  expect(track).not.toEqual(fill);
+  await auditAccessibility(page);
+});
+
 test('M05: both contact-prefilled forms, lead archive/restore/qualify, atomic conversion and historic contact', async ({
   page,
 }) => {
@@ -226,6 +258,46 @@ for (const width of [1440, 390]) {
     await expect(opportunity).toBeVisible();
   });
 }
+
+test('QA-01: opening keeps keyboard focus inside opportunity details at 390px', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/pipeline');
+
+  const title = 'Harbor Studio renewal';
+  const opener = button(page, title);
+  const dialog = page.getByRole('dialog', { name: new RegExp(title) });
+  const close = button(dialog, 'Close');
+  const edit = button(dialog, 'Edit opportunity');
+  await opener.press('Enter');
+  await expect(close).toBeFocused();
+  await expect(close).toBeInViewport();
+  await page.keyboard.press('Tab');
+  await expect(edit).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+
+  // Give a control focus as soon as it mounts, before Material's opening animation completes.
+  await page.evaluate(() => {
+    const observer = new MutationObserver(() => {
+      const edit = document.querySelector<HTMLButtonElement>(
+        '[role="dialog"] mat-dialog-content button',
+      );
+      if (!edit) return;
+      observer.disconnect();
+      edit.focus();
+    });
+    observer.observe(document.body, { childList: true, subtree: true });
+  });
+  await opener.press('Enter');
+  // Material hides the workspace from assistive technology after its opening focus pass.
+  await expect(page.locator('app-root')).toHaveAttribute('aria-hidden', 'true');
+  await expect(edit).toBeFocused();
+  await auditAccessibility(page);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+});
 
 test('M05: direct and lane creation, automatic stage changes, loss validation and pending work warning', async ({
   page,

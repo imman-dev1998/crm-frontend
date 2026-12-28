@@ -3,7 +3,7 @@
   <h2 mat-dialog-title>
     {{ record.title }}<small>{{ detail.company }}</small>
   </h2>
-  <button class="close" aria-label="Close" mat-dialog-close>×</button>
+  <button #closeControl class="close" aria-label="Close" mat-dialog-close>×</button>
   <mat-dialog-content>
     <button matButton="filled" (click)="edit()">Edit opportunity</button>
     <div class="grid">

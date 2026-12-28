@@ -12,11 +12,14 @@ import { Confirmation } from '../../core/confirmation';
 import { Feedback } from '../../core/feedback';
 import { isActiveLead, leadScore } from '../../domain/crm-rules';
 import { formatAmount } from '../../domain/money';
-import { openScopedDialog, recordDialog } from '../../shared/record-form';
+import { openScopedDialog } from '../../shared/record-form';
 import { SalesRecordActions } from '../sales-records/sales-record-actions';
 import { salesRecordPeople } from '../../shared/sales-record-list';
 import { CrmStore } from '../../state/crm-store';
-import { OpportunityDetailDialog } from '../pipeline/opportunity-detail-dialog';
+import {
+  OpportunityDetailDialog,
+  opportunityDetailDialogConfig,
+} from '../pipeline/opportunity-detail-dialog';
 
 @Component({
   imports: [MatButton, MatDialogClose, MatDialogContent, MatDialogTitle],
@@ -55,7 +58,7 @@ export class LeadDetailDialog {
   protected openOpportunity(id: string) {
     openScopedDialog(
       this.scope,
-      this.dialog.open(OpportunityDetailDialog, { ...recordDialog, data: id }),
+      this.dialog.open(OpportunityDetailDialog, { ...opportunityDetailDialogConfig, data: id }),
     );
   }
 

@@ -10,14 +10,15 @@
   background: var(--crm-surface);
   border: 1px solid var(--crm-border);
   border-radius: var(--crm-radius-kpi);
-  box-shadow: var(--crm-shadow-panel);
-  padding: 12px;
+  padding: 12px 10px;
 }
 .kpi strong {
   display: block;
   margin-top: 4px;
-  color: var(--crm-primary);
+  color: var(--crm-heading);
   font-size: var(--crm-kpi-size);
+  font-weight: var(--crm-weight-emphasis);
+  font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 .toolbar,
@@ -41,7 +42,7 @@
   color: var(--crm-primary);
   border: 1px solid var(--crm-control-border);
   border-radius: var(--crm-radius-control);
-  padding: 4px 8px;
+  padding: 5px 7px;
   font: inherit;
 }
 .scroll-region {
@@ -49,7 +50,7 @@
   max-width: 100%;
 }
 .panel h2 {
-  padding: 12px 13px;
+  padding: var(--crm-card-header-padding);
 }
 table {
   min-width: var(--crm-table-min-width);
@@ -61,14 +62,12 @@ td {
   text-align: left;
   padding: var(--crm-cell-padding);
 }
-th {
-  background: var(--crm-table-header);
-}
 td {
   border-top: 1px solid var(--crm-table-divider);
 }
-tr:hover td {
-  background: var(--crm-table-hover);
+td.numeric {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
 }
 .record-link {
   padding: 3px 0;
@@ -82,14 +81,6 @@ tr:hover td {
   cursor: pointer;
   min-height: 24px;
   overflow-wrap: anywhere;
-}
-.badge {
-  display: inline-block;
-  padding: 2px 7px;
-  border-radius: var(--crm-radius-badge);
-  background: var(--crm-badge-neutral-bg);
-  color: var(--crm-badge-neutral-text);
-  font-size: var(--crm-font-small);
 }
 .badge[data-status='Qualified'],
 .badge[data-status='Won'] {

@@ -28,7 +28,8 @@
   overflow-wrap: break-word;
 }
 strong {
-  font-size: 21px;
+  font-size: var(--crm-kpi-size);
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.5px;
 }
 .metrics div:last-child {

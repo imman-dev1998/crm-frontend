@@ -13,7 +13,7 @@
   padding-inline: 3px;
   border-radius: 999px;
   background: var(--crm-primary);
-  color: white;
+  color: var(--crm-on-primary);
   font-size: 11px;
   line-height: 17px;
   text-align: center;
@@ -30,7 +30,7 @@
   display: flex;
   flex-direction: column;
   background: var(--crm-navigation);
-  color: var(--crm-on-primary);
+  color: var(--crm-nav-text);
   padding: 20px 13px;
   overflow-y: auto;
 }
@@ -102,7 +102,7 @@ svg {
   display: inline-grid;
   place-items: center;
   flex-shrink: 0;
-  border: 1px solid var(--crm-border);
+  border: 1px solid var(--crm-control-border);
   border-radius: var(--crm-radius-control);
   background: var(--crm-surface);
   color: var(--crm-text);
@@ -119,27 +119,11 @@ svg {
 .assistant-toggle {
   @include mat.button-overrides(
     (
-      outlined-container-shape: var(--crm-radius-control),
-      outlined-container-height: var(--crm-button-height),
-      outlined-outline-color: var(--crm-border),
       outlined-label-text-color: var(--crm-text),
-      outlined-horizontal-padding: 12px,
     )
   );
 
   white-space: nowrap;
-
-  // Material's button reset overrides the low-specificity base focus rule.
-  &:focus-visible {
-    outline: 2px solid var(--crm-accent);
-    outline-offset: 2px;
-  }
-
-  @media (forced-colors: active) {
-    &:focus-visible {
-      outline-color: Highlight;
-    }
-  }
 
   svg {
     width: 16px;
@@ -164,7 +148,7 @@ svg {
   width: 37px;
   height: 37px;
   border-radius: 50%;
-  background: #e9e2ec;
+  background: var(--crm-primary-soft);
   color: var(--crm-primary);
   font-size: 13px;
   font-weight: 750;
@@ -199,12 +183,14 @@ svg {
 
   h2 {
     flex: 1;
+    font-size: 17px;
+    letter-spacing: -0.3px;
   }
 }
 
 .assistant-mark {
-  background: var(--crm-accent);
-  color: var(--crm-on-primary);
+  background: var(--crm-accent-surface);
+  color: var(--crm-accent-hover);
 }
 
 .menu-button,
@@ -224,7 +210,7 @@ svg {
     right: 0;
     bottom: 0;
     height: auto;
-    box-shadow: -6px 0 24px #35283e22;
+    box-shadow: var(--crm-shadow-assistant);
   }
 }
 
@@ -289,7 +275,7 @@ svg {
 }
 
 .mobile-navigation::backdrop {
-  background: #261d3066;
+  background: var(--crm-shell-scrim);
 }
 
 .drawer-content {

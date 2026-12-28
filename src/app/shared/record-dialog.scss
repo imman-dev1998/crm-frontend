@@ -6,12 +6,11 @@
   overflow-wrap: anywhere;
 }
 h2[mat-dialog-title] {
-  font: 700 20px/1.4 var(--crm-font-family);
   padding-right: 55px;
 }
 small {
   display: block;
-  color: var(--crm-badge-neutral-text);
+  color: inherit;
   font-weight: 400;
 }
 .close {
@@ -20,7 +19,7 @@ small {
   top: 14px;
   border: none;
   background: transparent;
-  color: var(--crm-primary);
+  color: var(--crm-on-primary);
   cursor: pointer;
   width: 32px;
   height: 32px;
@@ -44,12 +43,6 @@ mat-form-field {
 }
 textarea {
   resize: vertical;
-}
-button[matButton] {
-  border-radius: var(--crm-radius-control);
-}
-mat-dialog-actions {
-  border-top: 1px solid var(--crm-border);
 }
 @media (max-width: $breakpoint-mobile) {
   .grid {

@@ -12,7 +12,10 @@ import { CrmStore } from '../../state/crm-store';
 import { openScopedDialog, recordDialog } from '../../shared/record-form';
 import { SalesRecordActions } from '../sales-records/sales-record-actions';
 import { LeadDetailDialog } from '../leads/lead-detail-dialog';
-import { OpportunityDetailDialog } from '../pipeline/opportunity-detail-dialog';
+import {
+  OpportunityDetailDialog,
+  opportunityDetailDialogConfig,
+} from '../pipeline/opportunity-detail-dialog';
 import { ContactFormDialog } from './contact-form-dialog';
 
 @Component({
@@ -95,7 +98,7 @@ export class ContactDetailDialog {
     openScopedDialog(
       this.scope,
       this.dialog.open<LeadDetailDialog | OpportunityDetailDialog>(component, {
-        ...recordDialog,
+        ...(kind === 'lead' ? recordDialog : opportunityDetailDialogConfig),
         data: id,
       }),
     );

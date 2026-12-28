@@ -5,8 +5,9 @@
   background: var(--crm-surface);
 }
 .view-toggle [aria-pressed='true'] {
-  background: var(--crm-badge-neutral-bg);
-  font-weight: 700;
+  background: var(--crm-accent-surface);
+  color: var(--crm-accent-hover);
+  font-weight: var(--crm-weight-emphasis);
 }
 .board {
   display: grid;
@@ -55,9 +56,8 @@
 }
 .deal-card {
   background: var(--crm-surface);
-  border: 1px solid var(--crm-control-border);
+  border: 1px solid var(--crm-border);
   border-radius: var(--crm-radius-card);
-  box-shadow: var(--crm-shadow-card);
   padding: 9px;
   margin-bottom: 8px;
   overflow-wrap: anywhere;
@@ -67,6 +67,7 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 5px;
+  font-variant-numeric: tabular-nums;
 }
 .card-top strong {
   min-width: 0;
@@ -90,6 +91,19 @@ progress {
   margin: 5px 0 8px;
   border: 0;
   accent-color: var(--crm-accent);
+}
+@media (forced-colors: none) {
+  progress {
+    -webkit-appearance: none;
+  }
+  progress::-webkit-progress-bar {
+    background-color: var(--crm-border);
+    border-radius: 3px;
+  }
+  progress::-webkit-progress-value {
+    background-color: var(--crm-accent);
+    border-radius: 3px;
+  }
 }
 .deal-card .person {
   margin-bottom: 7px;

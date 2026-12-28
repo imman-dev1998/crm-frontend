@@ -33,7 +33,7 @@ import {
   sumAmounts,
 } from '../../domain/crm-rules';
 import { formatAmount } from '../../domain/money';
-import { canCloseRecordDraft, openScopedDialog, recordDialog } from '../../shared/record-form';
+import { canCloseRecordDraft, openScopedDialog } from '../../shared/record-form';
 import { matches } from '../../shared/record-list';
 import { salesRecordPeople, sortSalesRows } from '../../shared/sales-record-list';
 import { CrmStore } from '../../state/crm-store';
@@ -198,7 +198,8 @@ export class PipelinePage {
   }
 
   protected async details(id: string, trigger: HTMLButtonElement | null) {
-    const { OpportunityDetailDialog } = await import('./opportunity-detail-dialog');
+    const { OpportunityDetailDialog, opportunityDetailDialogConfig } =
+      await import('./opportunity-detail-dialog');
     if (
       this.scope.destroyed ||
       !this.store.data()?.opportunities.some((record) => record.id === id)
@@ -207,7 +208,7 @@ export class PipelinePage {
     const ref = openScopedDialog(
       this.scope,
       this.dialog.open(OpportunityDetailDialog, {
-        ...recordDialog,
+        ...opportunityDetailDialogConfig,
         data: id,
         restoreFocus: trigger !== null,
       }),

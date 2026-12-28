@@ -1,4 +1,4 @@
-﻿@use '../../styles/breakpoints' as *;
+@use '../../styles/breakpoints' as *;
 
 :host {
   display: flex;
@@ -25,18 +25,17 @@
   flex-shrink: 0;
   width: 35px;
   height: 35px;
-  border-radius: var(--crm-radius-panel);
+  border-radius: var(--crm-radius-brand);
   font-size: 22px;
-}
-
-.brand-mark {
-  border: 2px solid #a0ddd2;
-  color: #a0ddd2;
+  background: var(--crm-primary-deep);
+  border: 2px solid var(--crm-nav-icon);
+  color: var(--crm-nav-icon);
 }
 
 .brand-name {
-  font-size: 23px;
-  letter-spacing: -1px;
+  font-size: 20px;
+  font-weight: var(--crm-weight-emphasis);
+  letter-spacing: -0.55px;
   overflow-wrap: anywhere;
 }
 
@@ -47,7 +46,7 @@ nav {
 
 .nav-caption {
   margin: 0 11px 6px;
-  color: #c6baca;
+  color: var(--crm-nav-label);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 1.1px;
@@ -61,21 +60,37 @@ nav {
   gap: var(--crm-gap-content);
   padding: 11px;
   min-height: 43px;
-  color: #e8e1eb;
+  font-size: var(--crm-font-control);
+  font-weight: 500;
+  line-height: 18px;
+  color: var(--crm-nav-text);
   text-decoration: none;
   border-radius: var(--crm-radius-control);
 
   &:hover {
-    background: #fff2;
+    background: var(--crm-nav-hover);
   }
 
   &.is-active {
-    background: var(--crm-surface);
-    color: var(--crm-navigation);
-    font-weight: 700;
+    background: var(--crm-nav-selected);
+    font-weight: var(--crm-weight-emphasis);
+
+    &::before {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      border-inline-start: 3px solid var(--crm-nav-marker);
+      content: '';
+    }
+
+    @media (forced-colors: active) {
+      &::before {
+        border-color: Highlight;
+      }
+    }
 
     svg {
-      color: var(--crm-accent);
+      color: var(--crm-nav-icon);
     }
   }
 }
@@ -95,17 +110,17 @@ nav {
 
 .sidebar-note {
   margin-top: 14px;
-  border-top: 1px solid #fff2;
+  border-top: 1px solid var(--crm-nav-hover);
   padding: 14px 9px 0;
-  color: #c7bacd;
+  color: var(--crm-nav-label);
   font-size: 11px;
   line-height: 1.6;
 }
 
 svg {
   flex-shrink: 0;
-  width: 19px;
-  height: 19px;
+  width: 16px;
+  height: 16px;
   stroke: currentColor;
   fill: none;
   stroke-width: 1.8;

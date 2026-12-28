@@ -18,7 +18,7 @@ import { Feedback } from '../../core/feedback';
 import { LocalDateProvider } from '../../core/local-date-provider';
 import type { Activity } from '../../domain/crm';
 import { activityCategory } from '../../domain/crm-rules';
-import { canCloseRecordDraft, openScopedDialog, recordDialog } from '../../shared/record-form';
+import { canCloseRecordDraft, openScopedDialog } from '../../shared/record-form';
 import { matches } from '../../shared/record-list';
 import { sortSalesRows } from '../../shared/sales-record-list';
 import { CrmStore } from '../../state/crm-store';
@@ -151,11 +151,12 @@ export class ActivitiesPage {
   }
 
   protected async openOpportunity(id: string) {
-    const { OpportunityDetailDialog } = await import('../pipeline/opportunity-detail-dialog');
+    const { OpportunityDetailDialog, opportunityDetailDialogConfig } =
+      await import('../pipeline/opportunity-detail-dialog');
     if (this.scope.destroyed) return;
     openScopedDialog(
       this.scope,
-      this.dialog.open(OpportunityDetailDialog, { ...recordDialog, data: id }),
+      this.dialog.open(OpportunityDetailDialog, { ...opportunityDetailDialogConfig, data: id }),
     );
   }
 }

@@ -32,7 +32,9 @@ async function load(page: Page, path: string, extra: Communication[] = []) {
 
 async function log(page: Page, subject: string) {
   const dialog = form(page);
-  await dialog.getByLabel('Subject').fill(subject);
+  const subjectInput = dialog.getByRole('textbox', { name: 'Subject', exact: true });
+  await expect(subjectInput).toBeFocused();
+  await subjectInput.fill(subject);
   await dialog.getByLabel('Message / notes').fill('Review the delivery window.');
   await button(dialog, 'Confirm and log').click();
   await expect(dialog).toBeHidden();
@@ -46,6 +48,7 @@ test('AC-13, AC-21: Pipeline note retains its original contact and alone prevent
   const deal = page.getByRole('dialog', { name: /Harbor Studio renewal/ });
   const remove = button(deal, 'Delete opportunity');
   await expect(remove).toBeEnabled();
+  await expect(button(deal, 'Close')).toBeFocused();
   await button(deal, 'Log note').press('Enter');
   await expect(form(page).getByLabel('Type', { exact: true })).toHaveValue('Note');
   await expect(form(page).getByLabel('Related opportunity')).toHaveValue('d1');

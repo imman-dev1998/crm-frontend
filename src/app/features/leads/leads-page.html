@@ -70,10 +70,10 @@
                 <small>{{ row.company }}</small>
               </td>
               <td>
-                <span class="badge" [attr.data-status]="lead.status">{{ lead.status }}</span>
+                <span class="crm-status badge" [attr.data-status]="lead.status">{{ lead.status }}</span>
               </td>
               <td>{{ row.score }} / 100</td>
-              <td>{{ row.amount }}</td>
+              <td class="numeric">{{ row.amount }}</td>
               <td>{{ lead.source }}</td>
               <td>
                 <span class="person">

@@ -7,8 +7,8 @@
   <button class="close" aria-label="Close" mat-dialog-close>×</button>
   <mat-dialog-content>
     <div class="actions">
-      <span class="pill" [attr.data-type]="message.type">{{ message.type }}</span>
-      <span class="pill" [attr.data-status]="message.status">{{ message.status }}</span>
+      <span class="crm-status pill" [attr.data-type]="message.type">{{ message.type }}</span>
+      <span class="crm-status pill" [attr.data-status]="message.status">{{ message.status }}</span>
       @if (message.status === 'Open') {
         <button matButton="filled" (click)="resolve()">Resolve handoff</button>
       }

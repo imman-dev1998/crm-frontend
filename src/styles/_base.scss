@@ -25,7 +25,15 @@ p {
   margin: 0;
 }
 
+h1,
+h2,
+h3 {
+  color: var(--crm-heading);
+  font-weight: var(--crm-weight-emphasis);
+}
+
 h1 {
+  line-height: 1.16;
   font-size: var(--crm-heading-size);
   letter-spacing: var(--crm-heading-tracking);
 }
@@ -39,19 +47,41 @@ h3 {
 }
 
 small {
-  color: var(--crm-text-muted);
+  color: var(--crm-badge-neutral-text);
   font-size: var(--crm-font-small);
 }
 
-// Two tones keep the focus indicator visible on both white and plum surfaces.
-:where(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--crm-accent);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--crm-surface);
+.crm-status {
+  display: inline-block;
+  padding: 3px 7px;
+  border-radius: var(--crm-radius-badge);
+  background: var(--crm-badge-neutral-bg);
+  color: var(--crm-badge-neutral-text);
+  font-size: var(--crm-font-badge);
+  font-weight: var(--crm-weight-emphasis);
+  line-height: 15px;
 }
 
-@media (forced-colors: active) {
-  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+.crm-status:is([data-status], [data-type])::before {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-inline-end: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  vertical-align: 0.08em;
+  content: '';
+}
+
+// Two tones keep the focus indicator visible on both white and plum surfaces.
+:where(a, button, input, select, textarea, [tabindex]):focus-visible,
+button[matButton]:focus-visible,
+.search:focus-within {
+  outline: 2px solid var(--crm-focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px var(--crm-surface);
+
+  @media (forced-colors: active) {
     outline-color: Highlight;
   }
 }

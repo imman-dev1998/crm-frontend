@@ -1,10 +1,17 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, DestroyRef, inject } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  viewChild,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
 import {
   MAT_DIALOG_DATA,
-  MatDialog,
   MatDialogClose,
   MatDialogContent,
   MatDialogRef,
@@ -24,6 +31,9 @@ import { injectActivityActions } from '../activities/activity-actions';
 import { injectCommunicationActions } from '../inbox/communication-actions';
 import { injectOpportunityMove } from './opportunity-actions';
 
+// Default Material autofocus can reset focus when the opening animation ends.
+export const opportunityDetailDialogConfig = { ...recordDialog, autoFocus: false };
+
 @Component({
   imports: [DatePipe, MatButton, MatDialogClose, MatDialogContent, MatDialogTitle],
   templateUrl: './opportunity-detail-dialog.html',
@@ -35,7 +45,8 @@ export class OpportunityDetailDialog {
   private readonly dates = inject(LocalDateProvider);
   private readonly scope = inject(DestroyRef);
   private readonly ref = inject(MatDialogRef);
-  private readonly dialog = inject(MatDialog);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly closeControl = viewChild<ElementRef<HTMLButtonElement>>('closeControl');
   private readonly salesRecords = inject(SalesRecordActions);
   private readonly confirmation = inject(Confirmation);
   private readonly feedback = inject(Feedback);
@@ -43,6 +54,15 @@ export class OpportunityDetailDialog {
   protected readonly move = injectOpportunityMove();
   protected readonly activityActions = injectActivityActions();
   protected readonly communications = injectCommunicationActions();
+
+  constructor() {
+    afterNextRender(() => {
+      const host = this.host.nativeElement;
+      if (!host.contains(host.ownerDocument.activeElement)) {
+        this.closeControl()?.nativeElement.focus();
+      }
+    });
+  }
 
   protected readonly details = computed(() => {
     const data = this.store.data();

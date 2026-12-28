@@ -1,4 +1,5 @@
 @use '@angular/material' as mat;
+@use 'tokens';
 
 // Apply at document scope so overlays inherit the same theme.
 html {
@@ -11,8 +12,8 @@ html {
       tertiary: mat.$cyan-palette,
     ),
     typography: (
-      plain-family: ('Segoe UI', system-ui, sans-serif),
-      brand-family: ('Segoe UI', system-ui, sans-serif),
+      plain-family: tokens.$font-family,
+      brand-family: tokens.$font-family,
     ),
     density: -2,
   ));
@@ -32,15 +33,57 @@ html {
     outline: var(--crm-control-border),
     outline-variant: var(--crm-border),
     error: var(--crm-danger),
+    on-error: var(--crm-on-primary),
+    error-container: var(--crm-badge-red-bg),
+    on-error-container: var(--crm-danger),
+    primary-container: var(--crm-primary-soft),
+    on-primary-container: var(--crm-primary-deep),
+    secondary: var(--crm-primary),
+    on-secondary: var(--crm-on-primary),
+    secondary-container: var(--crm-primary-soft),
+    on-secondary-container: var(--crm-primary-deep),
+    surface-container-low: var(--crm-surface),
+    surface-container: var(--crm-dialog-footer),
+    surface-container-high: var(--crm-dialog-footer),
+    surface-container-highest: var(--crm-table-header),
+    inverse-surface: var(--crm-primary-deep),
+    inverse-on-surface: var(--crm-on-primary),
+    inverse-primary: var(--crm-nav-icon),
+    body-large-size: var(--crm-font-size),
+    body-medium-size: var(--crm-font-size),
+    body-small-size: var(--crm-font-small),
+    label-large-size: var(--crm-font-control),
+    label-large-weight: var(--crm-weight-medium),
+    label-large-tracking: 0px,
   ));
+
+  @include mat.button-overrides((
+    filled-container-shape: var(--crm-radius-control),
+    filled-container-height: var(--crm-button-height),
+    filled-horizontal-padding: var(--crm-button-padding-inline),
+    outlined-container-shape: var(--crm-radius-control),
+    outlined-container-height: var(--crm-button-height),
+    outlined-horizontal-padding: var(--crm-button-padding-inline),
+    text-container-shape: var(--crm-radius-control),
+    text-container-height: var(--crm-button-height),
+    text-horizontal-padding: var(--crm-button-padding-inline),
+    text-label-text-color: var(--crm-accent-hover),
+  ));
+
+  @include mat.form-field-overrides((
+    outlined-container-shape: var(--crm-radius-control),
+    outlined-focus-outline-color: var(--crm-focus),
+    outlined-label-text-populated-size: var(--crm-font-label),
+  ));
+
+  @include mat.snack-bar-overrides((container-shape: var(--crm-radius-control)));
 }
 
-.crm-record-dialog {
-  @include mat.theme-overrides((
-    on-surface-variant: var(--crm-badge-neutral-text),
-    outline: var(--crm-text-muted),
+button[matButton='filled']:hover:not(:disabled, [aria-disabled='true']) {
+  @include mat.button-overrides((
+    filled-container-color: var(--crm-primary-hover),
+    filled-hover-state-layer-opacity: 0,
   ));
-  @include mat.form-field-overrides((outlined-container-shape: var(--crm-radius-control)));
 }
 
 .crm-confirmation-dialog,
@@ -49,38 +92,32 @@ html {
     (
       container-shape: var(--crm-radius-dialog),
       container-elevation-shadow: var(--crm-shadow-dialog),
+      subhead-color: var(--crm-on-primary),
+      subhead-size: 18px,
+      subhead-weight: var(--crm-weight-emphasis),
+      subhead-tracking: -0.2px,
     )
   );
+
+  [mat-dialog-title] {
+    background: var(--crm-primary);
+  }
+
+  mat-dialog-actions {
+    border-top: 1px solid var(--crm-border);
+    background: var(--crm-dialog-footer);
+  }
 }
 
-.crm-feedback-success {
-  @include mat.snack-bar-overrides(
-    (
-      container-shape: var(--crm-radius-control),
-      container-color: var(--crm-accent-hover),
-      supporting-text-color: var(--crm-on-primary),
-    )
-  );
+.cdk-overlay-backdrop.cdk-overlay-dark-backdrop {
+  background: var(--crm-overlay);
 }
 
 .crm-feedback-error {
   @include mat.snack-bar-overrides(
     (
-      container-shape: var(--crm-radius-control),
       container-color: var(--crm-danger),
-      supporting-text-color: var(--crm-on-primary),
       button-color: var(--crm-on-primary),
     )
   );
-}
-
-// Material resets the browser outline on focus; restore a two-tone ring for keyboard use.
-.mat-mdc-button-base:focus-visible {
-  outline: 2px solid var(--crm-accent);
-  outline-offset: 2px;
-  box-shadow: 0 0 0 2px var(--crm-surface);
-
-  @media (forced-colors: active) {
-    outline-color: Highlight;
-  }
 }

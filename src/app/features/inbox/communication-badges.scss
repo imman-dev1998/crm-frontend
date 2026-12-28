@@ -1,11 +1,3 @@
-.pill {
-  display: inline-block;
-  padding: 2px 7px;
-  border-radius: var(--crm-radius-badge);
-  font-size: var(--crm-font-small);
-  background: var(--crm-badge-neutral-bg);
-  color: var(--crm-badge-neutral-text);
-}
 [data-type]:not([data-type='Handoff'], [data-type='Email']) {
   background: var(--crm-badge-blue-bg);
   color: var(--crm-badge-blue-text);

@@ -72,7 +72,7 @@
           <section class="lane" [attr.data-stage]="lane.stage" [attr.aria-label]="lane.stage">
             <div class="lane-head">
               <h2>
-                {{ lane.stage }} <span class="badge">{{ lane.rows.length }}</span>
+                {{ lane.stage }} <span class="crm-status badge">{{ lane.rows.length }}</span>
               </h2>
               <small>{{ lane.amount }}</small>
             </div>
@@ -130,7 +130,7 @@
                         overdue: row.overdue,
                       }"
                     />
-                    <span class="badge" [attr.data-status]="record.priority">{{
+                    <span class="crm-status badge" [attr.data-status]="record.priority">{{
                       record.priority
                     }}</span>
                   </div>
@@ -208,10 +208,10 @@
                       {{ record.title }}</button><small>{{ row.company }}</small>
                   </td>
                   <td>
-                    <span class="badge" [attr.data-status]="record.stage">{{ record.stage }}</span>
+                    <span class="crm-status badge" [attr.data-status]="record.stage">{{ record.stage }}</span>
                   </td>
-                  <td>{{ row.amount }}</td>
-                  <td>{{ record.probability }}%</td>
+                  <td class="numeric">{{ row.amount }}</td>
+                  <td class="numeric">{{ record.probability }}%</td>
                   <td>
                     <span class="person">
                       @if (row.avatar) {
@@ -230,7 +230,7 @@
                     />
                   </td>
                   <td>
-                    <span class="badge" [attr.data-status]="record.priority">{{
+                    <span class="crm-status badge" [attr.data-status]="record.priority">{{
                       record.priority
                     }}</span>
                   </td>
