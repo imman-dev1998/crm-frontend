@@ -23,7 +23,7 @@ Before implementation of a milestone, inspect affected files and requirements, i
 | M05 — Leads and Pipeline | M04 | Complete |
 | M06 — Activities and due counts | M05 | Complete |
 | M07 — Inbox and communications | M04, M05 | Complete |
-| M08 — Overview and Reports | M05, M06 | Not started |
+| M08 — Overview and Reports | M05, M06 | Complete (human acceptance on 2026-12-29) |
 | M09 — Settings and local data controls | M03, M05 | Not started |
 | M10 — Simulated Assistant and handoffs | M02, M05, M06, M07, M08 | Not started |
 | M11 — MVP verification and handoff | M01–M10 | Not started |
@@ -93,7 +93,10 @@ M02 and M03 have no functional dependency on each other. After M05, Activities, 
 - **Dependencies and scope:** M05, M06. Build dashboard metrics, linked top-opportunity and due-activity lists, filtered reports, monthly and salesperson aggregates, CSS charts and CSV export. Reuse the same weighted rows as Pipeline, not separate calculations.
 - **Deliverables and acceptance:** Seed metrics match AC-01; Overview lists respect limits and ordering. Reports honor owner filters, include Unassigned and show a dash for undefined win rate. CSV follows FR-REP-03 with currency-coded headers, exact two-decimal amounts and blank Won/Lost weights. The per-open-row rounding example reconciles to `0.02` in the dataset currency across applicable views, monthly and salesperson totals, and CSV (AC-01, AC-12, AC-25; reporting portions of AC-03, AC-21).
 - **Verification:** Run fixed-date calculation and CSV tests for PHP and USD. In a browser, switch owner filters, follow related-record links and check exported rows against the UI for seeded and rounding-boundary datasets, including `0.00` for an open zero weight and blank weights for selected closed rows.
-- **Status:** Not started; no verification run.
+- **Status:** Complete (human acceptance on 2026-12-29), based on independent QA evidence for the tested revision and working-tree changes. M08-01 and M08-02 were resolved without changing the shared forecast calculations or the single Reports/CSV selection. M08-03 remains optional and does not block completion. Assistant forecast parity remains deferred to M10.
+- **Build and unit evidence:** `npm run build` passed and emitted separate lazy Overview and Reports bundles, with one non-blocking warning (665.72 kB initial bundle versus the 500 kB warning threshold). `npm test -- --watch=false` passed 109/109 Vitest/TestBed tests across 13 files.
+- **Focused Chromium and axe evidence:** Before the fixes, both regressions failed at 801 px (lost focus and three KPI columns). After the fixes, all 14 [reporting workflows](../e2e/reporting.spec.ts) passed with axe enabled. At 390, 800, 801 and 1440 px, the keyboard tests confirmed visible focus on the replacement opportunity button after Won → Proposal in the same dialog, or on Open pipeline if the opportunity stayed Won. Overview and Reports rendered 2, 2, 4 and 4 KPI columns, respectively, with no page-level horizontal overflow. Existing workflows still verified list limits and order, linked records, owner-filtered Reports/CSV parity, and the `0.02` weighted total across Overview, Pipeline, Reports and CSV in PHP and USD. Axe-core 4.11.1 found no violations across 15 scoped Overview and Reports states; this was not a full WCAG audit.
+- **Broader Chromium evidence:** The final `npm run test:e2e -- --workers=1 --retries=1` run with `CRM_AXE_PATH` set passed 61/61 on the first attempt. An earlier two-worker run passed 58/61; Inbox desktop focus, Contacts phone discard confirmation and the previously observed duplicate Pipeline archive confirmation all passed on serial recheck without changes to those workflows.
 
 ## M09 — Settings and local data controls
 

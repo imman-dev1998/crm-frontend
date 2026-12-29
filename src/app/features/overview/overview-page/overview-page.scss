@@ -1,0 +1,50 @@
+﻿small {
+  display: block;
+}
+.record-rows {
+  list-style: none;
+  margin: 0;
+  padding-block: 4px;
+}
+.record-rows li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-block: 8px;
+  overflow-wrap: anywhere;
+}
+.record-rows li + li {
+  border-top: 1px solid var(--crm-border);
+}
+.record-main {
+  flex: 1 1 125px;
+  min-width: 0;
+}
+.activity-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--crm-radius-control);
+  color: var(--crm-accent-hover);
+  background: var(--crm-accent-surface);
+}
+.crm-status[data-status='Overdue'] {
+  color: var(--crm-badge-red-text);
+  background: var(--crm-badge-red-bg);
+}
+.crm-status[data-status='Due today'] {
+  color: var(--crm-badge-amber-text);
+  background: var(--crm-badge-amber-bg);
+}
+.closing-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 22px;
+  row-gap: 10px;
+}
+.closing-metrics strong {
+  font-size: var(--crm-kpi-size);
+  overflow-wrap: anywhere;
+}

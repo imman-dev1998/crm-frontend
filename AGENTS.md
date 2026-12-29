@@ -118,6 +118,7 @@ Additional architectural decisions require human approval.
 - Update signals using `set()` or `update()` without mutating existing state.
 - Prefer AsyncPipe or toSignal() over manual subscriptions.
 - Use takeUntilDestroyed() for subscriptions tied to a component or directive's lifetime.
+- Reserve effect() for legitimate side effects. Prefer computed() or linkedSignal() for derived state instead of synchronizing signals through effects.
 
 ### Templates
 
@@ -198,12 +199,12 @@ After implementation:
 ## Agent Workflow and Handoffs
 
 - Use only the agents necessary for the current task.
-- Follow the applicable sequence: Business Analyst → Software Architect → Web Designer → Frontend/Backend Developer → Code Reviewer → QA Engineer → Human Approval. Involve Security Engineer when relevant and DevOps Engineer when releasing.
+- Follow the applicable sequence: Business Analyst → Software Architect → Web Designer (when applicable) → Human Approval of Plan → Frontend/Backend Developer → Code Reviewer → QA Engineer → Human Acceptance. Involve the Security Engineer for security-sensitive work and the DevOps Engineer for CI/CD, infrastructure, and releases. Consult the Project Advisor when guidance is needed.
 - Return implementation defects to the responsible developer and unresolved requirements or architectural decisions to the appropriate specialist.
 - After each implementation milestone, perform one independent QA verification of the applicable acceptance criteria before marking it complete. Defer checks that depend on unimplemented milestones.
 - Repeat verification only when a defect is corrected, relevant implementation changes, or previously unavailable evidence becomes available.
 - Separate blocking findings from optional improvements. Do not expand the approved scope.
-- Require human approval before implementation, commits, pushes, and deployments as applicable. Never automatically invoke another agent without approval.
+- Require human approval before substantial unapproved implementation, scope changes, commits, pushes, and deployments as applicable. Once approved, proceed within the approved scope without repeated approval. Never automatically invoke another agent without approval.
 - Provide a handoff only when required to complete the approved work or its verification. Otherwise report completion and use "Next: None".
 - Mark a milestone complete only after applicable acceptance
   criteria are verified, blocking findings are resolved,
@@ -215,6 +216,7 @@ After implementation:
   without initiating the implementation workflow.
 - The Project Advisor must not implement changes or automatically
   invoke other agents.
+- When human approval is required, identify both the approval needed and the agent responsible for executing the task after approval.
 
 
 ### Handoff Output
@@ -229,7 +231,7 @@ At the end of your response, include:
   human reviewer. Include the relevant scope, findings,
   files, and verification requirements.
 - When no further action is required, report
-  "Next: None" and omit the handoff prompt.
+- Next: Name the responsible agent or human action. When human approval is required, specify the approval decision and the agent responsible for executing the approved work.
 
 Stop and wait for the user's instruction.
 

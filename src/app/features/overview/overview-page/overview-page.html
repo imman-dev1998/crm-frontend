@@ -1,0 +1,111 @@
+﻿<header>
+  <h1>Overview</h1>
+  <a #pipelineLink matButton="filled" routerLink="/pipeline">
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path d="M9 4v16m6-16v16M3 10h6m6 4h6" />
+    </svg>
+    Open pipeline
+  </a>
+</header>
+@if (store.status() === 'session-only') {
+  <p role="alert">Storage unavailable. Changes will last only for this session.</p>
+}
+@if (dashboard(); as view) {
+  <app-dashboard-kpis [metrics]="view.kpis" />
+  <div class="dashboard-grid">
+    <section class="dashboard-panel" aria-labelledby="pipeline-by-stage">
+      <div class="dashboard-heading"><h2 id="pipeline-by-stage">Pipeline by stage</h2></div>
+      <div class="dashboard-body"><app-dashboard-chart [bars]="view.stages" /></div>
+    </section>
+    <section class="dashboard-panel" aria-labelledby="attention">
+      <div class="dashboard-heading">
+        <h2 id="attention">Activities requiring attention</h2>
+        <a #viewAll matButton="outlined" routerLink="/activities" [info]="'due-activities'"
+          >View all</a
+        >
+      </div>
+      @if (view.activities.length) {
+        <ul class="dashboard-body record-rows">
+          @for (row of view.activities; track row.activity.id) {
+            <li>
+              <span class="activity-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  @switch (row.activity.type) {
+                    @case ('Call') {
+                      <path d="M4 4h4l2 5-3 2a12 12 0 0 0 6 6l2-3 5 2v4c-9 2-18-7-16-16z" />
+                    }
+                    @case ('Email') {
+                      <rect x="3" y="5" width="18" height="14" rx="2" />
+                      <path d="m3 6 9 7 9-7" />
+                    }
+                    @case ('Meeting') {
+                      <rect x="3" y="5" width="18" height="16" rx="2" />
+                      <path d="M16 3v4M8 3v4M3 10h18" />
+                    }
+                    @case ('Task') {
+                      <path d="m5 12 4 4L19 6" />
+                    }
+                  }
+                </svg>
+              </span>
+              <div class="record-main">
+                <button type="button" class="record-link" (click)="edit(row.activity)">
+                  {{ row.activity.title }}
+                </button>
+                <small>{{ row.related }} · {{ row.activity.dueDate | date: 'MMM d' }}</small>
+              </div>
+              <span class="crm-status" [attr.data-status]="row.category">{{ row.category }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="dashboard-body muted">No due activities.</p>
+      }
+    </section>
+  </div>
+  <div class="dashboard-grid">
+    <section class="dashboard-panel" aria-labelledby="closing-performance">
+      <div class="dashboard-heading">
+        <h2 id="closing-performance">Closing performance</h2>
+        <a matButton="outlined" routerLink="/reports">Reports</a>
+      </div>
+      <div class="dashboard-body closing-metrics">
+        <div>
+          <strong>{{ view.wonValue }}</strong><small>Won opportunity value</small>
+        </div>
+        <div>
+          <strong>{{ view.winRate }}</strong><small>Win rate</small>
+        </div>
+      </div>
+    </section>
+    <section class="dashboard-panel" aria-labelledby="top-open">
+      <div class="dashboard-heading"><h2 id="top-open">Top open opportunities</h2></div>
+      @if (view.top.length) {
+        <ul class="dashboard-body record-rows">
+          @for (row of view.top; track row.record.id) {
+            <li>
+              <div class="record-main">
+                <button
+                  #opportunityLink
+                  type="button"
+                  class="record-link"
+                  [attr.data-opportunity-id]="row.record.id"
+                  (click)="openOpportunity(row.record.id)"
+                >
+                  {{ row.record.title }}
+                </button>
+                <small>{{ row.owner }} · {{ row.record.stage }}</small>
+              </div>
+              <strong>{{ amount(row.record.valueMinor, view.currency) }}</strong>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="dashboard-body muted">No open opportunities.</p>
+      }
+    </section>
+  </div>
+} @else {
+  <p role="alert">Stored CRM data is invalid. No records were overwritten.</p>
+}

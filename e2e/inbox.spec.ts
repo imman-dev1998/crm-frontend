@@ -76,10 +76,12 @@ test('AC-13, AC-21: Pipeline note retains its original contact and alone prevent
   await button(page, 'Delivery note').click();
   await expect(detail).toContainText('Evelyn Wu');
   await button(detail, 'Delete').click();
-  await button(page.getByRole('alertdialog'), 'Cancel').click();
+  const confirmation = page.getByRole('alertdialog', { name: 'Delete communication?' });
+  await button(confirmation, 'Cancel').click();
+  await expect(confirmation).toBeHidden();
   await expect(detail).toBeVisible();
   await button(detail, 'Delete').click();
-  await button(page.getByRole('alertdialog'), 'Delete').click();
+  await button(confirmation, 'Delete').click();
   await expect(page.getByRole('searchbox')).toBeFocused();
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Communications (3)' })).toBeVisible();

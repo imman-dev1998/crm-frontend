@@ -1,0 +1,93 @@
+﻿<header>
+  <h1>Reports</h1>
+  <button matButton="filled" [disabled]="!store.data()" (click)="exportCsv()">
+    <svg aria-hidden="true" viewBox="0 0 24 24">
+      <path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5" />
+    </svg>
+    Export CSV
+  </button>
+</header>
+@if (store.status() === 'session-only') {
+  <p role="alert">Storage unavailable. Changes will last only for this session.</p>
+}
+@if (store.data(); as data) {
+  @if (report(); as view) {
+    <div class="toolbar">
+      <select
+        #ownerFilter
+        aria-label="Salesperson filter"
+        [value]="owner()"
+        (change)="owner.set(ownerFilter.value)"
+      >
+        <option value="all">All salespeople</option>
+        <option value="">Unassigned</option>
+        @for (person of data.salespeople; track person.id) {
+          <option [value]="'owner:' + person.id">{{ person.name }}</option>
+        }
+      </select>
+    </div>
+    <app-dashboard-kpis [metrics]="view.kpis" />
+    <div class="dashboard-grid">
+      <section class="dashboard-panel" aria-labelledby="monthly-forecast">
+        <div class="dashboard-heading">
+          <h2 id="monthly-forecast">Weighted forecast by close month</h2>
+        </div>
+        <div class="dashboard-body"><app-dashboard-chart [bars]="view.months" /></div>
+      </section>
+      <section class="dashboard-panel" aria-labelledby="outcomes">
+        <div class="dashboard-heading"><h2 id="outcomes">Opportunity outcomes</h2></div>
+        <div class="dashboard-body"><app-dashboard-chart [bars]="view.outcomes" /></div>
+      </section>
+    </div>
+    <section class="dashboard-panel">
+      <div class="dashboard-heading">
+        <h2 id="salesperson-performance">Salesperson performance</h2>
+      </div>
+      <div
+        class="scroll-region"
+        role="region"
+        aria-labelledby="salesperson-performance"
+        tabindex="0"
+      >
+        <table aria-labelledby="salesperson-performance">
+          <thead>
+            <tr>
+              <th scope="col">Salesperson</th>
+              <th scope="col">Team</th>
+              <th scope="col" class="numeric">Open deals</th>
+              <th scope="col" class="numeric">Open value</th>
+              <th scope="col" class="numeric">Forecast</th>
+              <th scope="col" class="numeric">Won value</th>
+              <th scope="col" class="numeric">Win rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of view.performance; track row.id) {
+              <tr>
+                <th scope="row">
+                  <span class="person">
+                    <span class="avatar" aria-hidden="true">{{ initials(row.name) }}</span>{{
+                      row.name
+                    }}
+                  </span>
+                </th>
+                <td>{{ row.team }}</td>
+                <td class="numeric">{{ row.openCount }}</td>
+                <td class="numeric">{{ amount(row.openValueMinor, data.currency) }}</td>
+                <td class="numeric">{{ amount(row.forecastMinor, data.currency) }}</td>
+                <td class="numeric">{{ amount(row.wonValueMinor, data.currency) }}</td>
+                <td class="numeric">{{ row.winRate === null ? '—' : row.winRate + '%' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+    <p class="note">
+      Forecast = open deal value × win probability, rounded per deal. Won value is an opportunity
+      estimate, not invoiced revenue. Win rate = won ÷ (won + lost).
+    </p>
+  }
+} @else {
+  <p role="alert">Stored CRM data is invalid. No records were overwritten.</p>
+}
