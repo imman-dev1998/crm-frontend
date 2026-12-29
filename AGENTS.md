@@ -199,7 +199,8 @@ After implementation:
 ## Agent Workflow and Handoffs
 
 - Use only the agents necessary for the current task.
-- Follow the applicable sequence: Business Analyst → Software Architect → Web Designer (when applicable) → Human Approval of Plan → Frontend/Backend Developer → Code Reviewer → QA Engineer → Human Acceptance. Involve the Security Engineer for security-sensitive work and the DevOps Engineer for CI/CD, infrastructure, and releases. Consult the Project Advisor when guidance is needed.
+- Involve the Business Analyst, Software Architect, and Web Designer as required before human approval of the implementation plan.
+- For all application code changes, follow this mandatory sequence: Frontend/Backend Developer → Code Reviewer → QA Engineer → Human Acceptance. Scale the review and testing effort according to the scope and risk of the changes. Do not skip independent code review or QA without explicit human authorization. Involve the Security Engineer for security-sensitive work and the DevOps Engineer for CI/CD, infrastructure, and releases. Consult the Project Advisor when guidance is needed.
 - Return implementation defects to the responsible developer and unresolved requirements or architectural decisions to the appropriate specialist.
 - After each implementation milestone, perform one independent QA verification of the applicable acceptance criteria before marking it complete. Defer checks that depend on unimplemented milestones.
 - Repeat verification only when a defect is corrected, relevant implementation changes, or previously unavailable evidence becomes available.
