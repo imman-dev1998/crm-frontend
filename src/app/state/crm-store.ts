@@ -59,6 +59,7 @@ export type ChangeResult =
   | 'linked-record'
   | 'confirmation-required';
 
+/** Shared reactive snapshot; feature actions submit changes here rather than writing storage. */
 @Service()
 export class CrmStore {
   private readonly repository = inject(LocalCrmRepository);
@@ -78,6 +79,7 @@ export class CrmStore {
         }
       : null;
   });
+  // Global due work includes general activities; Pipeline narrows this list separately.
   readonly due = computed(() => dueActivities(this.data()?.activities ?? [], this.dates.today()));
   readonly pendingActivityCount = computed(
     () => this.data()?.activities.filter(({ status }) => status === 'Pending').length ?? 0,
@@ -95,6 +97,7 @@ export class CrmStore {
     const { opportunityId, type } = draft;
     const opportunity = data.opportunities.find(({ id }) => id === opportunityId);
     if (opportunityId !== null && !opportunity) return 'invalid-record';
+    // Capture the current contact so existing messages keep their link after reassignment.
     const contactId = opportunity?.contactId ?? draft.contactId;
     if (contactId !== null && !data.contacts.some(({ id }) => id === contactId))
       return 'invalid-record';
@@ -128,6 +131,7 @@ export class CrmStore {
     return this.commit({ ...data, communications: upsert(data.communications, updated) });
   }
 
+  /** Close the local handoff without changing its historical assignment. */
   resolveHandoff(id: string): ChangeResult {
     const data = this.data();
     if (!data) return 'invalid-data';
@@ -306,6 +310,7 @@ export class CrmStore {
     );
   }
 
+  /** Save the Qualified opportunity and link the source lead in the same snapshot. */
   convertLead(id: string, opportunityId: string, draft: ConversionDraft): ChangeResult {
     const data = this.data();
     if (!data) return 'invalid-data';
@@ -427,6 +432,7 @@ export class CrmStore {
     });
   }
 
+  /** Export the live dataset, including unsaved session-only changes, or null if unavailable. */
   exportBackup(): string | null {
     const data = this.data();
     return data ? this.repository.backup(data) : null;
@@ -441,6 +447,7 @@ export class CrmStore {
       ? [{ time: this.dates.now().toISOString(), text: auditText }, ...data.audit]
       : data.audit;
     const next = retainHistory({ ...data, audit });
+    // Publish the change even when persistence fails; the status then indicates session-only use.
     this.state.set({ data: next, status: this.repository.save(next) });
     return 'saved';
   }

@@ -13,6 +13,7 @@ export type CrmLoad =
   | { readonly status: 'invalid-data'; readonly data: null }
   | { readonly status: 'stored' | 'session-only'; readonly data: CrmData };
 
+/** Owns the Angular snapshot key and decides when it is safe to write to it. */
 @Service()
 export class LocalCrmRepository {
   private readonly storage = inject(CRM_STORAGE);
@@ -21,6 +22,7 @@ export class LocalCrmRepository {
   private mayWrite = false;
 
   load(): CrmLoad {
+    // A failed read must not turn an unknown stored value into an apparently empty dataset.
     this.mayWrite = false;
     let raw: string | null;
     try {
@@ -45,6 +47,7 @@ export class LocalCrmRepository {
     return this.mayWrite ? this.write(data) : 'session-only';
   }
 
+  /** Only a confirmed reset may attempt to replace an unreadable or invalid snapshot. */
   reset(confirmed: boolean, current: CrmLoad): CrmLoad {
     if (!confirmed) return current;
     const data = this.newDataset();

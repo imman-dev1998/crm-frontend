@@ -16,6 +16,7 @@ export class LocalDateProvider {
 
   constructor() {
     this.refresh();
+    // A backgrounded tab may miss the midnight timer; refresh when it regains focus.
     this.browser?.addEventListener('focus', this.refresh);
     inject(DestroyRef).onDestroy(() => {
       this.browser?.removeEventListener('focus', this.refresh);

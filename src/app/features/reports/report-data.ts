@@ -2,6 +2,7 @@
 import { opportunityMetrics, weightedAmountMinor } from '../../domain/crm-rules';
 import { amountDecimal } from '../../domain/money';
 
+/** Group the same rounded open-opportunity weights used by the Pipeline, by close month. */
 export function monthlyForecast(opportunities: readonly Opportunity[]) {
   const months = new Map<string, bigint>();
   for (const record of opportunities) {
@@ -13,6 +14,7 @@ export function monthlyForecast(opportunities: readonly Opportunity[]) {
   return [...months].sort(([first], [second]) => first.localeCompare(second));
 }
 
+/** Expects the selected opportunities; owner is undefined for all or null for Unassigned. */
 export function salespersonPerformance(
   salespeople: CrmData['salespeople'],
   opportunities: readonly Opportunity[],
@@ -45,6 +47,7 @@ function csvCell(value: string | number): string {
   return '"' + safeText.replaceAll('"', '""') + '"';
 }
 
+/** Export the selected rows with blank closed weights but explicit zero open weights. */
 export function reportCsv(data: CrmData, opportunities: readonly Opportunity[]): string {
   const contacts = new Map(data.contacts.map(({ id, company }) => [id, company]));
   const owners = new Map(data.salespeople.map(({ id, name }) => [id, name]));

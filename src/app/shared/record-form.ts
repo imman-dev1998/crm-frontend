@@ -61,7 +61,7 @@ export function emailValidator(
       : null);
 }
 
-// Keep one discard decision shared by dialog dismissal and router navigation.
+/** Share one in-flight discard decision across dialog dismissal and router navigation. */
 export function injectDraftGuard(form: AbstractControl) {
   const ref = inject(MatDialogRef);
   const confirmation = inject(Confirmation);
@@ -95,6 +95,7 @@ export function injectDraftGuard(form: AbstractControl) {
     return pending;
   }
 
+  // Reloads and tab closes bypass the router and need the browser's native prompt.
   function warnBeforeUnload(event: BeforeUnloadEvent) {
     event.preventDefault();
     event.returnValue = true;

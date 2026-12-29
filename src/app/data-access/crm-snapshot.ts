@@ -235,6 +235,7 @@ function uniqueEmails(records: readonly { readonly email: string }[]): boolean {
   return new Set(emails).size === emails.length;
 }
 
+/** Accept only the current snapshot format; invalid data is not migrated or defaulted. */
 export function deserializeSnapshot(raw: string): CrmData | null {
   let parsed: unknown;
   try {
@@ -257,6 +258,7 @@ export function deserializeSnapshot(raw: string): CrmData | null {
 export function retainHistory(data: CrmData): CrmData {
   return {
     ...data,
+    // Audit entries are newest-first, while chat messages are appended in chronological order.
     audit: data.audit.slice(0, AUDIT_LIMIT),
     assistant: { ...data.assistant, messages: data.assistant.messages.slice(-CHAT_LIMIT) },
   };

@@ -38,6 +38,7 @@ export class ReportsPage {
     return filter === '' ? null : filter.slice('owner:'.length);
   });
 
+  // Drive both the visible report and CSV from one selection so owner filters cannot diverge.
   private readonly selection = computed(() => {
     const owner = this.ownerId();
     const records = this.store.data()?.opportunities ?? [];

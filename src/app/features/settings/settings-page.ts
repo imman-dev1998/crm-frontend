@@ -48,6 +48,7 @@ export class SettingsPage {
       .subscribe((confirmed) => {
         if (!confirmed) return;
         this.store.reset(true);
+        // Confirmation permits the reset; the resulting status determines what actually persisted.
         switch (this.store.status()) {
           case 'stored':
             this.feedback.success('Sample data reset.');

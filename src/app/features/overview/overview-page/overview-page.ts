@@ -122,7 +122,7 @@ export class OverviewPage {
       .afterClosed()
       .pipe(takeUntilDestroyed(this.scope))
       .subscribe(() => {
-        // Closing and reopening a deal replaces its original button in the top list.
+        // A stage change can replace or remove the trigger; look up the current button by ID.
         const link = this.opportunityLinks().find(
           ({ nativeElement }) => nativeElement.dataset['opportunityId'] === id,
         )?.nativeElement;

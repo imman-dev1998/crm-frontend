@@ -22,6 +22,7 @@ export function buildOpportunity(
   if (!STAGES.includes(stage)) return null;
   const changed = !!previous && stage !== previous.stage;
   const open = isOpenOpportunity(draft);
+  // Reopening always restores the destination stage default, even in manual mode.
   const resetProbability = !open || (changed && (autoProbability || !isOpenOpportunity(previous)));
   const lossReason = stage === 'Lost' ? (draft.lossReason?.trim() ?? null) : null;
   const event = previous ? `Stage changed: ${previous.stage} → ${stage}` : `${creation}: ${stage}`;

@@ -30,7 +30,7 @@ export function leadScore(lead: Lead, contact: Contact): number {
   );
 }
 
-/** Closed rows have no forecast (distinct from an open row rounded to zero). */
+/** Round each open row half up in minor units before summing; closed rows have no weight. */
 export function weightedAmountMinor(opportunity: Opportunity): bigint | null {
   if (!isOpenOpportunity(opportunity)) return null;
   const product = BigInt(opportunity.valueMinor) * BigInt(opportunity.probability);
@@ -66,6 +66,7 @@ export function dueActivities(activities: readonly Activity[], today: LocalDate)
     .sort((first, second) => first.dueDate.localeCompare(second.dueDate));
 }
 
+/** Narrow the global due list to linked activities in the current Pipeline selection. */
 export function pipelineDueCount(
   due: readonly Activity[],
   opportunities: readonly Opportunity[],
@@ -75,6 +76,7 @@ export function pipelineDueCount(
     .length;
 }
 
+/** Check retained history too: archived records and communications still reference the contact. */
 export function contactHasLinks(data: CrmData, id: string): boolean {
   return (
     data.leads.some(({ contactId }) => contactId === id) ||
@@ -83,6 +85,7 @@ export function contactHasLinks(data: CrmData, id: string): boolean {
   );
 }
 
+/** A converted lead's opportunity link is retained even when its opportunity closes. */
 export function opportunityHasLinks(data: CrmData, id: string): boolean {
   return (
     data.activities.some(({ opportunityId }) => opportunityId === id) ||

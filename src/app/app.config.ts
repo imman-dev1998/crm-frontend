@@ -12,6 +12,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes, withRouterConfig({ canceledNavigationResolution: 'computed' })),
+    // Load the local dataset before the shell and first route read CRM signals.
     provideAppInitializer(() => {
       inject(CrmStore);
     }),
