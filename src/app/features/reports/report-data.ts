@@ -2,7 +2,7 @@
 import { opportunityMetrics, weightedAmountMinor } from '../../domain/crm-rules';
 import { amountDecimal } from '../../domain/money';
 
-/** Group the same rounded open-opportunity weights used by the Pipeline, by close month. */
+/** Group the same rounded open-opportunity weights used by the Pipeline, by expected closing month. */
 export function monthlyForecast(opportunities: readonly Opportunity[]) {
   const months = new Map<string, bigint>();
   for (const record of opportunities) {

@@ -95,7 +95,7 @@ export function injectDraftGuard(form: AbstractControl) {
     return pending;
   }
 
-  // Reloads and tab closes bypass the router and need the browser's native prompt.
+  // For a dirty draft, request a native warning on reload or tab close; the browser decides whether to show it.
   function warnBeforeUnload(event: BeforeUnloadEvent) {
     event.preventDefault();
     event.returnValue = true;
