@@ -228,6 +228,13 @@ for (const currency of ['PHP', 'USD'] as const) {
       '0.01',
       '0.00',
     ]);
+    const assistantToggle = page.getByRole('button', { name: 'AI Assistant', exact: true });
+    const assistant = page.getByRole('complementary', { name: 'AI Assistant' });
+    if (!(await assistant.isVisible())) await assistantToggle.click();
+    await assistant.getByRole('button', { name: 'Pipeline forecast', exact: true }).click();
+    await expect(assistant.getByRole('log')).toContainText(
+      `Probability-weighted forecast: ${currency} 0.02`,
+    );
   });
 }
 
