@@ -204,6 +204,7 @@ After implementation:
 - Return implementation defects to the responsible developer and unresolved requirements or architectural decisions to the appropriate specialist.
 - After each implementation milestone, perform one independent QA verification of the applicable acceptance criteria before marking it complete. Defer checks that depend on unimplemented milestones.
 - Repeat verification only when a defect is corrected, relevant implementation changes, or previously unavailable evidence becomes available.
+- During follow-up reviews, verify previously reported blocking findings and directly affected regressions. Do not restart the full review. Report new defects only when they genuinely block the approved scope. Defer optional improvements to separate tasks. When all applicable acceptance criteria are verified and blocking findings are resolved, recommend human acceptance and stop.
 - Separate blocking findings from optional improvements. Do not expand the approved scope.
 - Require human approval before substantial unapproved implementation, scope changes, commits, pushes, and deployments as applicable. Once approved, proceed within the approved scope without repeated approval. Never automatically invoke another agent without approval.
 - Provide a handoff only when required to complete the approved work or its verification. Otherwise report completion and use "Next: None".
@@ -225,14 +226,10 @@ After implementation:
 At the end of your response, include:
 
 - Task status: Completed, Blocked, or Needs revision.
-- Next responsible agent or human approval.
+- Next: Name the responsible agent or human action.
 - Reason for the recommendation.
-- When another workflow step is required, provide a
-  copy-ready prompt for the next responsible agent or
-  human reviewer. Include the relevant scope, findings,
-  files, and verification requirements.
-- When no further action is required, report
-- Next: Name the responsible agent or human action. When human approval is required, specify the approval decision and the agent responsible for executing the approved work.
+- When another workflow step is required, provide a copy-ready prompt containing the relevant scope, findings, files, and verification requirements.
+- When no further action is required, report "Next: None" and omit the handoff prompt.
 
 Stop and wait for the user's instruction.
 
