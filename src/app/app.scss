@@ -175,6 +175,11 @@ svg {
   height: calc(100dvh - var(--crm-header-height));
   border-left: 1px solid var(--crm-border);
   background: var(--crm-surface);
+
+  &:not([hidden]) {
+    display: flex;
+    flex-direction: column;
+  }
 }
 
 .assistant-header {

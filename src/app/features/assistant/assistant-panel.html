@@ -1,0 +1,94 @@
+@if (history(); as chat) {
+  <div class="modes" role="group" aria-label="Assistant mode">
+    @for (mode of modes; track mode) {
+      <button
+        matButton="outlined"
+        type="button"
+        [attr.aria-pressed]="mode === chat.mode"
+        (click)="setMode(mode)"
+      >
+        {{ modeInfo[mode].label }}
+      </button>
+    }
+  </div>
+  <p class="mode-note">{{ modeInfo[chat.mode].description }}</p>
+
+  <div class="transcript" #log role="log" aria-label="Conversation" tabindex="0">
+    @for (message of chat.messages; track message) {
+      <div class="message" [class.user]="message.role === 'user'">
+        <small>{{ message.role === 'user' ? 'You' : 'Relay Assistant' }}</small>
+        <p>{{ message.text }}</p>
+        @if (message.actions?.length) {
+          <div class="actions">
+            @for (action of message.actions; track $index) {
+              @if (isAction(action)) {
+                <button matButton="outlined" type="button" (click)="run(action)">
+                  {{ labels[action] }}
+                </button>
+              }
+            }
+          </div>
+        }
+      </div>
+    } @empty {
+      <p class="mode-note">No messages yet.</p>
+    }
+    @if (candidates().length) {
+      <form class="choice" (submit)="choose($event, choiceInput.value)">
+        <label for="assistant-opportunity">Opportunity</label>
+        <select id="assistant-opportunity" #choiceInput required>
+          <option value="">Choose an opportunity</option>
+          @for (record of candidates(); track record.id) {
+            <option [value]="record.id">
+              {{ record.title }} — {{ record.company }} ({{ record.stage }},
+              {{ record.expectedCloseDate }})
+            </option>
+          }
+        </select>
+        <button matButton="filled" type="submit">Continue</button>
+      </form>
+    }
+  </div>
+
+  <div class="compose">
+    @if (chat.mode === 'guided') {
+      <div class="actions" role="group" aria-label="Guided tasks">
+        @for (action of guidedActions; track action) {
+          <button matButton="outlined" type="button" (click)="run(action)">
+            {{ labels[action] }}
+          </button>
+        }
+      </div>
+    } @else {
+      <form class="composer" (submit)="$event.preventDefault(); submit()">
+        <textarea
+          #messageInput
+          [formControl]="composer"
+          [attr.maxlength]="messageLimit"
+          aria-label="Message"
+          rows="2"
+          [placeholder]="
+            chat.mode === 'human' ? 'Describe your request…' : 'Ask about your pipeline…'
+          "
+          (keydown)="onComposerKeydown($event)"
+        ></textarea>
+        <button
+          matButton="filled"
+          type="submit"
+          aria-label="Send message"
+          [disabled]="!composer.value.trim() || composer.invalid"
+        >
+          <span aria-hidden="true">→</span>
+        </button>
+      </form>
+    }
+    <div class="footer">
+      <button matButton type="button" (click)="run('handoff')">Hand off to human</button>
+      <small>Simulated AI</small>
+    </div>
+  </div>
+} @else {
+  <p class="mode-note">
+    Local CRM data is unavailable. Restore the fictional data in Settings to use the assistant.
+  </p>
+}

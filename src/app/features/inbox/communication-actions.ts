@@ -4,6 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import type { Communication } from '../../domain/crm';
 import { openScopedDialog, recordDialog } from '../../shared/record-form';
 import { CrmStore } from '../../state/crm-store';
+import type { CommunicationDefaults } from './communication-form-dialog';
 
 export function injectCommunicationActions() {
   const scope = inject(DestroyRef);
@@ -12,14 +13,14 @@ export function injectCommunicationActions() {
   const store = inject(CrmStore);
 
   return {
-    async log(opportunityId: string | null = null) {
+    async log(opportunityId: string | null = null, defaults?: CommunicationDefaults) {
       const { CommunicationFormDialog } = await import('./communication-form-dialog');
       if (scope.destroyed) return;
       openScopedDialog(
         scope,
         dialog.open(CommunicationFormDialog, {
           ...recordDialog,
-          data: opportunityId,
+          data: defaults ? { ...defaults, opportunityId } : opportunityId,
           autoFocus: 'input',
         }),
       );

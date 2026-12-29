@@ -72,6 +72,37 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe('M10 assistant handoffs', () => {
+  it('validates before creating an Open handoff with its historical salesperson name', () => {
+    const storage = storageDouble(JSON.stringify(usdFixture));
+    const store = openStore(storage);
+    const draft = { subject: ' Review pricing ', body: ' Check the terms. ', ownerId: 'u1' };
+    expect(store.createHandoff({ ...draft, subject: ' '.repeat(200) })).toBe('invalid-record');
+    expect(store.createHandoff({ ...draft, body: 'x'.repeat(5001) })).toBe('invalid-record');
+    expect(store.createHandoff({ ...draft, ownerId: 'missing' })).toBe('invalid-record');
+    expect(storage.setItem).not.toHaveBeenCalled();
+
+    expect(store.createHandoff(draft)).toBe('saved');
+    const handoff = store.data()!.communications[0];
+    expect(handoff).toMatchObject({
+      type: 'Handoff',
+      status: 'Open',
+      subject: 'Review pricing',
+      body: 'Check the terms.',
+      ownerId: 'u1',
+      ownerName: 'Jamie Lee',
+      opportunityId: null,
+      contactId: null,
+    });
+    expect(storage.setItem).toHaveBeenCalledTimes(1);
+    expect(store.setAssistantMode('human')).toBe('saved');
+    TestBed.resetTestingModule();
+    const reloaded = openStore(storage);
+    expect(reloaded.data()?.assistant.mode).toBe('human');
+    expect(reloaded.data()?.communications[0]).toEqual(handoff);
+  });
+});
+
 describe('M07 local communications', () => {
   const draft = {
     subject: ' Follow-up ',

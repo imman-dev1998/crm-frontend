@@ -13,12 +13,13 @@ import {
 } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { CLIENT_BRANDING } from './core/config/client-branding';
+import { AssistantPanel } from './features/assistant/assistant-panel';
 import { WorkspaceSidebar } from './layout/workspace-sidebar';
 import { revealWorkspaceFocus } from './layout/workspace-focus';
 import { CrmStore } from './state/crm-store';
 
 @Component({
-  imports: [MatButton, RouterLink, RouterOutlet, WorkspaceSidebar],
+  imports: [AssistantPanel, MatButton, RouterLink, RouterOutlet, WorkspaceSidebar],
   selector: 'app-root',
   styleUrl: './app.scss',
   templateUrl: './app.html',
@@ -81,6 +82,12 @@ export class App {
 
   protected toggleAssistant(): void {
     this.assistantOpen.update((open) => !open);
+  }
+
+  protected collapseAssistantOverlay(toggle: MatButton): void {
+    if (!this.breakpoints.isMatched('(max-width: 1180px)')) return;
+    this.assistantOpen.set(false);
+    toggle.focus();
   }
 
   protected revealFocus(): void {

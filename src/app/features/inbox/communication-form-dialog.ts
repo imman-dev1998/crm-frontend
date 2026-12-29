@@ -17,6 +17,10 @@ import { LOGGABLE_TYPES } from '../../domain/crm';
 import { injectDraftGuard, textValidator } from '../../shared/record-form';
 import { CrmStore, type CommunicationDraft } from '../../state/crm-store';
 
+export type CommunicationDefaults = Pick<CommunicationDraft, 'subject' | 'type' | 'body'>;
+type CommunicationFormData =
+  string | null | (CommunicationDefaults & Pick<CommunicationDraft, 'opportunityId'>);
+
 @Component({
   imports: [
     ReactiveFormsModule,
@@ -36,14 +40,21 @@ export class CommunicationFormDialog {
   private readonly ref = inject(MatDialogRef);
   private readonly feedback = inject(Feedback);
   private readonly fb = inject(NonNullableFormBuilder);
+  private readonly data = inject<CommunicationFormData>(MAT_DIALOG_DATA);
+  private readonly defaults = typeof this.data === 'string' ? null : this.data;
   protected readonly store = inject(CrmStore);
   protected readonly types = LOGGABLE_TYPES;
   protected readonly form = this.fb.group({
-    subject: this.fb.control('', textValidator('Subject', 'subject', true)),
-    type: this.fb.control<CommunicationDraft['type']>('Note'),
-    opportunityId: this.fb.control(inject<string | null>(MAT_DIALOG_DATA) ?? ''),
+    subject: this.fb.control(
+      this.defaults?.subject ?? '',
+      textValidator('Subject', 'subject', true),
+    ),
+    type: this.fb.control<CommunicationDraft['type']>(this.defaults?.type ?? 'Note'),
+    opportunityId: this.fb.control(
+      typeof this.data === 'string' ? this.data : (this.data?.opportunityId ?? ''),
+    ),
     contactId: this.fb.control(''),
-    body: this.fb.control('', textValidator('Message', 'message', true)),
+    body: this.fb.control(this.defaults?.body ?? '', textValidator('Message', 'message', true)),
   });
   protected readonly cancel = injectDraftGuard(this.form);
   private readonly opportunityId = toSignal(this.form.controls.opportunityId.valueChanges, {

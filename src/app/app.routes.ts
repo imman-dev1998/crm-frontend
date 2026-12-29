@@ -1,6 +1,9 @@
+import { inject } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
 import type { CanDeactivateFn, Routes } from '@angular/router';
 import type { Observable } from 'rxjs';
 import { PipelinePage } from './features/pipeline/pipeline-page';
+import { canCloseRecordDraft } from './shared/record-form';
 import {
   DEFAULT_WORKSPACE_PATH,
   SETTINGS_NAVIGATION,
@@ -9,6 +12,9 @@ import {
 
 const canLeaveRecordPage: CanDeactivateFn<{ canLeave(): boolean | Observable<boolean> }> = (page) =>
   page.canLeave();
+// The persistent assistant can open record drafts even on pages without their own forms.
+const canLeaveAssistantDraft: CanDeactivateFn<unknown> = () =>
+  canCloseRecordDraft(inject(MatDialog));
 
 export const routes: Routes = [
   { path: '', redirectTo: DEFAULT_WORKSPACE_PATH, pathMatch: 'full' },
@@ -26,7 +32,7 @@ export const routes: Routes = [
           path === 'leads' ||
           path === 'activities'
             ? { canDeactivate: [canLeaveRecordPage] }
-            : {}),
+            : { canDeactivate: [canLeaveAssistantDraft] }),
           loadComponent: () => {
             switch (path) {
               case 'overview':

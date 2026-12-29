@@ -43,6 +43,10 @@ import {
 } from '../domain/validation';
 
 export type ActivityDraft = Omit<Activity, 'id' | 'status' | 'completedDate'>;
+export type HandoffDraft = Pick<
+  Extract<Communication, { type: 'Handoff' }>,
+  'subject' | 'body' | 'ownerId'
+>;
 export type CommunicationDraft = Pick<
   Communication,
   'subject' | 'body' | 'opportunityId' | 'contactId'
@@ -118,6 +122,30 @@ export class CrmStore {
     return this.commit(
       { ...data, communications: [message, ...data.communications] },
       `Communication logged: ${message.subject}`,
+    );
+  }
+
+  createHandoff(draft: HandoffDraft): ChangeResult {
+    const data = this.data();
+    if (!data) return 'invalid-data';
+    const owner = data.salespeople.find(({ id }) => id === draft.ownerId);
+    if (!owner) return 'invalid-record';
+    const message: Communication = {
+      id: crypto.randomUUID(),
+      subject: draft.subject.trim(),
+      body: draft.body.trim(),
+      date: this.dates.today(),
+      type: 'Handoff',
+      status: 'Open',
+      contactId: null,
+      opportunityId: null,
+      ownerId: owner.id,
+      ownerName: owner.name,
+    };
+    if (!validCommunication(message)) return 'invalid-record';
+    return this.commit(
+      { ...data, communications: [message, ...data.communications] },
+      `Handoff created: ${message.subject}`,
     );
   }
 
