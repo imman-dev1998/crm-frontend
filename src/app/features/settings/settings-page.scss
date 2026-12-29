@@ -1,0 +1,69 @@
+:host {
+  display: grid;
+  gap: var(--crm-gap-panel);
+  min-width: 0;
+}
+
+.panel {
+  border: 1px solid var(--crm-border);
+  border-radius: var(--crm-radius-panel);
+  background: var(--crm-surface);
+}
+
+h2 {
+  padding: var(--crm-card-header-padding);
+}
+
+.setting-row,
+li,
+.empty {
+  border-block-start: 1px solid var(--crm-border);
+  padding: var(--crm-card-header-padding);
+  overflow-wrap: anywhere;
+}
+
+.setting-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--crm-gap-content);
+}
+
+.setting-row p,
+time,
+.empty {
+  color: var(--crm-text-muted);
+}
+
+.setting-row .warning {
+  color: var(--crm-warning);
+}
+
+.setting-row .error,
+.reset {
+  color: var(--crm-danger);
+}
+
+label {
+  display: inline-flex;
+  min-height: var(--crm-button-height);
+  align-items: center;
+  gap: var(--crm-gap-small);
+}
+
+input {
+  accent-color: var(--crm-primary);
+  width: 18px;
+  height: 18px;
+}
+
+ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+time {
+  font-size: var(--crm-font-small);
+}

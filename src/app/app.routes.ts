@@ -50,6 +50,8 @@ export const routes: Routes = [
                 return import('./features/sales-teams/sales-teams-page').then(
                   (m) => m.SalesTeamsPage,
                 );
+              case 'settings':
+                return import('./features/settings/settings-page').then((m) => m.SettingsPage);
               default:
                 return import('./features/feature-placeholder').then((m) => m.FeaturePlaceholder);
             }

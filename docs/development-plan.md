@@ -24,7 +24,7 @@ Before implementation of a milestone, inspect affected files and requirements, i
 | M06 — Activities and due counts | M05 | Complete |
 | M07 — Inbox and communications | M04, M05 | Complete |
 | M08 — Overview and Reports | M05, M06 | Complete (human acceptance on 2026-12-29) |
-| M09 — Settings and local data controls | M03, M05 | Not started |
+| M09 — Settings and local data controls | M03, M05 | Complete (human acceptance on 2026-12-29) |
 | M10 — Simulated Assistant and handoffs | M02, M05, M06, M07, M08 | Not started |
 | M11 — MVP verification and handoff | M01–M10 | Not started |
 
@@ -104,7 +104,11 @@ M02 and M03 have no functional dependency on each other. After M05, Activities, 
 - **Dependencies and scope:** M03, M05. Build Settings, probability control, audit view, JSON export and confirmed reset. Connect recovery status and session-only feedback. Use M03 currency semantics for backup and reset; no currency toggle, restore, import or prototype migration.
 - **Deliverables and acceptance:** The preference survives refresh and governs open-stage transitions without overriding the reopening rule. Backup contains the complete current snapshot; cancel preserves data; confirmed reset restores the fictional baseline. Settings displays the latest ten audit entries. Invalid raw data remains untouched unless reset is confirmed (AC-18; Settings portions of AC-07, AC-17, AC-22).
 - **Verification:** Run settings, export, retention and recovery tests. In a browser, toggle the preference and check Pipeline behavior, inspect JSON, reload, cancel and confirm reset, and check unavailable versus invalid storage.
-- **Status:** Not started; no verification run.
+- **Status:** Complete (human acceptance on 2026-12-29), based on independent code review and QA of the local M09 changes against `dee4158`. Code review found no blockers. This status update resolves CR-M09-01; independent QA verified the session-only reset behavior in CR-M09-02. Assistant workflows remain deferred to M10.
+- **Reviewed changes:** The [lazy route](../src/app/app.routes.ts), Settings [component](../src/app/features/settings/settings-page.ts), [template](../src/app/features/settings/settings-page.html) and [styles](../src/app/features/settings/settings-page.scss), and [Settings browser tests](../e2e/settings.spec.ts). Settings reuses the shared store and confirmation dialog. No Pipeline rules, snapshot schema, or M08 feature code changed.
+- **Verification evidence:** Production build passed and emitted a separate lazy Settings bundle (6.13 kB raw). The existing initial-bundle budget warning remains (665.80 kB versus 500 kB). Vitest/TestBed passed 109/109. In the full Chromium run with axe enabled, all 11 [Settings workflows](../e2e/settings.spec.ts) passed on the first attempt, including AC-18 and the Settings portions of AC-07, AC-17 and AC-22. Keyboard and layout checks passed at 390 and 1440 px; axe-core 4.11.1 reported no violations on Settings or its reset dialog at either width, not a full WCAG audit.
+- **Independent QA evidence:** `npm.cmd run build` and `npm.cmd test -- --watch=false` passed, with 109/109 unit tests and the same non-blocking budget warning. With `CRM_AXE_PATH` set, `npm.cmd run test:e2e -- e2e/settings.spec.ts e2e/local-data.spec.ts e2e/sales-pipeline.spec.ts --workers=2` passed 23/23 on the first attempt. QA verified all applicable M09 criteria with no blockers, including confirmed reset with denied reads or writes: the in-memory baseline was restored, the session-only warning appeared, and saved data stayed unchanged. Keyboard checks passed, no horizontal overflow was observed at 320, 390 or 1440 px, and scoped axe scans found no violations.
+- **Regression evidence:** The full Chromium run finished with 71 first-attempt passes and one pass on retry. The unchanged M05 archive test intermittently found two confirmation dialogs on its first attempt, as previously observed in M08 verification. No M08 regression was observed.
 
 ## M10 — Simulated Assistant and handoffs
 

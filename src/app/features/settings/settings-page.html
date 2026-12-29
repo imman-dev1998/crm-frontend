@@ -1,0 +1,90 @@
+<header><h1>Settings</h1></header>
+
+<section class="panel" aria-labelledby="settings-preferences">
+  <h2 id="settings-preferences">Preferences and local data</h2>
+  <div class="setting-row">
+    <div>
+      <h3 id="probability-label">Automatic stage probability</h3>
+      <p id="probability-help">
+        Apply the destination stage’s default probability when moving between open stages. Closing
+        and reopening always use stage defaults.
+      </p>
+    </div>
+    <label>
+      <input
+        #autoProbability
+        type="checkbox"
+        aria-labelledby="probability-label probability-enabled"
+        aria-describedby="probability-help"
+        [checked]="store.data()?.preferences?.autoProbability ?? false"
+        [disabled]="!store.data()"
+        (change)="setAutoProbability(autoProbability.checked)"
+      />
+      <span id="probability-enabled">Enabled</span>
+    </label>
+  </div>
+  <div class="setting-row">
+    <div>
+      <h3>Data persistence</h3>
+      <div role="status">
+        @switch (store.status()) {
+          @case ('stored') {
+            <p>Changes are saved locally in this browser.</p>
+          }
+          @case ('session-only') {
+            <p class="warning">Storage unavailable. Changes will last only for this session.</p>
+          }
+          @case ('invalid-data') {
+            <p class="error">
+              Stored CRM data is invalid and has not been overwritten. Reset sample data to recover.
+            </p>
+          }
+        }
+      </div>
+    </div>
+    <button matButton="outlined" type="button" [disabled]="!store.data()" (click)="exportBackup()">
+      Export backup
+    </button>
+  </div>
+  <div class="setting-row">
+    <div>
+      <h3>Reset sample data</h3>
+      <p>Replace local records, preferences and history with the fictional starting data.</p>
+    </div>
+    <button matButton="outlined" class="reset" type="button" (click)="requestReset()">
+      Reset data
+    </button>
+  </div>
+  <div class="setting-row">
+    <div>
+      <h3>Application scope</h3>
+      <p>CRM only: no quotes, sales orders, POS, subscriptions, rental or invoicing.</p>
+    </div>
+  </div>
+  <div class="setting-row">
+    <div>
+      <h3>Assistant simulation</h3>
+      <p>
+        The assistant is simulated locally. There is no live AI API, authentication or integration.
+      </p>
+    </div>
+  </div>
+</section>
+
+@if (store.data()) {
+  <section class="panel" aria-labelledby="settings-audit">
+    <h2 id="settings-audit">Recent audit history</h2>
+    @if (store.recentAudit().length) {
+      <ol role="list" aria-labelledby="settings-audit">
+        @for (entry of store.recentAudit(); track $index) {
+          <li>
+            <p>{{ entry.text }}</p>
+            <time [attr.datetime]="entry.time">{{ entry.time | date: 'medium' }}</time>
+          </li>
+        }
+      </ol>
+    } @else {
+      <p class="empty">No changes yet.</p>
+    }
+  </section>
+}
