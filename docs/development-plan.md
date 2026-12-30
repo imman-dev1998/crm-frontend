@@ -26,7 +26,7 @@ Before implementation of a milestone, inspect affected files and requirements, i
 | M08 — Overview and Reports | M05, M06 | Complete (human acceptance on 2026-12-29) |
 | M09 — Settings and local data controls | M03, M05 | Complete (human acceptance on 2026-12-29) |
 | M10 — Simulated Assistant and handoffs | M02, M05, M06, M07, M08 | Complete (human acceptance on 2026-12-29) |
-| M11 — MVP verification and handoff | M01–M10 | Not started |
+| M11 — MVP verification and handoff | M01–M10 | Complete |
 
 M02 and M03 have no functional dependency on each other. After M05, Activities, Inbox and Settings can be verified independently. Contacts and Sales teams rely on related opportunity data for some views; M04 uses seeded data and M05 completes live navigation. The Inbox can verify handoff resolution with fixtures before M10 supplies the actual creation path.
 
@@ -139,7 +139,7 @@ M02 and M03 have no functional dependency on each other. After M05, Activities, 
 - **Dependencies and scope:** M01–M10. Run cross-module regression and prototype parity checks; fix only in-scope gaps through the project workflow. Record findings without adding deferred features or changing ADRs.
 - **Deliverables and acceptance:** Release candidate and verification record with outcomes for all 26 scenarios. Required workflows pass; any unresolved failures are reported, not marked complete. No backend or external AI dependency. Original references remain unchanged.
 - **Verification:** In the approved Windows environment, reproduce installation from the npm lockfile, run the production build, Vitest/TestBed suite and Playwright workflows. Compare the UI to the [HTML prototype](./references/relay-crm.html) and the [functional reference](./references/relay-crm-documentation.pdf). Exercise conversion, closing and reopening, activity counts, export consistency, persistence recovery, reset and handoff end to end. Verify default PHP and configured USD, including an explicit current-format USD fixture under a PHP default, and reconcile AC-25 across Pipeline, Overview, Reports, assistant summaries and CSV. Check responsive breakpoints and keyboard behavior manually where browser automation does not establish parity.
-- **Status:** Not started; no verification run.
+- **Status:** Complete. QA passed on `c24e4e5`, and the project owner accepted M11 on 2026-12-29. See the [M11 verification record](./m11-verification.md) for AC-01–AC-26, executed checks, and optional follow-up.
 
 ## Completion record
 
