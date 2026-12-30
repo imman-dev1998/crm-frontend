@@ -255,6 +255,18 @@ Do not claim unfinished or unverified work is complete.
 - Do not perform destructive Git operations.
 - Do not modify unrelated branches.
 
+## Deployment and Release Rules
+
+- Require human approval before deployment or live infrastructure changes.
+- Deploy only accepted, version-controlled revisions that pass applicable release checks.
+- Use reproducible builds and environment-specific configuration.
+- Never expose secrets or sensitive data in source code or deployment artifacts.
+- Verify deployed application functionality and routing through smoke tests.
+- Document deployment configuration, release results, and rollback procedures.
+- Do not incur hosting or infrastructure costs without approval.
+- Until backend integration is complete, deploy the CRM only as a fictional-data demonstration, not as a production system for real customer data.
+- Require a scoped security assessment before the initial public deployment and after security-sensitive changes. Resolve release-blocking vulnerabilities before deployment. Reassess only affected security controls unless a broader review is justified.
+
 ## Security
 
 - Never hardcode credentials or API keys.
