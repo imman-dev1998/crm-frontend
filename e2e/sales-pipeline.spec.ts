@@ -23,14 +23,8 @@ async function drag(page: Page, title: string, from: string, to: string) {
     .filter({ has: button(page, title) })
     .locator('.drag-handle');
   const target = lane(to).locator('.lane-body');
-  await source.scrollIntoViewIfNeeded();
-  const start = (await source.boundingBox())!;
-  const end = (await target.boundingBox())!;
-  await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
-  await page.mouse.down();
-  await page.mouse.move(start.x + start.width / 2 + 12, start.y + start.height / 2, { steps: 2 });
-  await page.mouse.move(end.x + 14, end.y + 18, { steps: 18 });
-  await page.mouse.up();
+  // CDK needs pointer movement after crossing the drag-start threshold.
+  await source.dragTo(target, { steps: 18, targetPosition: { x: 14, y: 18 } });
 }
 
 test('Pipeline button roles preserve keyboard selection and wrap stage actions on phones', async ({
@@ -300,7 +294,9 @@ for (const width of [1440, 390]) {
     await button(form, 'Convert').press('Enter');
 
     await expect(page).toHaveURL(/\/pipeline$/);
-    const opportunity = page.getByRole('dialog', { name: /Willow Partners referral/ });
+    const opportunity = page
+      .getByRole('dialog', { name: /Willow Partners referral/ })
+      .filter({ has: button(page, 'Edit opportunity') });
     await expect(button(opportunity, 'Close')).toBeFocused();
     await page.keyboard.press('Escape');
 
@@ -379,11 +375,14 @@ test('M05: direct and lane creation, automatic stage changes, loss validation an
   await button(page, 'Add opportunity in Qualified').click();
   await expect(form.getByRole('combobox', { name: 'Stage', exact: true })).toHaveText('Qualified');
   await button(form, 'Cancel').click();
-  // Raw mouse drags do not wait for the closing dialog backdrop to stop intercepting input.
   await expect(form).toHaveCount(0);
   await expect(button(page, 'Add opportunity in Lost')).toHaveCount(0);
+  const loss = page
+    .getByRole('dialog', { name: /^Mark opportunity lost/ })
+    .filter({ has: page.getByRole('textbox', { name: 'Reason for loss', exact: true }) });
   await drag(page, 'Harbor Studio renewal', 'New', 'Lost');
-  const loss = page.getByRole('dialog', { name: /^Mark opportunity lost\s*Harbor Studio renewal$/ });
+  await expect(loss).toBeVisible();
+  await expect(loss.getByRole('heading', { level: 2 })).toContainText('Harbor Studio renewal');
   await button(loss, 'Mark lost').click();
   await expect(loss.getByText('Reason for loss is required.')).toBeVisible();
   await button(loss, 'Cancel').click();
