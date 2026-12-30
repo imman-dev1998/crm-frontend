@@ -143,6 +143,15 @@ M02 and M03 have no functional dependency on each other. After M05, Activities, 
 
 ## Completion record
 
+### Demo account dropdown — Accepted (2026-12-30)
+
+The project owner accepted the dropdown on `main` at baseline `6eef2d6` plus the verified working-tree changes. Independent QA passed with no blocking defects. This acceptance is limited to the demo account dropdown and directly related sign-in and logout behavior; it does not change any milestone status.
+
+- **Scope:** [Documented disclosure and session behavior](./architecture.md#2-workspace-routes-and-components) and the relevant keyboard, focus, and responsive checks from [AC-19](./requirements.md#7-acceptance-criteria). Verified the [shell template](../src/app/app.html), [styles](../src/app/app.scss), and [state and event handling](../src/app/app.ts) that replaced the former account dialog, with coverage in the [demo account browser spec](../e2e/demo-account.spec.ts).
+- **Environment:** Windows, Node 26.14.0, npm 11.21.3, Angular 22.3.4, Vitest 5.1.2, Playwright 1.66.1, Chromium 161.0.8219.4, and local axe-core 4.11.1.
+- **Verification:** `npm.cmd run lint` passed. `npm.cmd test -- --watch=false` passed 130/130. With `CRM_AXE_PATH` set, `npm.cmd run test:e2e -- e2e/demo-account.spec.ts --workers=1 --retries=0 --reporter=list` passed 10/10; four scoped axe scans reported no violations. `npm.cmd run build -- --configuration production` passed with non-blocking budget warnings (692.32 kB initial bundle vs. 500 kB; 5.24 kB shell stylesheet vs. 4 kB). Playwright emitted a non-blocking `NO_COLOR`/`FORCE_COLOR` warning. The authorized reruns resolved the initial sandbox restrictions; no requested checks remained blocked or deferred.
+- **Browser evidence:** At 320 × 740 px the panel fit fully, and Escape returned focus to the avatar with a visible 2 px outline. At 1440 × 900 px, clicking the docked Assistant's Human control with the dropdown open selected Human mode, dismissed the dropdown, and left focus on that control. Logout stayed on Settings and preserved the saved CRM data and prototype storage.
+
 ### Button-role follow-up — Accepted
 
 The project owner accepted the tested button-role changes on `main` at `c24e4e5` plus the verified working-tree changes. Independent Playwright Chromium verification passed **89/89** on `localhost:4219` (Windows x64, Angular 22.3.4, Playwright 1.66.1, Chromium 161.0.8219.4). With axe-core 4.11.1 enabled, no violations were reported in the scanned states; this was not a full WCAG audit.

@@ -4,6 +4,7 @@ import { auditAccessibility } from './audit-accessibility';
 const signInTrigger = (page: Page) => page.getByRole('button', { name: 'Demo sign-in' });
 const accountTrigger = (page: Page) =>
   page.getByRole('button', { name: 'Demo account: Jamie Lee' });
+const accountPanel = (page: Page) => page.locator('#demo-account-panel');
 
 async function enterDemoValues(page: Page) {
   await page.getByRole('textbox', { name: 'Email' }).fill('fictional@example.test');
@@ -17,7 +18,7 @@ test('mobile form comes first, supports keyboard navigation, and shows validatio
   await page.goto('/contacts');
   const trigger = signInTrigger(page);
   await expect(trigger).toBeInViewport();
-  await expect(trigger).not.toHaveAttribute('aria-haspopup', 'dialog');
+  await expect(trigger).not.toHaveAttribute('aria-expanded');
   await page.getByRole('link', { name: /^Due activities:/ }).focus();
   await page.keyboard.press('Tab');
   await expect(trigger.and(page.locator(':focus-visible'))).toBeFocused();
@@ -32,6 +33,8 @@ test('mobile form comes first, supports keyboard navigation, and shows validatio
   await page.keyboard.press('Tab');
   await expect(password).toBeFocused();
 
+  const form = page.locator('.sign-in-panel form');
+  await expect(form.locator('.mat-form-field-animations-enabled')).toHaveCount(2);
   await email.fill('not-an-email');
   await password.fill('   ');
   await password.press('Enter');
@@ -41,6 +44,12 @@ test('mobile form comes first, supports keyboard navigation, and shows validatio
   const art = await page.locator('.art-panel').boundingBox();
   expect(art!.y).toBeGreaterThanOrEqual(panel!.y + panel!.height);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  // Material fades in the validation errors; audit the settled text contrast.
+  const errorMessages = form.locator('.mat-mdc-form-field-error-wrapper');
+  await expect(errorMessages).toHaveCount(2);
+  for (const message of await errorMessages.all()) {
+    await expect(message).toHaveCSS('opacity', '1');
+  }
   await auditAccessibility(page);
 
   await page.keyboard.press('Escape');
@@ -115,36 +124,108 @@ for (const { exit, fromButton } of [
   });
 }
 
-for (const dismissal of ['Escape', 'Cancel'] as const) {
-  test(`${dismissal} cannot replace logout during the exit animation`, async ({ page }) => {
-    const start = new Date(2026, 0, 15, 12);
-    await page.clock.install({ time: start });
-    await page.goto('/reports');
-    await signInTrigger(page).click();
-    await enterDemoValues(page);
-    await page.getByLabel('Dummy password').press('Enter');
-    await expect(accountTrigger(page)).toBeFocused();
-    await accountTrigger(page).click();
+test('mobile account dropdown stays in the viewport and restores focus on Escape', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/reports');
+  await signInTrigger(page).click();
+  await enterDemoValues(page);
+  await page.getByLabel('Dummy password').press('Enter');
 
-    const account = page.getByRole('dialog', { name: 'Demo account' });
-    const cancel = account.getByRole('button', { name: 'Cancel' });
-    await expect(cancel).toBeFocused();
-    await page.clock.pauseAt(new Date(start.getTime() + 60_000));
-    await account.getByRole('button', { name: 'Log out' }).press('Enter');
-    await page.clock.runFor(20);
-    await expect(account).toHaveClass(/\bmdc-dialog--closing\b/);
+  const trigger = accountTrigger(page);
+  const panel = accountPanel(page);
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await page.keyboard.press('Enter');
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+  await expect(panel).toBeInViewport({ ratio: 1 });
+  const avatarBounds = await trigger.boundingBox();
+  const panelBounds = await panel.boundingBox();
+  expect(panelBounds!.y).toBeGreaterThanOrEqual(avatarBounds!.y + avatarBounds!.height);
+  await expect(panel.getByText('Jamie Lee', { exact: true })).toBeVisible();
+  await expect(panel.getByText('jamie.lee@example.com', { exact: true })).toBeVisible();
+  await expect(panel.getByRole('separator')).toBeVisible();
 
-    if (dismissal === 'Escape') {
-      await page.keyboard.press('Escape');
-    } else {
-      await cancel.press('Enter');
-    }
-    await page.clock.runFor(1000);
-    await expect(account).toBeHidden();
-    await expect(signInTrigger(page)).toBeFocused();
-    await expect(page).toHaveURL(/\/reports$/);
-  });
-}
+  await page.keyboard.press('Tab');
+  await expect(panel.getByRole('button', { name: 'Log out' })).toBeFocused();
+  await auditAccessibility(page);
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(trigger.and(page.locator(':focus-visible'))).toBeFocused();
+
+  await page.keyboard.press('Space');
+  await expect(panel).toBeVisible();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  await expect(signInTrigger(page)).toBeFocused();
+  await expect(page).toHaveURL(/\/reports$/);
+});
+
+test('desktop account disclosure leaves the open assistant controls unobstructed', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/reports');
+  await signInTrigger(page).click();
+  await enterDemoValues(page);
+  await page.getByLabel('Dummy password').press('Enter');
+
+  const trigger = accountTrigger(page);
+  await expect(trigger).toBeFocused();
+  const humanMode = page.getByRole('button', { name: 'Human', exact: true });
+  await expect(humanMode).toBeVisible();
+  await trigger.press('Enter');
+  const panel = accountPanel(page);
+  await expect(panel).toBeInViewport({ ratio: 1 });
+  const panelBounds = await panel.boundingBox();
+  const humanBounds = await humanMode.boundingBox();
+  expect(panelBounds!.x + panelBounds!.width).toBeLessThanOrEqual(humanBounds!.x);
+  await auditAccessibility(page);
+});
+
+test('tabbing out of the demo account in either direction preserves the next focus', async ({
+  page,
+}) => {
+  await page.goto('/reports');
+  await signInTrigger(page).click();
+  await enterDemoValues(page);
+  await page.getByLabel('Dummy password').press('Enter');
+
+  const trigger = accountTrigger(page);
+  const panel = accountPanel(page);
+  const logout = panel.getByRole('button', { name: 'Log out' });
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(panel).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(logout).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Export CSV' })).toBeFocused();
+  await expect(panel).toBeHidden();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+  await page.keyboard.press('Shift+Tab');
+  await expect(trigger).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(panel).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(logout).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(trigger).toBeFocused();
+  await expect(panel).toBeVisible();
+  await page.keyboard.press('Shift+Tab');
+  await expect(page.getByRole('link', { name: /^Due activities:/ })).toBeFocused();
+  await expect(panel).toBeHidden();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+  await trigger.click();
+  await panel.getByText('jamie.lee@example.com').click();
+  await expect(panel).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(panel).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
 
 test('sign-in, logout, and refresh preserve the module and saved CRM data', async ({ page }) => {
   await page.addInitScript(() => {
@@ -177,9 +258,17 @@ test('sign-in, logout, and refresh preserve the module and saved CRM data', asyn
   await expect(accountTrigger(page)).toBeVisible();
   await page.getByRole('link', { name: 'Settings', exact: true }).click();
   await expect(page).toHaveURL(/\/settings$/);
-  await accountTrigger(page).press('Space');
-  const account = page.getByRole('dialog', { name: 'Demo account' });
-  await expect(account.getByText('Signed in as Jamie Lee for this demo.')).toBeVisible();
+  const trigger = accountTrigger(page);
+  const account = accountPanel(page);
+  await trigger.click();
+  await expect(account).toBeVisible();
+  const assistantToggle = page.getByRole('button', { name: 'AI Assistant', exact: true });
+  await assistantToggle.click();
+  await expect(account).toBeHidden();
+  await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+  await expect(assistantToggle).toBeFocused();
+
+  await trigger.click();
   await account.getByRole('button', { name: 'Log out' }).click();
   await expect(signInTrigger(page)).toBeFocused();
   await expect(page).toHaveURL(/\/settings$/);

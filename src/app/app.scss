@@ -87,6 +87,57 @@
   flex-shrink: 0;
 }
 
+.topbar.account-open {
+  // The dropdown must sit above the assistant when it overlays the workspace.
+  z-index: 26;
+}
+
+.demo-account {
+  position: relative;
+}
+
+.demo-account-panel {
+  position: absolute;
+  inset-block-start: calc(100% + var(--crm-gap-small));
+  inset-inline-end: 0;
+  inline-size: min(220px, calc(100vw - 20px));
+  max-block-size: calc(100dvh - var(--crm-header-height) - var(--crm-gap-controls));
+  overflow: auto;
+  padding: var(--crm-gap-small);
+  border: 1px solid var(--crm-border);
+  border-radius: var(--crm-radius-panel);
+  background: var(--crm-surface);
+  box-shadow: var(--crm-shadow-dialog);
+
+  hr {
+    margin: var(--crm-gap-small) 0;
+    border: 0;
+    border-block-start: 1px solid var(--crm-border);
+  }
+}
+
+.demo-account-identity {
+  display: grid;
+  padding: var(--crm-gap-controls);
+  overflow-wrap: anywhere;
+
+  span {
+    color: var(--crm-text-muted);
+    font-size: var(--crm-font-small);
+  }
+}
+
+.demo-logout {
+  @include mat.button-overrides(
+    (
+      text-label-text-color: var(--crm-danger),
+    )
+  );
+
+  width: 100%;
+  justify-content: flex-start;
+}
+
 svg {
   flex-shrink: 0;
   width: 19px;
@@ -209,6 +260,13 @@ svg {
 @media (max-width: $breakpoint-compact) {
   .main-content {
     padding-top: 20px;
+  }
+}
+
+@media (width > $breakpoint-assistant-overlay) {
+  .workspace-body:has(.assistant:not([hidden])) .demo-account-panel {
+    // Keep the disclosure clear of the docked assistant's pointer targets.
+    inset-inline-end: var(--crm-assistant-width);
   }
 }
 

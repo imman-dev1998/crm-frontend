@@ -66,7 +66,9 @@ Redirect the root and unknown routes to Pipeline. The assistant remains mounted 
 
 The signed-out avatar opens the demo sign-in page with workspace chrome hidden. The sign-in panel uses the workspace sidebar's plum (`--crm-navigation`). It precedes the decorative CRM artwork on a warm-gray backdrop with a soft teal highlight and stacks above it at 760px and below. The page keeps fictional credentials local and reuses the typed demo form validation. Cancel, Continue without signing in and successful sign-in return to the originating workspace URL and refocus the avatar. The origin is transient router context; direct entry or a reload of the sign-in page uses Pipeline as the return destination. Leaving cancels any pending simulation.
 
-The shell holds Jamie Lee's demo identity in memory across module navigation. The signed-in avatar still opens the existing account dialog for logout. Refresh clears the identity without changing the current workspace module or saved CRM dataset. Sign-in never authenticates users, uses a CID, gates any module or persists credentials.
+The shell holds Jamie Lee's demo identity in memory across module navigation. The signed-in JL avatar toggles a non-modal disclosure under the trigger, with the fixed demo name and email (not the submitted form values). Tab reaches Log out; tabbing out of the disclosure or clicking outside dismisses it without redirecting focus. Escape closes the panel and restores avatar focus. Logout clears only the in-memory identity and focuses Demo sign-in; neither logout nor refresh changes the current workspace module or saved CRM dataset. Sign-in never authenticates users, uses a CID, gates any module or persists credentials.
+
+When the desktop assistant is docked and open, the disclosure opens beside it so the assistant controls remain unobstructed. Outside that state, the disclosure remains aligned with the avatar.
 
 ## 3. State, relationships and workflows
 

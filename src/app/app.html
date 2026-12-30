@@ -30,7 +30,7 @@
   </dialog>
 
   <div class="workspace-body">
-    <header class="topbar">
+    <header class="topbar" [class.account-open]="demoAccountOpen()">
       <div class="breadcrumb">
         <button
           type="button"
@@ -74,16 +74,48 @@
             <span class="activity-count" aria-hidden="true">{{ due().length }}</span>
           }
         </a>
-        <button
-          #demoAccountTrigger
-          type="button"
-          class="avatar"
-          [attr.aria-haspopup]="demoSignedIn() ? 'dialog' : null"
-          [attr.aria-label]="demoSignedIn() ? 'Demo account: Jamie Lee' : 'Demo sign-in'"
-          (click)="openDemoAccount(demoAccountTrigger)"
+        <div
+          #demoAccount
+          class="demo-account"
+          (focusout)="dismissDemoAccountOnFocusExit($event)"
         >
-          JL
-        </button>
+          <button
+            #demoAccountTrigger
+            type="button"
+            class="avatar"
+            [attr.aria-controls]="demoSignedIn() ? 'demo-account-panel' : null"
+            [attr.aria-expanded]="demoSignedIn() ? demoAccountOpen() : null"
+            [attr.aria-label]="demoSignedIn() ? 'Demo account: Jamie Lee' : 'Demo sign-in'"
+            (click)="toggleDemoAccount()"
+            (keydown.escape)="dismissDemoAccountOnEscape($event)"
+          >
+            JL
+          </button>
+          @if (demoSignedIn()) {
+            <!-- Keep pointer focus inside when clicking non-interactive identity content. -->
+            <div
+              id="demo-account-panel"
+              class="demo-account-panel"
+              tabindex="-1"
+              [hidden]="!demoAccountOpen()"
+              (keydown.escape)="dismissDemoAccountOnEscape($event)"
+            >
+              <div class="demo-account-identity">
+                <strong>Jamie Lee</strong>
+                <span>jamie.lee@example.com</span>
+              </div>
+              <hr />
+              <button
+                matButton
+                type="button"
+                class="demo-logout"
+                (click)="logOutDemoAccount()"
+              >
+                Log out
+              </button>
+            </div>
+          }
+        </div>
       </div>
     </header>
 

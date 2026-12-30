@@ -3,7 +3,6 @@ import { DOCUMENT } from '@angular/common';
 import {
   afterNextRender,
   Component,
-  DestroyRef,
   ElementRef,
   inject,
   Injector,
@@ -12,7 +11,6 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
-import { MatDialog } from '@angular/material/dialog';
 import { Title } from '@angular/platform-browser';
 import {
   NavigationEnd,
@@ -23,15 +21,14 @@ import {
 } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { CLIENT_BRANDING } from './core/config/client-branding';
-import { DemoAccountDialog, type DemoAccountResult } from './layout/demo-account-dialog';
 import { AssistantPanel } from './features/assistant/assistant-panel';
 import { WorkspaceSidebar } from './layout/workspace-sidebar';
 import { DEMO_SIGN_IN_PATH, DEMO_SIGN_IN_SUCCESS } from './layout/workspace-navigation';
 import { revealWorkspaceFocus } from './layout/workspace-focus';
-import { openScopedDialog } from './shared/record-form';
 import { CrmStore } from './state/crm-store';
 
 @Component({
+  host: { '(document:click)': 'dismissDemoAccountOnOutsideClick($event)' },
   imports: [AssistantPanel, MatButton, RouterLink, RouterOutlet, WorkspaceSidebar],
   selector: 'app-root',
   styleUrl: './app.scss',
@@ -40,18 +37,18 @@ import { CrmStore } from './state/crm-store';
 export class App {
   protected readonly due = inject(CrmStore).due;
   private readonly document = inject(DOCUMENT);
-  private readonly dialog = inject(MatDialog);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly injector = inject(Injector);
   private readonly breakpoints = inject(BreakpointObserver);
   private readonly mobileNavigation = viewChild<ElementRef<HTMLDialogElement>>('mobileNavigation');
   private readonly demoAccountTrigger =
     viewChild<ElementRef<HTMLButtonElement>>('demoAccountTrigger');
+  private readonly demoAccount = viewChild<ElementRef<HTMLElement>>('demoAccount');
   protected readonly branding = inject(CLIENT_BRANDING);
   protected readonly mobileNavigationOpen = signal(false);
   protected readonly assistantOpen = signal(this.breakpoints.isMatched('(min-width: 1280px)'));
   protected readonly demoSignedIn = signal(false);
   protected readonly demoSignInOpen = signal(false);
+  protected readonly demoAccountOpen = signal(false);
 
   private readonly router = inject(Router);
   private readonly navigationEnded = this.router.events.pipe(
@@ -70,6 +67,7 @@ export class App {
   constructor() {
     inject(Title).setTitle(this.branding.displayName);
     this.navigationEnded.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.demoAccountOpen.set(false);
       const wasOnSignIn = this.demoSignInOpen();
       const onSignIn =
         this.router.routerState.snapshot.root.firstChild?.routeConfig?.path === DEMO_SIGN_IN_PATH;
@@ -114,37 +112,45 @@ export class App {
     this.assistantOpen.update((open) => !open);
   }
 
-  protected openDemoAccount(trigger: HTMLButtonElement): void {
+  protected toggleDemoAccount(): void {
     if (!this.demoSignedIn()) {
       void this.router.navigate(['/', DEMO_SIGN_IN_PATH], {
         info: this.router.parseUrl(this.router.url),
       });
       return;
     }
-    if (this.dialog.getDialogById('demo-account')) return;
-    trigger.focus();
-    let closeStarted = false;
-    openScopedDialog(
-      this.destroyRef,
-      this.dialog.open<DemoAccountDialog, undefined, DemoAccountResult>(DemoAccountDialog, {
-        id: 'demo-account',
-        ariaDescribedBy: 'demo-account-description',
-        ariaModal: true,
-        closePredicate: () => {
-          // Material can accept another close during the exit animation and overwrite the result.
-          if (closeStarted) return false;
-          closeStarted = true;
-          return true;
-        },
-        width: '420px',
-        maxWidth: '96vw',
-      }),
-    )
-      .afterClosed()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((result) => {
-        if (result === 'logout') this.demoSignedIn.set(false);
-      });
+    this.demoAccountOpen.update((open) => !open);
+  }
+
+  protected dismissDemoAccountOnOutsideClick(event: MouseEvent): void {
+    const account = this.demoAccount()?.nativeElement;
+    if (this.demoAccountOpen() && account && !event.composedPath().includes(account)) {
+      this.demoAccountOpen.set(false);
+    }
+  }
+
+  protected dismissDemoAccountOnFocusExit(event: FocusEvent): void {
+    if (!this.demoAccountOpen()) return;
+    const account = this.demoAccount()?.nativeElement;
+    const nextFocus = event.relatedTarget;
+    if (!(nextFocus instanceof Node && account?.contains(nextFocus))) {
+      this.demoAccountOpen.set(false);
+    }
+  }
+
+  protected dismissDemoAccountOnEscape(event: Event): void {
+    if (!this.demoAccountOpen()) return;
+    event.preventDefault();
+    this.demoAccountOpen.set(false);
+    this.demoAccountTrigger()?.nativeElement.focus();
+  }
+
+  protected logOutDemoAccount(): void {
+    this.demoAccountOpen.set(false);
+    this.demoSignedIn.set(false);
+    afterNextRender(() => this.demoAccountTrigger()?.nativeElement.focus(), {
+      injector: this.injector,
+    });
   }
 
   protected collapseAssistantOverlay(toggle: MatButton): void {
