@@ -48,6 +48,35 @@ test.describe('phone navigation', () => {
     await expect(drawer).toBeHidden();
     await expect(page.getByRole('heading', { name: 'Leads', exact: true })).toBeVisible();
   });
+
+  test('dismisses through the backdrop by pointer and keyboard and restores focus', async ({
+    page,
+  }) => {
+    await page.goto('/pipeline');
+    const open = page.getByRole('button', { name: 'Open navigation' });
+    const drawer = page.getByRole('dialog', { name: 'Workspace navigation' });
+    const backdrop = drawer.getByRole('button', { name: 'Dismiss navigation backdrop' });
+
+    await open.click();
+    await expect(open).toHaveAttribute('aria-expanded', 'true');
+    await expect(drawer.getByRole('button', { name: 'Close navigation' })).toBeFocused();
+    await auditAccessibility(page);
+    await page.mouse.click(350, 400);
+    await expect(drawer).toBeHidden();
+    await expect(open).toHaveAttribute('aria-expanded', 'false');
+    await expect(open).toBeFocused();
+
+    await page.keyboard.press('Enter');
+    await drawer.getByRole('link', { name: 'Settings' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(backdrop).toBeFocused();
+    await expect(backdrop).toHaveCSS('outline-style', 'solid');
+    await page.keyboard.press('Enter');
+    await expect(drawer).toBeHidden();
+    await expect(open).toHaveAttribute('aria-expanded', 'false');
+    await expect(open).toBeFocused();
+    await expect(page).toHaveURL(/\/pipeline$/);
+  });
 });
 
 test('toggles the assistant and restores focus when closed from the panel', async ({ page }) => {

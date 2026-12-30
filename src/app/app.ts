@@ -76,10 +76,6 @@ export class App {
     if (dialog?.open) dialog.close();
   }
 
-  protected dismissNavigationBackdrop(event: MouseEvent): void {
-    if (event.target === this.mobileNavigation()?.nativeElement) this.closeNavigation();
-  }
-
   protected toggleAssistant(): void {
     this.assistantOpen.update((open) => !open);
   }

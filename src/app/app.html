@@ -9,7 +9,6 @@
     class="mobile-navigation"
     aria-label="Workspace navigation"
     (close)="mobileNavigationOpen.set(false)"
-    (click)="dismissNavigationBackdrop($event)"
   >
     <div class="drawer-content">
       <button
@@ -22,6 +21,12 @@
       </button>
       <app-workspace-sidebar [displayName]="branding.displayName" />
     </div>
+    <button
+      type="button"
+      class="drawer-backdrop"
+      aria-label="Dismiss navigation backdrop"
+      (click)="closeNavigation()"
+    ></button>
   </dialog>
 
   <div class="workspace-body">
