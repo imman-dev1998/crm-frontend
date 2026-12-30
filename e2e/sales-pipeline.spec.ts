@@ -226,11 +226,13 @@ test('M05: both contact-prefilled forms, lead archive/restore/qualify, atomic co
   await button(leadForm, 'Save').click();
   await button(contact, 'Demo qualified lead').click();
   const lead = page.getByRole('dialog', { name: /Demo qualified lead/ });
+  const archiveConfirmation = page.getByRole('alertdialog', { name: 'Archive lead?', exact: true });
   await button(lead, 'Archive').click();
-  await button(page.getByRole('alertdialog'), 'Cancel').click();
+  await button(archiveConfirmation, 'Cancel').click();
+  await expect(archiveConfirmation).toHaveCount(0);
   await expect(button(lead, 'Qualify lead')).toBeVisible();
   await button(lead, 'Archive').click();
-  await button(page.getByRole('alertdialog'), 'Archive').click();
+  await button(archiveConfirmation, 'Archive').click();
   await expect(button(lead, 'Qualify lead')).toHaveCount(0);
   await button(lead, 'Restore').click();
   await button(lead, 'Qualify lead').click();
@@ -377,31 +379,35 @@ test('M05: direct and lane creation, automatic stage changes, loss validation an
   await button(page, 'Add opportunity in Qualified').click();
   await expect(form.getByRole('combobox', { name: 'Stage', exact: true })).toHaveText('Qualified');
   await button(form, 'Cancel').click();
+  // Raw mouse drags do not wait for the closing dialog backdrop to stop intercepting input.
+  await expect(form).toHaveCount(0);
   await expect(button(page, 'Add opportunity in Lost')).toHaveCount(0);
   await drag(page, 'Harbor Studio renewal', 'New', 'Lost');
-  const loss = page.getByRole('dialog', { name: /Mark opportunity lost/ });
+  const loss = page.getByRole('dialog', { name: /^Mark opportunity lost\s*Harbor Studio renewal$/ });
   await button(loss, 'Mark lost').click();
   await expect(loss.getByText('Reason for loss is required.')).toBeVisible();
   await button(loss, 'Cancel').click();
+  await expect(loss).toHaveCount(0);
   await expect(page.getByRole('region', { name: 'New', exact: true })).toContainText(
     'Harbor Studio renewal',
   );
   await button(page, 'Harbor Studio renewal').click();
-  await button(topDialog(page), 'Lost').click();
+  const renewal = page.getByRole('dialog', { name: /^Harbor Studio renewal\b/ });
+  await button(renewal, 'Lost').click();
   await loss.getByRole('textbox', { name: 'Reason for loss' }).fill('  Budget paused  ');
   await button(loss, 'Mark lost').click();
   await expect(page.getByText(/Linked activities remain pending/)).toBeVisible();
-  await expect(topDialog(page)).toContainText('Actual close');
-  await expect(topDialog(page)).toContainText('0%');
-  await expect(button(topDialog(page), 'Delete opportunity')).toBeDisabled();
+  await expect(renewal).toContainText('Actual close');
+  await expect(renewal).toContainText('0%');
+  await expect(button(renewal, 'Delete opportunity')).toBeDisabled();
   const lost = (await readData(page)).opportunities.find(({ id }) => id === 'd1')!;
   expect(lost).toMatchObject({ stage: 'Lost', probability: 0, lossReason: 'Budget paused' });
   expect(lost.closedDate).not.toBeNull();
   expect((await readData(page)).activities.find(({ id }) => id === 'a1')?.status).toBe('Pending');
 
-  await button(topDialog(page), 'Won').click();
-  await expect(topDialog(page)).toContainText('100%');
-  await expect(topDialog(page)).toContainText('Stage changed: Lost → Won');
+  await button(renewal, 'Won').click();
+  await expect(renewal).toContainText('100%');
+  await expect(renewal).toContainText('Stage changed: Lost → Won');
   await page.keyboard.press('Escape');
 
   await button(page, 'Direct draft').click();
