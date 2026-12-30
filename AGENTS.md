@@ -3,7 +3,7 @@
 
 ## Project Context
 
-- This repository contains the Relay CRM frontend only.
+- This repository contains the CRM frontend only.
 - Develop an Angular Single Page Application using TypeScript.
 - The backend will be developed in a separate Git repository.
 - The frontend must operate independently using mock data.
@@ -193,11 +193,21 @@ During implementation:
 
 After implementation:
 
-1. Run applicable build and test commands.
+1. Execute verification according to the Testing and Verification Strategy below. Reuse valid test evidence and avoid duplicate checks unless relevant changes require them.
 2. Report actual verification results.
 3. List changed files.
 4. Explain significant technical decisions.
 5. Report assumptions, blockers and unresolved issues.
+
+### Testing and Verification Strategy
+
+- During implementation, run targeted tests for changed functionality and directly affected dependencies.
+- Before accepting a completed feature or fix, run the full unit test suite, production build, lint checks, and applicable targeted E2E tests.
+- Before releasing, run the complete regression suite, including E2E and applicable accessibility and security checks.
+- Preserve independent code review and QA verification for application code changes.
+- Do not repeat successful checks without relevant changes or new evidence.
+- Report actual verification results and any checks that could not run.
+- Run the smallest sufficient set of tests during implementation. Run the full unit suite and production build once before final acceptance. Reserve full E2E regression testing for releases or high-risk changes. Reuse valid verification evidence and avoid duplicate execution. Summarize passing tests and investigate failures only.
 
 ## Agent Workflow and Handoffs
 
