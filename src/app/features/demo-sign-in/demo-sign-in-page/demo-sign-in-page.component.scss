@@ -1,0 +1,175 @@
+:host {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  min-height: 100dvh;
+}
+
+.sign-in-panel {
+  display: grid;
+  align-items: center;
+  padding: clamp(20px, 5vw, 72px);
+  background: var(--crm-navigation);
+  color: var(--crm-on-primary);
+}
+
+.panel-content {
+  width: min(100%, 440px);
+  margin-inline: auto;
+}
+
+.brand {
+  color: var(--crm-nav-icon);
+  font-size: var(--crm-kpi-size);
+  font-weight: var(--crm-weight-emphasis);
+}
+
+h1 {
+  margin-block: 12px 24px;
+  color: inherit;
+}
+
+form {
+  display: grid;
+  gap: 12px;
+  padding: clamp(16px, 3vw, 28px);
+  background: var(--crm-surface);
+  color: var(--crm-text);
+  border-radius: var(--crm-radius-dialog);
+
+  button {
+    min-height: 44px;
+    height: auto;
+  }
+
+  [role='status']:empty {
+    margin-bottom: -12px;
+  }
+}
+
+.art-panel {
+  display: grid;
+  place-items: center;
+  padding: clamp(24px, 6vw, 96px);
+  background: radial-gradient(
+    ellipse at 60% 40%,
+    var(--crm-accent-surface),
+    var(--crm-background) 70%
+  );
+}
+
+// Decorative illustration of Relay's pipeline and reporting views.
+.crm-art {
+  display: grid;
+  grid-template-columns: 15% 1fr;
+  position: relative;
+  width: min(100%, 640px);
+  aspect-ratio: 1.5;
+  margin-block: 10% 15%;
+  border: 1px solid var(--crm-border);
+  border-radius: 12px;
+  background: var(--crm-surface);
+  box-shadow: var(--crm-shadow-dialog);
+}
+
+.art-rail {
+  border-radius: 11px 0 0 11px;
+  background: var(--crm-navigation);
+
+  &::before {
+    display: block;
+    width: 48%;
+    height: 5%;
+    margin: 34% auto;
+    border-radius: 4px;
+    background: var(--crm-nav-icon);
+    box-shadow:
+      0 24px var(--crm-nav-label),
+      0 48px var(--crm-nav-label),
+      0 72px var(--crm-nav-label);
+    content: '';
+  }
+}
+
+.art-board {
+  padding: 8%;
+}
+
+.art-heading {
+  width: 40%;
+  height: 8%;
+  margin-bottom: 7%;
+  border-radius: 4px;
+  background: var(--crm-primary-deep);
+}
+
+.art-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6%;
+  height: 74%;
+}
+
+.art-lane {
+  display: grid;
+  align-content: start;
+  gap: 8%;
+  padding: 10%;
+  border-radius: 6px;
+  background: var(--crm-background);
+  border-top: 4px solid var(--crm-primary);
+
+  &:nth-child(2) {
+    border-top-color: var(--crm-accent);
+  }
+  &:nth-child(3) {
+    border-top-color: var(--crm-stage-proposal);
+  }
+
+  i {
+    aspect-ratio: 1.9;
+    border-radius: 3px;
+    background:
+      linear-gradient(var(--crm-nav-label), var(--crm-nav-label)) 25% 40% / 56% 12% no-repeat,
+      var(--crm-surface);
+    border: 1px solid var(--crm-border);
+  }
+}
+
+.art-chart {
+  position: absolute;
+  inset: auto -4% -14% auto;
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  width: 41%;
+  height: 48%;
+  padding: 5%;
+  border: 1px solid var(--crm-border);
+  border-radius: 9px;
+  background: var(--crm-surface);
+  box-shadow: var(--crm-shadow-dialog);
+
+  i {
+    width: 16%;
+    height: 35%;
+    border-radius: 4px 4px 0 0;
+    background: var(--crm-primary);
+
+    &:nth-child(2) {
+      height: 62%;
+    }
+    &:nth-child(3) {
+      height: 48%;
+    }
+    &:nth-child(4) {
+      height: 88%;
+      background: var(--crm-accent);
+    }
+  }
+}
+
+@media (max-width: 760px) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

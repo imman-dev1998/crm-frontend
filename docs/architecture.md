@@ -60,8 +60,13 @@ Create only the boundaries needed by actual features. Pages coordinate user acti
 | `/reports` | Filtered forecasts, performance, outcomes and CSV export. |
 | `/inbox` | Communication history, logging, reading and handoff resolution. |
 | `/settings` | Preferences, persistence status, backup, reset and audit. |
+| `/demo-sign-in` | Optional, simulated sign-in on a lazy standalone page; not a CRM module. |
 
 Redirect the root and unknown routes to Pipeline. The assistant remains mounted across navigation, not on its own route. Keep record details in dialogs. Pass team shortcuts, notification filters and post-conversion context in memory; refresh retains only the module. Lazy secondary routes reduce initial loading at the cost of first-navigation loading. Avoid importing whole feature pages to reuse a dialog.
+
+The signed-out avatar opens the demo sign-in page with workspace chrome hidden. The sign-in panel uses the workspace sidebar's plum (`--crm-navigation`). It precedes the decorative CRM artwork on a warm-gray backdrop with a soft teal highlight and stacks above it at 760px and below. The page keeps fictional credentials local and reuses the typed demo form validation. Cancel, Continue without signing in and successful sign-in return to the originating workspace URL and refocus the avatar. The origin is transient router context; direct entry or a reload of the sign-in page uses Pipeline as the return destination. Leaving cancels any pending simulation.
+
+The shell holds Jamie Lee's demo identity in memory across module navigation. The signed-in avatar still opens the existing account dialog for logout. Refresh clears the identity without changing the current workspace module or saved CRM dataset. Sign-in never authenticates users, uses a CID, gates any module or persists credentials.
 
 ## 3. State, relationships and workflows
 

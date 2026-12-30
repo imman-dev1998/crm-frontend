@@ -1,4 +1,4 @@
-<div class="workspace">
+<div class="workspace" [class.sign-in-layout]="demoSignInOpen()">
   <aside class="sidebar">
     <app-workspace-sidebar [displayName]="branding.displayName" [compact]="true" />
   </aside>
@@ -74,9 +74,16 @@
             <span class="activity-count" aria-hidden="true">{{ due().length }}</span>
           }
         </a>
-        <span class="avatar" role="img" aria-label="Demo user Jamie Lee" title="Demo user Jamie Lee"
-          >JL</span
+        <button
+          #demoAccountTrigger
+          type="button"
+          class="avatar"
+          [attr.aria-haspopup]="demoSignedIn() ? 'dialog' : null"
+          [attr.aria-label]="demoSignedIn() ? 'Demo account: Jamie Lee' : 'Demo sign-in'"
+          (click)="openDemoAccount(demoAccountTrigger)"
         >
+          JL
+        </button>
       </div>
     </header>
 
@@ -101,7 +108,7 @@
           </button>
         </div>
         <app-assistant-panel
-          [visible]="assistantOpen()"
+          [visible]="assistantOpen() && !demoSignInOpen()"
           (navigated)="collapseAssistantOverlay(assistantToggle)"
         />
       </aside>

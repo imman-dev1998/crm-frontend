@@ -36,3 +36,5 @@ export const SETTINGS_NAVIGATION = {
 } as const;
 
 export const DEFAULT_WORKSPACE_PATH = 'pipeline';
+export const DEMO_SIGN_IN_PATH = 'demo-sign-in';
+export const DEMO_SIGN_IN_SUCCESS = Symbol('Demo sign-in completed');

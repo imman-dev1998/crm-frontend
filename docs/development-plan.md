@@ -151,6 +151,23 @@ Verification covered responsive wrapping, visible keyboard focus and focus retur
 
 For each milestone, record the changed files, acceptance IDs covered, commands and actual results, manual checks, and any failures, assumptions or follow-up. Mark it **Complete** only when its listed exit criteria have been verified. Keep partial cross-milestone scenarios open for M11. Do not count planned checks or a successful build alone as evidence of functional acceptance.
 
+### CR-THEME-01 — Focused QA reverification (2026-12-30)
+
+**Readiness: Pass; project owner accepted the tested follow-up.** Scope: the [demo sign-in layout and theme](./architecture.md) and the directly affected responsive and keyboard portions of [AC-19](./requirements.md#7-acceptance-criteria). No blocking defect was reproduced. No application code or tests were changed by QA, and no unrelated milestone was reverified.
+
+**Tested environment:** `main` at `8da74076f6b750e0604f18aabc77b6edee90e9cb` plus the existing uncommitted demo sign-in changes; local Windows (build 26300), Node 26.14.0, host npm 11.21.3, Angular 22.3.4 / CLI 22.3.2, Vitest 5.1.2, Playwright 1.66.1, Chromium 161.0.8219.4, and axe-core 4.11.1.
+
+| Check | Command or procedure | Result |
+|---|---|---|
+| Production build | `npm.cmd run build -- --configuration=production` | Pass. Non-blocking budget warnings: 690.11 kB initial bundle vs. 500 kB, and 4.24 kB shell stylesheet vs. 4 kB. |
+| Focused sign-in unit tests | `npm.cmd test -- --watch=false --include=src/app/features/demo-sign-in/demo-sign-in-page/demo-sign-in-page.component.spec.ts` | 3/3 passed: single simulation, cancellation on exit, and cancellation when navigation starts. |
+| Demo account browser tests | Set `CRM_AXE_PATH` to the local axe-core 4.11.1 bundle; run `npm.cmd run test:e2e -- e2e/demo-account.spec.ts --workers=1 --retries=0 --reporter=list`. | 9/9 passed on the first attempt; both axe scans in the suite reported zero violations. |
+| Exact breakpoint | Open `/demo-sign-in` from the production build in Chromium at 761 × 900 and 760 × 900 CSS px. | Pass. At 761 px both panels start at y=0 and artwork begins to the right at x≈345.91. At 760 px both start at x=0 and artwork begins below the form panel at y≈549.80. Neither viewport had horizontal overflow. |
+| Rendered WCAG AA contrast | At each breakpoint inspect browser-computed colors in the initial and validation states, and sample focused button backgrounds from rendered screenshots. | Pass. Text measured 4.91:1 to 12.16:1; validation text was 6.29:1, field values 12.16:1. Normal field boundaries and teal focus indicators measured 5.27:1 to 7.07:1 against white. |
+| Visible keyboard focus | At both widths inspect screenshots after initial focus and each Tab through the form. | Pass. Visible focus progressed from Email to Dummy password, Sign in, Continue without signing in, and Cancel. Field outlines and button rings were visible at both widths. The browser suite also verified focus restoration on keyboard exit. |
+
+The four extra axe scans (initial and validation states at each boundary) reported zero violations. Axe could not resolve the two input contrast checks automatically; browser-rendered colors for labels, values, and field boundaries were checked separately. This was a scoped check, not a full WCAG conformance audit. No requested checks remain blocked or deferred.
+
 ### QA-01 — ADR-18 Chromium baseline (2026-12-27)
 
 - **Scope:** M01 test tooling (foundation portion of AC-20) and M02 shell smoke coverage (portions of AC-02 and AC-19). No milestone status changed; the evidence is ready for QA review.

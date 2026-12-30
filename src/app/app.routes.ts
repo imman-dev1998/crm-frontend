@@ -6,6 +6,7 @@ import { PipelinePage } from './features/pipeline/pipeline-page';
 import { canCloseRecordDraft } from './shared/record-form';
 import {
   DEFAULT_WORKSPACE_PATH,
+  DEMO_SIGN_IN_PATH,
   SETTINGS_NAVIGATION,
   WORKSPACE_NAVIGATION,
 } from './layout/workspace-navigation';
@@ -18,6 +19,13 @@ const canLeaveAssistantDraft: CanDeactivateFn<unknown> = () =>
 
 export const routes: Routes = [
   { path: '', redirectTo: DEFAULT_WORKSPACE_PATH, pathMatch: 'full' },
+  {
+    path: DEMO_SIGN_IN_PATH,
+    loadComponent: () =>
+      import('./features/demo-sign-in/demo-sign-in-page/demo-sign-in-page.component').then(
+        (m) => m.DemoSignInPageComponent,
+      ),
+  },
   // Use the shell's navigation definitions for route labels; only the landing page is eager.
   ...[...WORKSPACE_NAVIGATION, SETTINGS_NAVIGATION].map(({ path, label }) =>
     path === DEFAULT_WORKSPACE_PATH

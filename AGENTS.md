@@ -88,6 +88,9 @@ Additional architectural decisions require human approval.
 - Use strict type checking and typed domain models.
 - Prefer inferred types when obvious.
 - Avoid explicit `any`; use `unknown` when appropriate.
+- Narrow unknown values through type guards or runtime validation.
+- Avoid unsafe type assertions and unnecessary non-null assertions.
+- Define explicit types for shared contracts, service boundaries, and API responses.
 
 ### Angular
 
@@ -230,6 +233,7 @@ At the end of your response, include:
 - Reason for the recommendation.
 - When another workflow step is required, provide a copy-ready prompt containing the relevant scope, findings, files, and verification requirements.
 - When no further action is required, report "Next: None" and omit the handoff prompt.
+- When handing off to another agent, recommend a model and reasoning effort based on task complexity, risk, and required depth. Prefer the least expensive option sufficient for the task. Use only available models and briefly justify the recommendation.
 
 Stop and wait for the user's instruction.
 

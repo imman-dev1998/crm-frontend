@@ -145,13 +145,17 @@ svg {
 .avatar {
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   width: 37px;
   height: 37px;
+  padding: 0;
+  border: 1px solid var(--crm-primary);
   border-radius: 50%;
   background: var(--crm-primary-soft);
   color: var(--crm-primary);
   font-size: 13px;
   font-weight: 750;
+  cursor: pointer;
 }
 
 .workspace-content {
@@ -241,8 +245,7 @@ svg {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .sidebar,
-  .avatar {
+  .sidebar {
     display: none;
   }
 
@@ -302,4 +305,18 @@ svg {
   position: absolute;
   top: 20px;
   right: 10px;
+}
+
+.sign-in-layout {
+  grid-template-columns: minmax(0, 1fr);
+
+  .sidebar,
+  .topbar,
+  .assistant {
+    display: none;
+  }
+
+  .main-content {
+    padding: 0;
+  }
 }
