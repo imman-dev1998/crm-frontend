@@ -15,7 +15,9 @@
         } @else {
           <button matButton="filled" (click)="update('qualify', close)">Qualify lead</button>
         }
-        <button matButton="outlined" (click)="archive(close)">Archive</button>
+        <button matButton="outlined" class="crm-button-danger" (click)="archive(close)">
+          Archive
+        </button>
       } @else if (lead.status === 'Archived') {
         <button matButton="outlined" (click)="openForm('lead')">Edit lead</button>
         <button matButton="outlined" (click)="update('restore', close)">Restore</button>

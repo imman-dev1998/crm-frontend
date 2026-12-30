@@ -3,6 +3,7 @@
     @for (mode of modes; track mode) {
       <button
         matButton="outlined"
+        class="crm-button-selection"
         type="button"
         [attr.aria-pressed]="mode === chat.mode"
         (click)="setMode(mode)"

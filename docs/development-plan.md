@@ -143,6 +143,12 @@ M02 and M03 have no functional dependency on each other. After M05, Activities, 
 
 ## Completion record
 
+### Button-role follow-up — Accepted
+
+The project owner accepted the tested button-role changes on `main` at `c24e4e5` plus the verified working-tree changes. Independent Playwright Chromium verification passed **89/89** on `localhost:4219` (Windows x64, Angular 22.3.4, Playwright 1.66.1, Chromium 161.0.8219.4). With axe-core 4.11.1 enabled, no violations were reported in the scanned states; this was not a full WCAG audit.
+
+Verification covered responsive wrapping, visible keyboard focus and focus return, accessible names, contrast, selected states, linked-contact deletion protection, and cancellation and confirmation of destructive actions (scoped AC-04, AC-17, and AC-19). No blocking defects were found. This acceptance applies only to the tested button-role changes and does not alter the original M11 acceptance record.
+
 For each milestone, record the changed files, acceptance IDs covered, commands and actual results, manual checks, and any failures, assumptions or follow-up. Mark it **Complete** only when its listed exit criteria have been verified. Keep partial cross-milestone scenarios open for M11. Do not count planned checks or a successful build alone as evidence of functional acceptance.
 
 ### QA-01 — ADR-18 Chromium baseline (2026-12-27)

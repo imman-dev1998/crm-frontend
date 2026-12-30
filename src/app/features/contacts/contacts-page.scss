@@ -56,6 +56,14 @@ td:not(:last-child) {
 .actions button:hover {
   background: var(--crm-badge-neutral-bg);
 }
+.actions .crm-button-danger {
+  color: var(--crm-danger);
+  border: 1px solid currentColor;
+
+  &:hover {
+    background: var(--crm-badge-red-bg);
+  }
+}
 .link {
   font-weight: 650;
   color: var(--crm-accent-hover);

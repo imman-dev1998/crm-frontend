@@ -36,6 +36,7 @@
       @for (stage of stages; track stage) {
         <button
           matButton="outlined"
+          class="crm-button-selection"
           [attr.aria-pressed]="record.stage === stage"
           (click)="move(record, stage)"
         >
@@ -110,7 +111,12 @@
     @if (detail.linked) {
       <p>This opportunity cannot be deleted because it has linked records.</p>
     }
-    <button matButton="outlined" [disabled]="detail.linked" (click)="remove()">
+    <button
+      matButton="outlined"
+      class="crm-button-danger"
+      [disabled]="detail.linked"
+      (click)="remove()"
+    >
       Delete opportunity
     </button>
   </mat-dialog-content>

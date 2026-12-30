@@ -4,11 +4,6 @@
   border-radius: var(--crm-radius-control);
   background: var(--crm-surface);
 }
-.view-toggle [aria-pressed='true'] {
-  background: var(--crm-accent-surface);
-  color: var(--crm-accent-hover);
-  font-weight: var(--crm-weight-emphasis);
-}
 .board {
   display: grid;
   grid-template-columns: repeat(var(--lane-count), minmax(195px, 1fr));

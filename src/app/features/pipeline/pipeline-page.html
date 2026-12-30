@@ -20,10 +20,20 @@
   </div>
   <div class="toolbar">
     <div class="view-toggle" role="group" aria-label="Pipeline view">
-      <button matButton [attr.aria-pressed]="view() === 'board'" (click)="view.set('board')">
+      <button
+        matButton
+        class="crm-button-selection"
+        [attr.aria-pressed]="view() === 'board'"
+        (click)="view.set('board')"
+      >
         Board
       </button>
-      <button matButton [attr.aria-pressed]="view() === 'list'" (click)="view.set('list')">
+      <button
+        matButton
+        class="crm-button-selection"
+        [attr.aria-pressed]="view() === 'list'"
+        (click)="view.set('list')"
+      >
         List
       </button>
     </div>

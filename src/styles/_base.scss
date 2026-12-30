@@ -75,7 +75,7 @@ small {
 
 // Two tones keep the focus indicator visible on both white and plum surfaces.
 :where(a, button, input, select, textarea, [tabindex]):focus-visible,
-button[matButton]:focus-visible,
+:is(button, a)[matButton]:focus-visible,
 .search:focus-within {
   outline: 2px solid var(--crm-focus);
   outline-offset: 2px;

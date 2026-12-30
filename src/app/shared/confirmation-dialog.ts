@@ -28,7 +28,7 @@ export interface ConfirmationDialogData extends ConfirmationOptions {
       <button matButton type="button" class="crm-confirmation-cancel" [mat-dialog-close]="false">
         Cancel
       </button>
-      <button matButton="filled" type="button" [mat-dialog-close]="true">
+      <button matButton="filled" type="button" class="crm-button-danger" [mat-dialog-close]="true">
         {{ data.confirmLabel }}
       </button>
     </mat-dialog-actions>

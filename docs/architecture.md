@@ -125,6 +125,8 @@ Use matching Angular, Material and CDK 22.x releases with typed Reactive Forms. 
 
 **Visual baseline (ADR-14).** On December 29, 2026, the project owner approved the [CRM mapping of SALES styling](./references/sales-design-system.md#approved-crm-baseline). Use [CRM tokens](../src/styles/_tokens.scss) for custom components and the [light Material theme](../src/styles/_material-theme.scss). The [raw SALES tokens](./references/sales-tokens.css) are reference data, not a stylesheet to import. Use documented theme and component override APIs, not private DOM selectors or deep overrides.
 
+**Button roles.** Use filled Material buttons for the primary action, outlined for supporting actions, and text for tertiary actions such as Cancel. Keep named icon-only utility controls compact and preserve link semantics for navigation. Use `crm-button-selection` with the existing `aria-pressed` state: the selected style uses a teal surface and an underline. Use `crm-button-danger` on outlined destructive triggers and filled confirmation buttons. Keep Cancel first in the confirmation focus order and retain the existing focus restoration.
+
 **CRM constraints.** Preserve functionality, interactions, layouts, shell dimensions, [responsive breakpoints](../src/styles/_breakpoints.scss) and Pipeline stage colors (NFR-03–NFR-05). WCAG 2.2 AA takes precedence over source values. Keep decorative borders light, use `#706a70` for required control boundaries and future assistant-note text, and use a two-tone `#10635e`/white focus indicator with a forced-colors outline.
 
 Keep Relay-specific KPI cards, avatars, charts, SVG icons, Kanban lanes and assistant messages. Use CDK for dragging, not for business decisions. Prefer direct Material use to generic wrappers.

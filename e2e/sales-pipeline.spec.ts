@@ -33,6 +33,57 @@ async function drag(page: Page, title: string, from: string, to: string) {
   await page.mouse.up();
 }
 
+test('Pipeline button roles preserve keyboard selection and wrap stage actions on phones', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 320, height: 800 });
+  await page.goto('/pipeline');
+
+  const view = page.getByRole('group', { name: 'Pipeline view' });
+  const board = button(view, 'Board');
+  const list = button(view, 'List');
+  await expect(board).toHaveAttribute('aria-pressed', 'true');
+  await expect(board).toHaveCSS('text-decoration-line', 'underline');
+  await expect(board).toHaveCSS('background-color', 'rgb(230, 241, 238)');
+  await board.focus();
+  await page.keyboard.press('Tab');
+  await expect(list).toBeFocused();
+  await expect(list).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Space');
+  await expect(list).toHaveAttribute('aria-pressed', 'true');
+  await expect(board).toHaveAttribute('aria-pressed', 'false');
+  await expect(board).toHaveCSS('text-decoration-line', 'none');
+
+  const opener = button(page, 'Harbor Studio renewal');
+  await opener.focus();
+  await page.keyboard.press('Enter');
+  const detail = page.getByRole('dialog');
+  const stages = detail.getByRole('group', { name: 'Change stage' });
+  await expect(button(stages, 'New')).toHaveAttribute('aria-pressed', 'true');
+  await expect(button(stages, 'New')).toHaveCSS('text-decoration-line', 'underline');
+  await expect(detail.getByRole('button', { name: 'Close', exact: true })).toBeVisible();
+  await expect(stages).toBeVisible();
+  const layout = await stages.evaluate((group) => {
+    const bounds = group.getBoundingClientRect();
+    const buttons = Array.from(group.querySelectorAll('button'), (item) =>
+      item.getBoundingClientRect(),
+    );
+    return {
+      rows: new Set(buttons.map(({ top }) => Math.round(top))).size,
+      fits: buttons.every(({ left, right }) => left >= bounds.left && right <= bounds.right),
+    };
+  });
+  expect(layout.rows).toBeGreaterThan(1);
+  expect(layout.fits).toBe(true);
+  await auditAccessibility(page);
+
+  await page.emulateMedia({ forcedColors: 'active' });
+  await expect(button(stages, 'New')).toHaveCSS('text-decoration-line', 'underline');
+  await page.keyboard.press('Escape');
+  await expect(opener).toBeFocused();
+});
+
 test('M05: board defaults, lane totals, sortable list, filtered KPIs and route-local Leads filters', async ({
   page,
 }) => {
@@ -354,11 +405,24 @@ test('M05: direct and lane creation, automatic stage changes, loss validation an
   await page.keyboard.press('Escape');
 
   await button(page, 'Direct draft').click();
-  await button(topDialog(page), 'Delete opportunity').click();
-  await button(page.getByRole('alertdialog'), 'Cancel').click();
+  const deleteOpportunity = button(topDialog(page), 'Delete opportunity');
+  await expect(deleteOpportunity).toHaveCSS('border-top-color', 'rgb(163, 62, 72)');
+  await deleteOpportunity.focus();
+  await page.keyboard.press('Enter');
+  const confirmation = page.getByRole('alertdialog', { name: 'Delete opportunity?' });
+  const confirmDelete = button(confirmation, 'Delete');
+  await expect(button(confirmation, 'Cancel')).toBeFocused();
+  await expect(confirmDelete).toHaveCSS('background-color', 'rgb(163, 62, 72)');
+  await expect(confirmDelete).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await auditAccessibility(page);
+  await page.keyboard.press('Enter');
   await expect(topDialog(page)).toContainText('Direct draft');
-  await button(topDialog(page), 'Delete opportunity').click();
-  await button(page.getByRole('alertdialog'), 'Delete').click();
+  await expect(deleteOpportunity).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(button(confirmation, 'Cancel')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(confirmDelete).toBeFocused();
+  await page.keyboard.press('Enter');
   await expect(button(page, 'Direct draft')).toHaveCount(0);
   await expect(page.getByRole('searchbox')).toBeFocused();
 });

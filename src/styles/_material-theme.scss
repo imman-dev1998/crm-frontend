@@ -79,11 +79,47 @@ html {
   @include mat.snack-bar-overrides((container-shape: var(--crm-radius-control)));
 }
 
-button[matButton='filled']:hover:not(:disabled, [aria-disabled='true']) {
-  @include mat.button-overrides((
-    filled-container-color: var(--crm-primary-hover),
-    filled-hover-state-layer-opacity: 0,
-  ));
+:is(button, a)[matButton='filled']:hover:not(
+    .crm-button-danger,
+    :disabled,
+    [aria-disabled='true']
+  ) {
+  @include mat.button-overrides(
+    (
+      filled-container-color: var(--crm-primary-hover),
+      filled-hover-state-layer-opacity: 0,
+    )
+  );
+}
+
+.crm-button-selection[aria-pressed='true'] {
+  @include mat.button-overrides(
+    (
+      outlined-label-text-color: var(--crm-accent-hover),
+      outlined-outline-color: var(--crm-accent-hover),
+      outlined-state-layer-color: var(--crm-accent-hover),
+      text-label-text-color: var(--crm-accent-hover),
+      text-state-layer-color: var(--crm-accent-hover),
+    )
+  );
+
+  background-color: var(--crm-accent-surface);
+  // Underline conveys selection even when system colors replace the fill.
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.crm-button-danger {
+  @include mat.button-overrides(
+    (
+      outlined-label-text-color: var(--crm-danger),
+      outlined-outline-color: var(--crm-danger),
+      outlined-state-layer-color: var(--crm-danger),
+      filled-container-color: var(--crm-danger),
+      filled-label-text-color: var(--crm-on-primary),
+      filled-state-layer-color: var(--crm-on-primary),
+    )
+  );
 }
 
 .crm-confirmation-dialog,

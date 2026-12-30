@@ -27,11 +27,6 @@
   button {
     flex: 1;
   }
-
-  [aria-pressed='true'] {
-    background: var(--crm-primary-soft);
-    color: var(--crm-primary-deep);
-  }
 }
 
 .mode-note,
