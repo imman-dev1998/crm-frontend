@@ -251,7 +251,8 @@ export function deserializeSnapshot(raw: string): CrmData | null {
   )
     return null;
 
-  const { version: _version, ...data } = parsed;
+  const data: CrmData & { version?: typeof VERSION } = { ...parsed };
+  delete data.version;
   return retainHistory(data);
 }
 

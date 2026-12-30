@@ -23,7 +23,11 @@ export function reserveWorkspaceErrorSpace(snackbar: HTMLElement): () => void {
   const document = snackbar.ownerDocument;
   const workspace = document.querySelector<HTMLElement>('main.main-content');
   const browser = document.defaultView;
-  if (!workspace || !browser) return () => {};
+  if (!workspace || !browser) {
+    return () => {
+      // No space was reserved, so there is nothing to release.
+    };
+  }
 
   const update = () => {
     const space = browser.innerHeight - snackbar.getBoundingClientRect().top + FOCUS_GAP;

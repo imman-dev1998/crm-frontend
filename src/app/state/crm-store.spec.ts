@@ -487,10 +487,9 @@ describe('CRM store initialization and persistence (AC-01, AC-17 and AC-18)', ()
     expect(storage.setItem).not.toHaveBeenCalled();
   });
 
-  const { currency: _currency, ...missingCurrency } = usdFixture;
   it.each([
     ['malformed JSON', '{ "version": 1,'],
-    ['missing currency', JSON.stringify(missingCurrency)],
+    ['missing currency', JSON.stringify({ ...usdFixture, currency: undefined })],
     ['unsupported currency', JSON.stringify({ ...usdFixture, currency: 'EUR' })],
     ['unknown schema', JSON.stringify({ ...usdFixture, version: 2 })],
     ['missing payload', JSON.stringify({ ...usdFixture, contacts: null })],

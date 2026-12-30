@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
 import { ContactsPage } from './contacts-page';
 import { CRM_STORAGE } from '../../data-access/crm-storage';
 import { CrmStore } from '../../state/crm-store';
@@ -10,7 +11,7 @@ describe('ContactsPage', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ContactsPage],
-      providers: [{ provide: CRM_STORAGE, useValue: { getItem: () => null, setItem: () => {} } }],
+      providers: [{ provide: CRM_STORAGE, useValue: { getItem: () => null, setItem: vi.fn() } }],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ContactsPage);

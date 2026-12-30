@@ -1,5 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { vi } from 'vitest';
 import { DEFAULT_CRM_CURRENCY } from '../../core/config/default-currency';
 import { CRM_STORAGE } from '../../data-access/crm-storage';
 import { SalesTeamsPage } from './sales-teams-page';
@@ -8,7 +9,7 @@ it.each(['PHP', 'USD'])('shows only open amounts by owner in %s', async (currenc
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
-      { provide: CRM_STORAGE, useValue: { getItem: () => null, setItem: () => {} } },
+      { provide: CRM_STORAGE, useValue: { getItem: () => null, setItem: vi.fn() } },
       { provide: DEFAULT_CRM_CURRENCY, useValue: currency },
     ],
   });
