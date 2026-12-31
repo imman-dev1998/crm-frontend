@@ -4,7 +4,7 @@
     [routerLink]="['/', item.path]"
     [info]="item.path === 'activities' ? 'pending-activities' : undefined"
     routerLinkActive="is-active"
-    [routerLinkActiveOptions]="{ exact: true }"
+    [routerLinkActiveOptions]="{ exact: item.path !== settings.path }"
     ariaCurrentWhenActive="page"
     [attr.aria-label]="
       item.path === 'activities'
@@ -29,11 +29,13 @@
   <span class="brand-mark" aria-hidden="true">
     <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM9 5v14m6-14v14" /></svg>
   </span>
-  <div class="brand-wordmark"><strong>Relay</strong><small class="brand-name">{{ displayName() }}</small></div>
+  <div class="brand-wordmark">
+    <strong>Relay</strong><small class="brand-name">{{ displayName() }}</small>
+  </div>
 </div>
 <nav aria-label="Workspace">
   <p class="nav-caption" aria-hidden="true">Workspace</p>
-  @for (item of navigationItems; track item.path) {
+  @for (item of navigationItems(); track item.path) {
     <ng-container *ngTemplateOutlet="navigationLink; context: { $implicit: item }" />
   }
   <ng-container *ngTemplateOutlet="navigationLink; context: { $implicit: settings }" />

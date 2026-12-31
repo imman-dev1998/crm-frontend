@@ -1,3 +1,5 @@
+import { demoPersona, type DemoPersonaId } from '../domain/demo-persona';
+
 export const WORKSPACE_NAVIGATION = [
   { path: 'overview', label: 'Overview', icon: 'M3 10l9-7 9 7v10H3zM9 20v-6h6v6' },
   {
@@ -38,3 +40,17 @@ export const SETTINGS_NAVIGATION = {
 export const DEFAULT_WORKSPACE_PATH = 'overview';
 export const DEMO_SIGN_IN_PATH = 'demo-sign-in';
 export const DEMO_SIGN_IN_SUCCESS = Symbol('Demo sign-in completed');
+export const ROLE_GRANTS_PATH = 'role-grants';
+export const RETURN_FROM_ROLE_GRANTS = Symbol('Return from Role grants');
+const PERSONA_TRANSITION = Symbol('Demo persona transition');
+
+export function personaTransition(persona: DemoPersonaId) {
+  return { [PERSONA_TRANSITION]: persona };
+}
+
+export function transitionPersona(info: unknown) {
+  if (typeof info === 'object' && info !== null && PERSONA_TRANSITION in info) {
+    return demoPersona(info[PERSONA_TRANSITION]);
+  }
+  return undefined;
+}
