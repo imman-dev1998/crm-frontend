@@ -95,7 +95,7 @@ try {
       : route.continue(),
   );
   await page.goto(origin + '/');
-  await page.waitForURL(origin + '/pipeline');
+  await page.waitForURL(origin + '/overview');
   for (const path of routes) {
     const response = await page.goto(origin + '/' + path);
     assert.equal(response.status(), 200, 'Route must serve the SPA: ' + path);
