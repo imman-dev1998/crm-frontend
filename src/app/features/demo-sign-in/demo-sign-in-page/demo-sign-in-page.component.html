@@ -1,47 +1,26 @@
 <section class="sign-in-panel" aria-labelledby="sign-in-heading">
   <div class="panel-content">
-    <p class="brand"><span class="brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM9 5v14m6-14v14" /></svg>
-    </span> Relay CRM</p>
+    <p class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM9 5v14m6-14v14" /></svg>
+      </span>
+      Relay CRM
+    </p>
     <h1 id="sign-in-heading">Demo sign-in</h1>
-    <form
-      [formGroup]="form"
-      (ngSubmit)="submit()"
-      autocomplete="off"
-      aria-describedby="demo-description"
-    >
+    <form (submit)="submit($event, personaSelector.value)" aria-describedby="demo-description">
       <p id="demo-description">
-        Sign-in is optional. Use a fictional email and a dummy password. Do not enter real
-        credentials.
+        Sign-in is optional. Choose a fictional persona to preview simulated visibility. This does
+        not protect CRM data, and no credentials are required.
       </p>
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>Email</mat-label>
-        <input
-          #email
-          matInput
-          type="email"
-          formControlName="email"
-          [readonly]="submitting()"
-          required
-        />
-        <mat-error>{{ form.controls.email.getError('message') }}</mat-error>
+      <mat-form-field appearance="outline">
+        <mat-label>Demo persona</mat-label>
+        <select #personaSelector matNativeControl required>
+          @for (persona of personas(); track persona.id) {
+            <option [value]="persona.id">{{ persona.name }} &mdash; {{ persona.role }}</option>
+          }
+        </select>
       </mat-form-field>
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>Dummy password</mat-label>
-        <input
-          matInput
-          type="password"
-          formControlName="password"
-          autocomplete="new-password"
-          [readonly]="submitting()"
-          required
-        />
-        <mat-error>Enter a nonblank dummy password.</mat-error>
-      </mat-form-field>
-      <div role="status">{{ submitting() ? 'Signing in to the demo…' : '' }}</div>
-      <button matButton="filled" type="submit" [disabled]="submitting()" disabledInteractive>
-        Sign in
-      </button>
+      <button matButton="filled" type="submit">Sign in</button>
       <button matButton="outlined" type="button" (click)="leave()">
         Continue without signing in
       </button>
@@ -51,9 +30,12 @@
 </section>
 <div class="art-panel">
   <div class="art-content">
-    <p class="brand"><span class="brand-mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM9 5v14m6-14v14" /></svg>
-    </span> Relay / CRM</p>
+    <p class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM9 5v14m6-14v14" /></svg>
+      </span>
+      Relay / CRM
+    </p>
     <h2>Every relationship. One workspace.</h2>
     <p>Manage your customer relationships, leads, opportunities and follow-up.</p>
     <ul>

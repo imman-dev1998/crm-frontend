@@ -1,58 +1,53 @@
-import { TestBed } from '@angular/core/testing';
-import { NavigationStart, Router } from '@angular/router';
-import { Subject } from 'rxjs';
+﻿import { TestBed } from '@angular/core/testing';
+import { Router } from '@angular/router';
 import { vi } from 'vitest';
-import { DEMO_SIGN_IN_SUCCESS } from '../../../layout/workspace-navigation';
+import { DEMO_PERSONAS } from '../../../domain/demo-persona';
+import { transitionPersona } from '../../../layout/workspace-navigation';
+import { CrmStore } from '../../../state/crm-store';
 import { DemoSignInPageComponent } from './demo-sign-in-page.component';
 
 describe('DemoSignInPageComponent', () => {
   function setup() {
-    const events = new Subject<NavigationStart>();
+    const navigate = vi.fn().mockResolvedValue(true);
     const navigateByUrl = vi.fn().mockResolvedValue(true);
+    const enabled = DEMO_PERSONAS.filter(({ id }) => id !== 'team-lead');
     TestBed.configureTestingModule({
       providers: [
-        { provide: Router, useValue: { events, navigateByUrl, currentNavigation: () => null } },
+        { provide: Router, useValue: { navigate, navigateByUrl, currentNavigation: () => null } },
+        {
+          provide: CrmStore,
+          useValue: {
+            enabledPersonas: () => enabled,
+            enabledPersona: (value: unknown) => enabled.find(({ id }) => id === value),
+          },
+        },
       ],
     });
     const fixture = TestBed.createComponent(DemoSignInPageComponent);
-    const page = fixture.componentInstance;
-    page['form'].setValue({ email: 'fictional@example.test', password: 'dummy' });
-    return { page, events, navigateByUrl };
+    return { page: fixture.componentInstance, navigate, navigateByUrl };
   }
 
-  beforeEach(() => vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] }));
-  afterEach(() => vi.useRealTimers());
+  it.each([
+    ['representative', '/overview'],
+    ['administrator', '/settings'],
+  ])('routes %s to %s with transient persona context', (persona, path) => {
+    const { page, navigate } = setup();
+    page['submit'](new Event('submit'), persona);
+    page['submit'](new Event('submit'), persona);
 
-  it('runs only one simulation and returns no form values', () => {
-    const { page, navigateByUrl } = setup();
-    page['submit']();
-    page['submit']();
-    expect(page['submitting']()).toBe(true);
-    expect(vi.getTimerCount()).toBe(1);
-    vi.advanceTimersByTime(600);
-    page['leave']();
-    expect(navigateByUrl.mock.calls).toEqual([
-      ['/overview', { replaceUrl: true, info: DEMO_SIGN_IN_SUCCESS }],
-    ]);
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate.mock.calls[0][0]).toEqual(['/', path.slice(1)]);
+    expect(transitionPersona(navigate.mock.calls[0][1].info)?.id).toBe(persona);
   });
 
-  it('cancels the simulation as soon as the user exits', () => {
-    const { page, navigateByUrl } = setup();
-    page['submit']();
+  it('does not activate unknown or revoked personas or activate after cancelling', () => {
+    const { page, navigate, navigateByUrl } = setup();
+    page['submit'](new Event('submit'), 'unknown');
+    page['submit'](new Event('submit'), 'team-lead');
     page['leave']();
-    expect(vi.getTimerCount()).toBe(0);
-    vi.advanceTimersByTime(600);
-    expect(navigateByUrl.mock.calls).toEqual([
-      ['/overview', { replaceUrl: true, info: undefined }],
-    ]);
-  });
+    page['submit'](new Event('submit'), 'manager');
 
-  it('cancels when another navigation starts, before the outlet is destroyed', () => {
-    const { page, events, navigateByUrl } = setup();
-    page['submit']();
-    events.next(new NavigationStart(1, '/reports', 'popstate'));
-    expect(vi.getTimerCount()).toBe(0);
-    vi.advanceTimersByTime(600);
-    expect(navigateByUrl).not.toHaveBeenCalled();
+    expect(navigate).not.toHaveBeenCalled();
+    expect(navigateByUrl).toHaveBeenCalledWith('/overview', { replaceUrl: true });
   });
 });

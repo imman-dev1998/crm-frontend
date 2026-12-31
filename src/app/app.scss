@@ -102,10 +102,12 @@
   position: absolute;
   inset-block-start: calc(100% + var(--crm-gap-small));
   inset-inline-end: 0;
-  inline-size: min(220px, calc(100vw - 20px));
+  display: grid;
+  gap: var(--crm-gap-controls);
+  inline-size: min(320px, calc(100vw - 2 * var(--crm-content-padding)));
   max-block-size: calc(100dvh - var(--crm-header-height) - var(--crm-gap-controls));
   overflow: auto;
-  padding: var(--crm-gap-small);
+  padding: var(--crm-panel-padding);
   border: 1px solid var(--crm-border);
   border-radius: var(--crm-radius-panel);
   background: var(--crm-surface);
@@ -118,30 +120,62 @@
   }
 }
 
-.demo-account-identity {
+.demo-account-field {
   display: grid;
-  padding: var(--crm-gap-controls);
-  overflow-wrap: anywhere;
+  gap: var(--crm-gap-small);
+  min-inline-size: 0;
 
-  span {
-    color: var(--crm-text-muted);
-    min-width: 42px;
+  label {
+    font-size: var(--crm-font-label);
+    font-weight: var(--crm-weight-medium);
+  }
 
-    svg {
-      margin: 0;
+  select {
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: var(--crm-button-height);
+    padding: var(--crm-gap-small) var(--crm-gap-controls);
+    border: 1px solid var(--crm-control-border);
+    border-radius: var(--crm-radius-control);
+    color: var(--crm-text);
+    background: var(--crm-surface);
+    font-family: inherit;
+    font-size: var(--crm-font-control);
+    line-height: var(--crm-line-height);
+  }
+
+  // Keep the browser's native control while allowing labels to wrap where supported.
+  @supports (appearance: base-select) {
+    select,
+    select::picker(select) {
+      appearance: base-select;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+
+    select::picker(select) {
+      max-inline-size: anchor-size(width);
+      border: 1px solid var(--crm-control-border);
+      border-radius: var(--crm-radius-control);
+      background: var(--crm-surface);
+      color: var(--crm-text);
+    }
+
+    option {
+      display: block;
     }
   }
 }
 
-.demo-logout {
-  @include mat.button-overrides(
-    (
-      text-label-text-color: var(--crm-danger),
-    )
-  );
+.demo-account-identity {
+  display: grid;
+  gap: var(--crm-gap-small);
+  overflow-wrap: anywhere;
 
-  width: 100%;
-  justify-content: flex-start;
+  span {
+    color: var(--crm-text-muted);
+    font-size: var(--crm-font-small);
+  }
 }
 
 svg {

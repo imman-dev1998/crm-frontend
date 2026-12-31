@@ -46,77 +46,98 @@
         <strong>{{ pageLabel() }}</strong>
       </div>
       <div class="header-actions">
-        <button
-          matButton="outlined"
-          class="assistant-toggle"
-          [class.is-active]="assistantOpen()"
-          [attr.aria-expanded]="assistantOpen()"
-          aria-controls="workspace-assistant"
-          (click)="toggleAssistant()"
-          (keydown.escape)="closeAssistant(assistantToggle)"
-          #assistantToggle
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m12 2 2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8L12 2Z" />
-          </svg>
-          <span class="assistant-label">AI Assistant</span>
-        </button>
-        <a
-          routerLink="/activities"
-          [info]="'due-activities'"
-          class="activity-notification"
-          [attr.aria-label]="'Due activities: ' + due().length"
-          title="Due activities"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0" />
-          </svg>
-          <span aria-hidden="true">{{ due().length }} due</span>
-        </a>
-        <div
-          #demoAccount
-          class="demo-account"
-          (focusout)="dismissDemoAccountOnFocusExit($event)"
-        >
+        @if (assistantAvailable()) {
+          <button
+            matButton="outlined"
+            class="assistant-toggle"
+            [class.is-active]="assistantOpen()"
+            [attr.aria-expanded]="assistantOpen()"
+            aria-controls="workspace-assistant"
+            (click)="toggleAssistant()"
+            (keydown.escape)="closeAssistant()"
+            #assistantToggle
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m12 2 2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8L12 2Z" />
+            </svg>
+            <span class="assistant-label">AI Assistant</span>
+          </button>
+        }
+        @if (!session.administrator()) {
+          <a
+            routerLink="/activities"
+            [info]="'due-activities'"
+            class="activity-notification"
+            [attr.aria-label]="'Due activities: ' + due().length"
+            title="Due activities"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0" />
+            </svg>
+            <span aria-hidden="true">{{ due().length }} due</span>
+          </a>
+        }
+        <div #demoAccount class="demo-account" (focusout)="dismissDemoAccountOnFocusExit($event)">
           <button
             #demoAccountTrigger
             type="button"
             class="account-trigger"
-            [attr.aria-controls]="demoSignedIn() ? 'demo-account-panel' : null"
-            [attr.aria-expanded]="demoSignedIn() ? demoAccountOpen() : null"
-            [attr.aria-label]="demoSignedIn() ? 'Demo account: Jamie Lee' : 'Demo sign-in'"
+            [attr.aria-controls]="demoAccountOpen() ? 'demo-account-panel' : null"
+            [attr.aria-expanded]="session.persona() ? demoAccountOpen() : null"
+            [attr.aria-label]="
+              session.persona() ? 'Demo account: ' + session.persona()?.name : 'Demo sign-in'
+            "
             (click)="toggleDemoAccount()"
             (keydown.escape)="dismissDemoAccountOnEscape($event)"
           >
-            <span class="avatar" aria-hidden="true">JL</span>
+            <span class="avatar" aria-hidden="true">{{ session.persona()?.initials ?? 'JL' }}</span>
             <span class="account-name" aria-hidden="true">
-              {{ demoSignedIn() ? 'Jamie Lee' : 'Demo sign-in' }}
+              {{ session.persona()?.name ?? 'Demo sign-in' }}
             </span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
           </button>
-          @if (demoSignedIn()) {
-            <!-- Keep pointer focus inside when clicking non-interactive identity content. -->
-            <div
-              id="demo-account-panel"
-              class="demo-account-panel"
-              tabindex="-1"
-              [hidden]="!demoAccountOpen()"
-              (keydown.escape)="dismissDemoAccountOnEscape($event)"
-            >
-              <div class="demo-account-identity">
-                <strong>Jamie Lee</strong>
-                <span>jamie.lee@example.com</span>
-              </div>
-              <hr />
-              <button
-                matButton
-                type="button"
-                class="demo-logout"
-                (click)="logOutDemoAccount()"
+          @if (session.persona(); as persona) {
+            @if (demoAccountOpen()) {
+              <!-- Keep pointer focus inside when clicking non-interactive identity content. -->
+              <div
+                id="demo-account-panel"
+                class="demo-account-panel"
+                tabindex="-1"
+                (keydown.escape)="dismissDemoAccountOnEscape($event)"
               >
-                Log out
-              </button>
-            </div>
+                <div class="demo-account-identity">
+                  <strong>{{ persona.name }}</strong>
+                  <span>{{ persona.role }} &middot; Fictional persona</span>
+                  <span>Visibility is simulated.</span>
+                </div>
+                <hr />
+                <div class="demo-account-field">
+                  <label for="switch-persona">Switch demo persona</label>
+                  <select #switchPersona id="switch-persona" [value]="persona.id">
+                    @for (option of personas(); track option.id) {
+                      <option [value]="option.id" [selected]="option.id === persona.id">
+                        {{ option.name }} &mdash; {{ option.role }}
+                      </option>
+                    }
+                  </select>
+                </div>
+                <button
+                  matButton="outlined"
+                  type="button"
+                  (click)="switchDemoAccount(switchPersona.value)"
+                >
+                  Switch persona
+                </button>
+                <button
+                  matButton="outlined"
+                  type="button"
+                  class="crm-button-danger"
+                  (click)="logOutDemoAccount()"
+                >
+                  Log out
+                </button>
+              </div>
+            }
           }
         </div>
       </div>
@@ -130,31 +151,33 @@
       >
         <router-outlet />
       </main>
-      <aside
-        id="workspace-assistant"
-        class="assistant"
-        [hidden]="!assistantOpen()"
-        aria-labelledby="assistant-heading"
-        tabindex="-1"
-        (keydown.escape)="closeAssistant(assistantToggle)"
-      >
-        <div class="assistant-header">
-          <span class="assistant-mark" aria-hidden="true">✦</span>
-          <h2 id="assistant-heading">AI Assistant</h2>
-          <button
-            type="button"
-            class="icon-button"
-            aria-label="Close assistant"
-            (click)="closeAssistant(assistantToggle)"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" /></svg>
-          </button>
-        </div>
-        <app-assistant-panel
-          [visible]="assistantOpen() && !demoSignInOpen()"
-          (navigated)="collapseAssistantOverlay(assistantToggle)"
-        />
-      </aside>
+      @if (assistantAvailable()) {
+        <aside
+          id="workspace-assistant"
+          class="assistant"
+          [hidden]="!assistantOpen()"
+          aria-labelledby="assistant-heading"
+          tabindex="-1"
+          (keydown.escape)="closeAssistant()"
+        >
+          <div class="assistant-header">
+            <span class="assistant-mark" aria-hidden="true">✦</span>
+            <h2 id="assistant-heading">AI Assistant</h2>
+            <button
+              type="button"
+              class="icon-button"
+              aria-label="Close assistant"
+              (click)="closeAssistant()"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" /></svg>
+            </button>
+          </div>
+          <app-assistant-panel
+            [visible]="assistantOpen() && !demoSignInOpen()"
+            (navigated)="collapseAssistantOverlay()"
+          />
+        </aside>
+      }
     </div>
   </div>
 </div>

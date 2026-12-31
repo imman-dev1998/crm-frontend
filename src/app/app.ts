@@ -7,11 +7,13 @@ import {
   ElementRef,
   inject,
   Injector,
+  linkedSignal,
   signal,
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { Title } from '@angular/platform-browser';
 import {
   NavigationEnd,
@@ -20,13 +22,24 @@ import {
   RouterLink,
   RouterOutlet,
 } from '@angular/router';
-import { filter, map } from 'rxjs';
+import { filter, firstValueFrom, map } from 'rxjs';
+import { targetsRoleGrants } from './app.routes';
 import { CLIENT_BRANDING } from './core/config/client-branding';
+import { Feedback } from './core/feedback';
+import type { DemoPersona } from './domain/demo-persona';
 import { AssistantPanel } from './features/assistant/assistant-panel';
 import { WorkspaceSidebar } from './layout/workspace-sidebar';
-import { DEMO_SIGN_IN_PATH, DEMO_SIGN_IN_SUCCESS } from './layout/workspace-navigation';
+import {
+  DEMO_SIGN_IN_PATH,
+  personaTransition,
+  ROLE_GRANTS_PATH,
+  SETTINGS_NAVIGATION,
+  transitionPersona,
+} from './layout/workspace-navigation';
 import { revealWorkspaceFocus } from './layout/workspace-focus';
+import { canCloseRecordDraft } from './shared/record-form';
 import { CrmStore } from './state/crm-store';
+import { DemoSession } from './state/demo-session';
 
 @Component({
   host: { '(document:click)': 'dismissDemoAccountOnOutsideClick($event)' },
@@ -36,7 +49,8 @@ import { CrmStore } from './state/crm-store';
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly due = inject(CrmStore).due;
+  private readonly store = inject(CrmStore);
+  protected readonly due = this.store.due;
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   private readonly breakpoints = inject(BreakpointObserver);
@@ -44,17 +58,27 @@ export class App {
   private readonly demoAccountTrigger =
     viewChild<ElementRef<HTMLButtonElement>>('demoAccountTrigger');
   private readonly demoAccount = viewChild<ElementRef<HTMLElement>>('demoAccount');
+  private readonly assistantToggle = viewChild<MatButton>('assistantToggle');
+  private readonly dialogs = inject(MatDialog);
+  private readonly feedback = inject(Feedback);
+  protected readonly session = inject(DemoSession);
+  protected readonly personas = this.store.enabledPersonas;
+  protected readonly assistantAvailable = this.store.assistantAvailable;
   protected readonly branding = inject(CLIENT_BRANDING);
   protected readonly mobileNavigationOpen = signal(false);
-  protected readonly assistantOpen = signal(this.breakpoints.isMatched('(min-width: 1280px)'));
+  private readonly initiallyOpenAssistant =
+    this.assistantAvailable() && this.breakpoints.isMatched('(min-width: 1280px)');
+  protected readonly assistantOpen = linkedSignal<boolean, boolean>({
+    source: this.assistantAvailable,
+    computation: (available, previous) => available && !previous && this.initiallyOpenAssistant,
+  });
   private readonly assistantOverlayViewport = toSignal(
     this.breakpoints.observe('(max-width: 1180px)').pipe(map(({ matches }) => matches)),
     { requireSync: true },
   );
   protected readonly assistantOverlayOpen = computed(
-    () => this.assistantOpen() && this.assistantOverlayViewport(),
+    () => this.assistantOpen() && this.assistantAvailable() && this.assistantOverlayViewport(),
   );
-  protected readonly demoSignedIn = signal(false);
   protected readonly demoSignInOpen = signal(false);
   protected readonly demoAccountOpen = signal(false);
 
@@ -80,13 +104,11 @@ export class App {
       const onSignIn =
         this.router.routerState.snapshot.root.firstChild?.routeConfig?.path === DEMO_SIGN_IN_PATH;
       this.demoSignInOpen.set(onSignIn);
+      const requested = transitionPersona(this.router.currentNavigation()?.extras.info);
+      const persona = this.store.enabledPersona(requested?.id);
+      if (persona) this.applyPersona(persona);
       if (wasOnSignIn && !onSignIn) {
-        if (this.router.currentNavigation()?.extras.info === DEMO_SIGN_IN_SUCCESS) {
-          this.demoSignedIn.set(true);
-        }
-        afterNextRender(() => this.demoAccountTrigger()?.nativeElement.focus(), {
-          injector: this.injector,
-        });
+        this.focusDemoAccount();
       }
     });
     this.router.events
@@ -121,7 +143,7 @@ export class App {
   }
 
   protected toggleDemoAccount(): void {
-    if (!this.demoSignedIn()) {
+    if (!this.session.persona()) {
       void this.router.navigate(['/', DEMO_SIGN_IN_PATH], {
         info: this.router.parseUrl(this.router.url),
       });
@@ -153,22 +175,85 @@ export class App {
     this.demoAccountTrigger()?.nativeElement.focus();
   }
 
-  protected logOutDemoAccount(): void {
+  protected async switchDemoAccount(value: string): Promise<void> {
+    if (!this.store.enabledPersona(value) || value === this.session.id()) return;
+    if (!(await this.canChangePersona())) return;
+    const persona = this.store.enabledPersona(value);
+    if (!persona || persona.id === this.session.id()) return;
+    const currentPath = this.router.routerState.snapshot.root.firstChild?.routeConfig?.path;
+    if (this.leavingRoleGrants()) {
+      await this.replaceWithSettings(persona);
+      return;
+    }
+    if (persona.id === 'administrator' && currentPath !== SETTINGS_NAVIGATION.path) {
+      await this.router.navigate(['/', SETTINGS_NAVIGATION.path], {
+        info: personaTransition(persona.id),
+      });
+      return;
+    }
+    // Settings is also available to CRM personas, so keep it when switching from Casey.
+    this.applyPersona(persona);
+  }
+
+  protected async logOutDemoAccount(): Promise<void> {
+    if (!(await this.canChangePersona())) return;
+    if (this.leavingRoleGrants() && !(await this.replaceWithSettings())) return;
+    this.dialogs.closeAll();
     this.demoAccountOpen.set(false);
-    this.demoSignedIn.set(false);
+    this.session.setPersona(null);
+    this.assistantOpen.set(
+      this.assistantAvailable() && this.breakpoints.isMatched('(min-width: 1280px)'),
+    );
+    this.focusDemoAccount();
+  }
+
+  private leavingRoleGrants(): boolean {
+    // The guard can already have passed while the lazy child is absent from the snapshot.
+    return (
+      this.router.routerState.snapshot.root.firstChild?.firstChild?.routeConfig?.path ===
+        ROLE_GRANTS_PATH || targetsRoleGrants(this.router.currentNavigation())
+    );
+  }
+
+  private replaceWithSettings(persona?: DemoPersona): Promise<boolean> {
+    return this.router.navigate(['/', SETTINGS_NAVIGATION.path], {
+      replaceUrl: true,
+      // Supersede a pending child even when Settings is still the current URL.
+      onSameUrlNavigation: 'reload',
+      info: persona && personaTransition(persona.id),
+    });
+  }
+
+  private async canChangePersona(): Promise<boolean> {
+    const decision = canCloseRecordDraft(this.dialogs);
+    return typeof decision === 'boolean'
+      ? decision
+      : firstValueFrom(decision, { defaultValue: false });
+  }
+
+  private applyPersona(persona: DemoPersona): void {
+    this.dialogs.closeAll();
+    this.demoAccountOpen.set(false);
+    this.assistantOpen.set(false);
+    this.session.setPersona(persona.id);
+    this.feedback.success(`Previewing ${persona.name} — ${persona.role}.`);
+    this.focusDemoAccount();
+  }
+
+  private focusDemoAccount(): void {
     afterNextRender(() => this.demoAccountTrigger()?.nativeElement.focus(), {
       injector: this.injector,
     });
   }
 
-  protected collapseAssistantOverlay(toggle: MatButton): void {
+  protected collapseAssistantOverlay(): void {
     if (!this.assistantOverlayOpen()) return;
-    this.closeAssistant(toggle);
+    this.closeAssistant();
   }
 
-  protected closeAssistant(toggle: MatButton): void {
+  protected closeAssistant(): void {
     this.assistantOpen.set(false);
-    toggle.focus();
+    this.assistantToggle()?.focus();
   }
 
   protected revealFocus(): void {
