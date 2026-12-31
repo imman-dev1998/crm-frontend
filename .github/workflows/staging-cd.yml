@@ -1,0 +1,116 @@
+name: CRM staging CD
+run-name: Staging • ${{ inputs.commit_sha }} • CI ${{ inputs.ci_run_id }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      ci_run_id:
+        description: Successful CRM CI run ID on main in this repository
+        required: true
+        type: string
+      commit_sha:
+        description: Full accepted commit SHA for that CI run
+        required: true
+        type: string
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: crm-frontend-staging
+  cancel-in-progress: false
+
+env:
+  CI_RUN_ID: ${{ inputs.ci_run_id }}
+  RELEASE_SHA: ${{ inputs.commit_sha }}
+  WRANGLER_SEND_METRICS: 'false'
+
+jobs:
+  preflight:
+    if: github.repository == 'imman-dev1998/crm-frontend' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      artifact_id: ${{ steps.artifact.outputs.artifact_id }}
+      artifact_digest: ${{ steps.artifact.outputs.artifact_digest }}
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Check approval gate before requesting access to staging
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/staging-release.mjs gate
+      - name: Test staging deployment verification without credentials
+        run: node --test scripts/staging-release.test.mjs
+      - name: Download the original CI ZIP
+        id: artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/staging-release.mjs download
+      - name: Verify and extract static assets
+        shell: pwsh
+        env:
+          ARTIFACT_DIGEST: ${{ steps.artifact.outputs.artifact_digest }}
+        run: ./scripts/verify-staging-artifact.ps1 -Archive "$env:RUNNER_TEMP/crm-ci.zip" -Digest $env:ARTIFACT_DIGEST -Destination ./dist/crm-frontend/browser
+
+  deploy:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: staging
+      url: https://crm-frontend-staging.imman-dev1998.workers.dev
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Recheck approval gate and download the same CI ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED_ARTIFACT_ID: ${{ needs.preflight.outputs.artifact_id }}
+          EXPECTED_ARTIFACT_DIGEST: ${{ needs.preflight.outputs.artifact_digest }}
+        run: |
+          node scripts/staging-release.mjs gate
+          node scripts/staging-release.mjs download
+      - name: Install locked staging tools without credentials
+        run: |
+          npm ci --prefix scripts/staging-tools --ignore-scripts --no-audit --no-fund
+          test "$(node scripts/staging-tools/node_modules/wrangler/bin/wrangler.js --version)" = "4.177.0"
+      - name: Reverify and extract static assets
+        shell: pwsh
+        env:
+          ARTIFACT_DIGEST: ${{ needs.preflight.outputs.artifact_digest }}
+        run: ./scripts/verify-staging-artifact.ps1 -Archive "$env:RUNNER_TEMP/crm-ci.zip" -Digest $env:ARTIFACT_DIGEST -Destination ./dist/crm-frontend/browser
+      - name: Verify Worker identity and record the active rollback target
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/staging-release.mjs version before
+      - name: Deploy the verified static artifact to staging
+        id: publish
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          result=$(mktemp "$RUNNER_TEMP/wrangler-XXXXXXXX")
+          export WRANGLER_OUTPUT_FILE_PATH="$result"
+          node scripts/staging-tools/node_modules/wrangler/bin/wrangler.js deploy --config wrangler.staging.jsonc --name crm-frontend-staging
+          echo "result_path=$result" >> "$GITHUB_OUTPUT"
+      - name: Verify the Wrangler version is active at 100% on staging
+        env:
+          WRANGLER_OUTPUT_FILE_PATH: ${{ steps.publish.outputs.result_path }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/staging-release.mjs version after
+      - name: Verify the live HTTPS assets, headers and routes
+        run: node scripts/staging-release.mjs smoke
