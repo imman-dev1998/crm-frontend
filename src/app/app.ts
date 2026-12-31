@@ -58,10 +58,10 @@ export class App {
     this.navigationEnded.pipe(
       map(() => {
         const label: unknown = this.router.routerState.snapshot.root.firstChild?.data['label'];
-        return typeof label === 'string' ? label : 'Pipeline';
+        return typeof label === 'string' ? label : 'Overview';
       }),
     ),
-    { initialValue: 'Pipeline' },
+    { initialValue: 'Overview' },
   );
 
   constructor() {

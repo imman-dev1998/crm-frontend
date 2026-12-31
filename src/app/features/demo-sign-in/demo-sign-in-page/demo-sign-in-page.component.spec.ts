@@ -32,7 +32,7 @@ describe('DemoSignInPageComponent', () => {
     vi.advanceTimersByTime(600);
     page['leave']();
     expect(navigateByUrl.mock.calls).toEqual([
-      ['/pipeline', { replaceUrl: true, info: DEMO_SIGN_IN_SUCCESS }],
+      ['/overview', { replaceUrl: true, info: DEMO_SIGN_IN_SUCCESS }],
     ]);
   });
 
@@ -43,7 +43,7 @@ describe('DemoSignInPageComponent', () => {
     expect(vi.getTimerCount()).toBe(0);
     vi.advanceTimersByTime(600);
     expect(navigateByUrl.mock.calls).toEqual([
-      ['/pipeline', { replaceUrl: true, info: undefined }],
+      ['/overview', { replaceUrl: true, info: undefined }],
     ]);
   });
 

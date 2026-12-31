@@ -56,7 +56,8 @@ export class DemoSignInPageComponent {
     if (this.leaving) return;
     this.leaving = true;
     this.cancelled.next();
-    const destination = this.origin instanceof UrlTree ? this.origin : '/' + DEFAULT_WORKSPACE_PATH;
+    const destination =
+      !signedIn && this.origin instanceof UrlTree ? this.origin : '/' + DEFAULT_WORKSPACE_PATH;
     void this.router.navigateByUrl(destination, {
       replaceUrl: true,
       info: signedIn ? DEMO_SIGN_IN_SUCCESS : undefined,

@@ -1,14 +1,14 @@
 export const WORKSPACE_NAVIGATION = [
   { path: 'overview', label: 'Overview', icon: 'M3 10l9-7 9 7v10H3zM9 20v-6h6v6' },
   {
-    path: 'leads',
-    label: 'Leads',
-    icon: 'M9 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 19v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M19 8v6m-3-3h6',
-  },
-  {
     path: 'pipeline',
     label: 'Pipeline',
     icon: 'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 4v16m6-16v16M3 10h6m6 4h6',
+  },
+  {
+    path: 'leads',
+    label: 'Leads',
+    icon: 'M9 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 19v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M19 8v6m-3-3h6',
   },
   {
     path: 'contacts',
@@ -35,6 +35,6 @@ export const SETTINGS_NAVIGATION = {
   icon: 'M10 3h4l1 3 3 1 3 2v4l-3 2-1 3-3 3h-4l-1-3-3-1-3-2V9l3-2 3-1zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
 } as const;
 
-export const DEFAULT_WORKSPACE_PATH = 'pipeline';
+export const DEFAULT_WORKSPACE_PATH = 'overview';
 export const DEMO_SIGN_IN_PATH = 'demo-sign-in';
 export const DEMO_SIGN_IN_SUCCESS = Symbol('Demo sign-in completed');

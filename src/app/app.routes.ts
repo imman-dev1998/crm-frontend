@@ -26,9 +26,9 @@ export const routes: Routes = [
         (m) => m.DemoSignInPageComponent,
       ),
   },
-  // Use the shell's navigation definitions for route labels; only the landing page is eager.
+  // Use the shell's navigation definitions for route labels; Pipeline stays eager regardless of the landing page.
   ...[...WORKSPACE_NAVIGATION, SETTINGS_NAVIGATION].map(({ path, label }) =>
-    path === DEFAULT_WORKSPACE_PATH
+    path === 'pipeline'
       ? { path, component: PipelinePage, data: { label }, canDeactivate: [canLeaveRecordPage] }
       : {
           path,

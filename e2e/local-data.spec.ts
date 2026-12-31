@@ -10,7 +10,7 @@ test('seeds the Angular dataset on first browser load and leaves the prototype a
     }
   });
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Sales pipeline' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
 
   const readData = () =>
     page.evaluate(() => ({
@@ -23,6 +23,6 @@ test('seeds the Angular dataset on first browser load and leaves the prototype a
   expect(JSON.parse(initial.angular!)).toMatchObject({ version: 1, currency: 'PHP' });
 
   await page.reload();
-  await expect(page.getByRole('heading', { name: 'Sales pipeline' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Overview' })).toBeVisible();
   expect(await readData()).toEqual(initial);
 });

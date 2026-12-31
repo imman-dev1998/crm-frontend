@@ -65,7 +65,7 @@ describe('App', () => {
     expect(document.activeElement).toBe(toggle);
   });
 
-  it('redirects the root and unknown routes to the Pipeline placeholder', async () => {
+  it('redirects the root and unknown routes to Overview', async () => {
     const fixture = TestBed.createComponent(App);
     const router = TestBed.inject(Router);
     const shell: HTMLElement = fixture.nativeElement;
@@ -74,16 +74,16 @@ describe('App', () => {
     for (const url of ['/', '/missing']) {
       await router.navigateByUrl(url);
       await fixture.whenStable();
-      expect(router.url).toBe('/pipeline');
-      expect(shell.querySelector('main h1')?.textContent).toBe('Sales pipeline');
-      expect(shell.querySelector('.breadcrumb strong')?.textContent).toBe('Pipeline');
+      expect(router.url).toBe('/overview');
+      expect(shell.querySelector('main h1')?.textContent).toBe('Overview');
+      expect(shell.querySelector('.breadcrumb strong')?.textContent).toBe('Overview');
       expect(shell.querySelector('.sidebar [aria-current="page"]')?.getAttribute('href')).toBe(
-        '/pipeline',
+        '/overview',
       );
     }
   });
 
-  it('renders all nine approved navigation destinations in prototype order', async () => {
+  it('renders all nine approved navigation destinations in workspace order', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const shell: HTMLElement = fixture.nativeElement;
@@ -96,8 +96,8 @@ describe('App', () => {
       ]),
     ).toEqual([
       ['/overview', 'Overview'],
-      ['/leads', 'Leads'],
       ['/pipeline', 'Pipeline'],
+      ['/leads', 'Leads'],
       ['/contacts', 'Contacts'],
       ['/activities', 'Activities'],
       ['/sales-teams', 'Sales teams'],

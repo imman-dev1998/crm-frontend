@@ -3,12 +3,17 @@ import { seedCrm } from '../src/app/data-access/fictional-seed';
 import { MAX_AMOUNT_MINOR } from '../src/app/domain/money';
 import { auditAccessibility } from './audit-accessibility';
 
-test('opens Pipeline by default and keeps Leads selected after reload', async ({ page }) => {
+test('opens Overview before Pipeline and keeps Leads selected after reload', async ({ page }) => {
   await page.goto('/');
   const navigation = page.getByRole('navigation', { name: 'Workspace' });
   const pipeline = navigation.getByRole('link', { name: 'Pipeline', exact: true });
   const leads = navigation.getByRole('link', { name: 'Leads', exact: true });
 
+  await expect(page).toHaveURL(/\/overview$/);
+  await expect(page.getByRole('heading', { name: 'Overview', exact: true })).toBeVisible();
+  await expect(navigation.getByRole('link').first()).toHaveAccessibleName('Overview');
+  await expect(navigation.getByRole('link').nth(1)).toHaveAccessibleName('Pipeline');
+  await pipeline.click();
   await expect(page).toHaveURL(/\/pipeline$/);
   await expect(page.getByRole('heading', { name: 'Sales pipeline' })).toBeVisible();
   await expect(pipeline).toHaveAttribute('aria-current', 'page');

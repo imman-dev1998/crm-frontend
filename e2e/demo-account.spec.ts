@@ -57,7 +57,7 @@ test('mobile form comes first, supports keyboard navigation, and shows validatio
   await expect(trigger).toBeFocused();
 });
 
-test('desktop artwork sits beside the form and direct entry falls back to Pipeline', async ({
+test('desktop artwork sits beside the form and direct entry falls back to Overview', async ({
   page,
 }) => {
   await page.goto('/demo-sign-in');
@@ -68,7 +68,7 @@ test('desktop artwork sits beside the form and direct entry falls back to Pipeli
   expect(art!.y).toBe(panel!.y);
   await auditAccessibility(page);
   await page.getByRole('button', { name: 'Continue without signing in' }).click();
-  await expect(page).toHaveURL(/\/pipeline$/);
+  await expect(page).toHaveURL(/\/overview$/);
   await expect(signInTrigger(page)).toBeFocused();
 });
 
@@ -181,7 +181,7 @@ test('mobile account dropdown stays in the viewport and restores focus on Escape
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
   await expect(signInTrigger(page)).toBeFocused();
-  await expect(page).toHaveURL(/\/reports$/);
+  await expect(page).toHaveURL(/\/overview$/);
 });
 
 test('desktop account disclosure leaves the open assistant controls unobstructed', async ({ page }) => {
@@ -221,7 +221,7 @@ test('tabbing out of the demo account in either direction preserves the next foc
   await page.keyboard.press('Tab');
   await expect(logout).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Export CSV' })).toBeFocused();
+  await expect(page.getByRole('link', { name: 'Open pipeline' })).toBeFocused();
   await expect(panel).toBeHidden();
   await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 
@@ -247,7 +247,7 @@ test('tabbing out of the demo account in either direction preserves the next foc
   await expect(trigger).toBeFocused();
 });
 
-test('sign-in, logout, and refresh preserve the module and saved CRM data', async ({ page }) => {
+test('sign-in opens Overview; logout and refresh preserve the module and saved CRM data', async ({ page }) => {
   await page.addInitScript(() => {
     if (!sessionStorage.getItem('demo-test-fixture')) {
       localStorage.setItem('relay-crm-v1', 'prototype fixture');
@@ -268,12 +268,13 @@ test('sign-in, logout, and refresh preserve the module and saved CRM data', asyn
     await enterDemoValues(page);
     await page.getByLabel('Dummy password').press('Enter');
     await expect(accountTrigger(page)).toBeFocused();
-    await expect(page).toHaveURL(/\/settings$/);
+    await expect(page).toHaveURL(/\/overview$/);
     expect(await readStorage()).toEqual(before);
   }
 
   await signIn();
-  await page.getByRole('link', { name: 'Reports', exact: true }).click();
+  const navigation = page.getByRole('navigation', { name: 'Workspace' });
+  await navigation.getByRole('link', { name: 'Reports', exact: true }).click();
   await expect(page).toHaveURL(/\/reports$/);
   await expect(accountTrigger(page)).toBeVisible();
   await page.getByRole('link', { name: 'Settings', exact: true }).click();
@@ -295,6 +296,8 @@ test('sign-in, logout, and refresh preserve the module and saved CRM data', asyn
   expect(await readStorage()).toEqual(before);
 
   await signIn();
+  await page.getByRole('link', { name: 'Settings', exact: true }).click();
+  await expect(page).toHaveURL(/\/settings$/);
   await page.reload();
   await expect(signInTrigger(page)).toBeVisible();
   await expect(page).toHaveURL(/\/settings$/);

@@ -81,7 +81,7 @@ test('Pipeline button roles preserve keyboard selection and wrap stage actions o
 test('M05: board defaults, lane totals, sortable list, filtered KPIs and route-local Leads filters', async ({
   page,
 }) => {
-  await page.goto('/');
+  await page.goto('/pipeline');
   const board = page.getByRole('region', { name: 'Pipeline board' });
   await expect(board.locator('h2')).toHaveText(['New', 'Qualified', 'Proposal', 'Won', 'Lost']);
   await expect(board.locator('.lane-head small')).toHaveText([
