@@ -24,7 +24,14 @@ import { MatSort, MatSortHeader, type Sort } from '@angular/material/sort';
 import { NavigationEnd, Router } from '@angular/router';
 import type { Observable } from 'rxjs';
 import { LocalDateProvider } from '../../core/local-date-provider';
-import { STAGES, type Activity, type Opportunity, type Stage } from '../../domain/crm';
+import {
+  DEFAULT_PREFERENCES,
+  STAGES,
+  type Activity,
+  type Opportunity,
+  type PipelineView,
+  type Stage,
+} from '../../domain/crm';
 import {
   activityCategory,
   isOpenOpportunity,
@@ -85,7 +92,9 @@ export class PipelinePage {
     search.focus();
   }
 
-  protected readonly view = signal<'board' | 'list'>('board');
+  protected readonly view = signal<PipelineView>(
+    this.store.preferences()?.pipelineView ?? DEFAULT_PREFERENCES.pipelineView,
+  );
   protected readonly sort = signal<Sort>({ active: '', direction: '' });
 
   protected readonly rows = computed(() => {

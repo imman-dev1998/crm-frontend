@@ -1,5 +1,6 @@
 :host {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--crm-gap-panel);
   min-width: 0;
 }
@@ -15,7 +16,6 @@ h2 {
 }
 
 .setting-row,
-li,
 .empty {
   border-block-start: 1px solid var(--crm-border);
   padding: var(--crm-card-header-padding);
@@ -57,10 +57,46 @@ input {
   height: 18px;
 }
 
-ol {
-  margin: 0;
-  padding: 0;
-  list-style: none;
+select {
+  min-block-size: var(--crm-button-height);
+  padding-inline: var(--crm-gap-small);
+  color: var(--crm-text);
+  background: var(--crm-surface);
+  border: 1px solid var(--crm-border);
+  border-radius: var(--crm-radius-control);
+  font: inherit;
+}
+
+header a {
+  margin-block-start: var(--crm-gap-content);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-inline-size: 36rem;
+}
+
+th,
+td {
+  border-block-start: 1px solid var(--crm-border);
+  padding: var(--crm-card-header-padding);
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+th:last-child,
+td:last-child {
+  min-inline-size: 9rem;
+}
+
+.table-scroll:focus-visible {
+  outline-offset: -3px;
 }
 
 time {

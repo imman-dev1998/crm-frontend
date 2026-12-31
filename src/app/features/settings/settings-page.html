@@ -53,6 +53,10 @@
     }
   </form>
   <div class="setting-row">
+    <h3>Dataset currency</h3>
+    <p>{{ store.currency() ?? 'Unavailable' }}</p>
+  </div>
+  <div class="setting-row">
     <div>
       <h3>Data persistence</h3>
       <div role="status">
@@ -71,19 +75,32 @@
         }
       </div>
     </div>
-    <button matButton="outlined" type="button" [disabled]="!store.data()" (click)="exportBackup()">
-      Export backup
-    </button>
+    @if (store.session.canManageSettings()) {
+      <button
+        matButton="outlined"
+        type="button"
+        [disabled]="!store.data()"
+        (click)="exportBackup()"
+      >
+        Export backup
+      </button>
+    }
   </div>
-  <div class="setting-row reset">
-    <div>
-      <h3>Reset sample data</h3>
-      <p>Replace local records, preferences and history with the fictional starting data.</p>
+  @if (store.session.canManageSettings()) {
+    <div class="setting-row reset">
+      <div>
+        <h3>Reset sample data</h3>
+        <p>
+          Replace local records, preferences, demo grants and history with the fictional starting
+          data.
+        </p>
+      </div>
+      <button matButton="outlined" class="crm-button-danger" type="button" (click)="requestReset()">
+        Reset data
+      </button>
     </div>
-    <button matButton="outlined" class="crm-button-danger" type="button" (click)="requestReset()">
-      Reset data
-    </button>
-  </div>
+  }
+
   <div class="setting-row">
     <div>
       <h3>Application scope</h3>
@@ -100,18 +117,36 @@
   </div>
 </section>
 
-@if (store.data()) {
+@if (store.data() && store.session.canManageSettings()) {
   <section class="panel" aria-labelledby="settings-audit">
     <h2 id="settings-audit">Recent audit history</h2>
     @if (store.recentAudit().length) {
-      <ol role="list" aria-labelledby="settings-audit">
-        @for (entry of store.recentAudit(); track $index) {
-          <li>
-            <p>{{ entry.text }}</p>
-            <time [attr.datetime]="entry.time">{{ entry.time | date: 'medium' }}</time>
-          </li>
-        }
-      </ol>
+      <div class="table-scroll" role="region" aria-label="Scroll recent audit history" tabindex="0">
+        <table aria-labelledby="settings-audit">
+          <thead>
+            <tr>
+              <th scope="col">Time</th>
+              <th scope="col">Actor</th>
+              <th scope="col">Action</th>
+              <th scope="col">Record</th>
+              <th scope="col">Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (entry of store.recentAudit(); track $index) {
+              <tr>
+                <td>
+                  <time [attr.datetime]="entry.time">{{ entry.time | date: 'medium' }}</time>
+                </td>
+                <td>{{ entry.actor ?? 'Unavailable' }}</td>
+                <td>{{ entry.action ?? 'Unavailable' }}</td>
+                <td>{{ entry.record ?? 'Unavailable' }}</td>
+                <td>{{ entry.text }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
     } @else {
       <p class="empty">No changes yet.</p>
     }
