@@ -10,6 +10,7 @@ import {
   type AssistantMessage,
   type Currency,
 } from '../domain/crm';
+import { DEFAULT_DEMO_GRANTS } from '../domain/demo-persona';
 import { CrmStore } from './crm-store';
 
 const TODAY = '2026-01-01';
@@ -76,6 +77,141 @@ function expectOnlyAngularStorage(storage: ReturnType<typeof storageDouble>) {
 afterEach(() => {
   TestBed.resetTestingModule();
   vi.useRealTimers();
+});
+
+describe('SET-01–UX-01 snapshot preferences and persona grants', () => {
+  it.each(['PHP', 'USD'] as const)('loads legacy %s data without a write', (currency) => {
+    const seed = seedCrm(TODAY, currency);
+    const audit = [{ time: '2026-01-01T12:00:00.000Z', text: 'Legacy audit' }];
+    const assistant = { mode: 'guided', messages: [{ role: 'user', text: 'Legacy conversation' }] };
+    const raw = JSON.stringify({
+      version: 1,
+      ...seed,
+      demoGrants: undefined,
+      preferences: { autoProbability: false },
+      audit,
+      assistant,
+    });
+    const storage = storageDouble(raw);
+    const store = openStore(storage);
+    expect(store.data()).toEqual({ ...seed, preferences: manualProbability, audit, assistant });
+    expect(JSON.parse(store.exportBackup() ?? '')).toMatchObject({
+      currency,
+      preferences: manualProbability,
+      demoGrants: DEFAULT_DEMO_GRANTS,
+      audit,
+      assistant,
+    });
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(storage.entries.get(CRM_STORAGE_KEY)).toBe(raw);
+  });
+
+  it.each([
+    { preferences: { ...DEFAULT_PREFERENCES, pipelineView: 'grid' } },
+    { preferences: { ...DEFAULT_PREFERENCES, assistantEnabled: null } },
+    { preferences: { assistantEnabled: true } },
+    { demoGrants: { ...DEFAULT_DEMO_GRANTS, administrator: true } },
+    { demoGrants: { ...DEFAULT_DEMO_GRANTS, representative: 'false' } },
+    { demoGrants: { manager: true } },
+    { audit: [{ time: '2026-01-01T12:00:00.000Z', text: 'Partial metadata', actor: 'Casey' }] },
+  ])('rejects malformed extensions without rewriting (%j)', (override) => {
+    const raw = JSON.stringify({ ...usdFixture, ...override });
+    const storage = storageDouble(raw);
+    const store = openStore(storage);
+    expect(store.status()).toBe('invalid-data');
+    expect(storage.entries.get(CRM_STORAGE_KEY)).toBe(raw);
+    expect(storage.setItem).not.toHaveBeenCalled();
+  });
+
+  it('writes the full dataset, grant and Casey audit entry once, and rejects invalid changes', () => {
+    const storage = storageDouble(JSON.stringify(usdFixture));
+    const store = openStore(storage);
+    expect(store.setDemoGrant('representative', false, true)).toBe('invalid-record');
+    store.session.setPersona('administrator');
+    expect(store.setDemoGrant('administrator', false, true)).toBe('invalid-record');
+    expect(store.setDemoGrant('unknown', false, true)).toBe('invalid-record');
+    expect(store.setDemoGrant('representative', false, false)).toBe('confirmation-required');
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(store.setDemoGrant('representative', false, true)).toBe('saved');
+    expect(store.setDemoGrant('representative', false, true)).toBe('unchanged');
+    expect(storage.setItem).toHaveBeenCalledTimes(1);
+    expect(JSON.parse(storage.entries.get(CRM_STORAGE_KEY) ?? '')).toEqual({
+      ...usdFixture,
+      demoGrants: { ...DEFAULT_DEMO_GRANTS, representative: false },
+      audit: [
+        {
+          time: expect.any(String),
+          actor: 'Casey Flores',
+          action: 'Revoke persona',
+          record: 'representative',
+          text: 'Jamie Lee — Revoked.',
+        },
+      ],
+    });
+    expectOnlyAngularStorage(storage);
+    TestBed.resetTestingModule();
+    const reloaded = openStore(storage);
+    expect(reloaded.enabledPersona('representative')).toBeUndefined();
+    expect(reloaded.enabledPersona('administrator')).toBeDefined();
+    expect(storage.setItem).toHaveBeenCalledTimes(1);
+    reloaded.session.setPersona('administrator');
+    expect(reloaded.setDemoGrant('representative', true, true)).toBe('saved');
+    expect(reloaded.enabledPersona('representative')).toBeDefined();
+    expect(storage.setItem).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(['read', 'write'] as const)(
+    'keeps grant and audit together after a blocked %s',
+    (failure) => {
+      const raw = JSON.stringify(usdFixture);
+      const storage = storageDouble(raw);
+      const call = failure === 'read' ? storage.getItem : storage.setItem;
+      call.mockImplementationOnce(() => {
+        throw new Error('Blocked');
+      });
+      const store = openStore(storage);
+      store.session.setPersona('administrator');
+      expect(store.setDemoGrant('representative', false, true)).toBe('saved');
+      expect(store.status()).toBe('session-only');
+      expect(store.enabledPersona('representative')).toBeUndefined();
+      expect(JSON.parse(store.exportBackup() ?? '')).toMatchObject({
+        demoGrants: { representative: false },
+        audit: [{ actor: 'Casey Flores', record: 'representative' }],
+      });
+      expect(storage.entries.get(CRM_STORAGE_KEY)).toBe(raw);
+      expect(storage.setItem).toHaveBeenCalledTimes(failure === 'read' ? 0 : 1);
+    },
+  );
+
+  it('validates a preference save and blocks assistant mutations without clearing history', () => {
+    const storage = storageDouble(JSON.stringify(usdFixture));
+    const store = openStore(storage);
+    const assistant = store.data()?.assistant;
+    expect(store.savePreferences({ ...DEFAULT_PREFERENCES, assistantEnabled: null })).toBe(
+      'invalid-record',
+    );
+    expect(store.savePreferences(DEFAULT_PREFERENCES)).toBe('unchanged');
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(
+      store.savePreferences({
+        ...DEFAULT_PREFERENCES,
+        pipelineView: 'list',
+        assistantEnabled: false,
+      }),
+    ).toBe('saved');
+    expect(store.setAssistantMode('human')).toBe('invalid-record');
+    expect(store.appendAssistantMessages([{ role: 'user', text: 'Not added' }])).toBe(
+      'invalid-record',
+    );
+    expect(store.createHandoff({ ownerId: 'u1', subject: 'Not added', body: 'Not added' })).toBe(
+      'invalid-record',
+    );
+    expect(store.data()?.assistant).toEqual(assistant);
+    expect(store.recentAudit()).toMatchObject([
+      { actor: 'Signed-out workspace', action: 'Save preferences' },
+    ]);
+    expect(storage.setItem).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('M10 assistant handoffs', () => {
@@ -634,5 +770,117 @@ describe('CRM store logical edits and derived state', () => {
     vi.setSystemTime(new Date(2026, 0, 8, 12));
     TestBed.inject(DOCUMENT).defaultView!.dispatchEvent(new Event('focus'));
     expect(store.due()).toHaveLength(8);
+  });
+});
+
+describe('persona preview', () => {
+  it('applies opportunity precedence and does not broaden Alex’s sales scope at a shared contact', () => {
+    const storage = storageDouble(
+      JSON.stringify({
+        ...usdFixture,
+        opportunities: usdFixture.opportunities.map((record) =>
+          record.id === 'd2' ? { ...record, contactId: 'c1' } : record,
+        ),
+        communications: [
+          ...usdFixture.communications,
+          {
+            ...usdFixture.communications[0],
+            id: 'hidden-link',
+            contactId: 'c1',
+            opportunityId: 'd2',
+          },
+          {
+            ...usdFixture.communications[0],
+            id: 'contact-only',
+            contactId: 'c1',
+            opportunityId: null,
+          },
+          { ...usdFixture.communications[0], id: 'unlinked', contactId: null, opportunityId: null },
+          {
+            ...usdFixture.communications[0],
+            id: 'assigned-handoff',
+            contactId: null,
+            opportunityId: null,
+            type: 'Handoff',
+            status: 'Open',
+            ownerId: 'u1',
+            ownerName: 'Jamie Lee',
+          },
+        ],
+      }),
+    );
+    const store = openStore(storage);
+    store.session.setPersona('relationship');
+    expect(store.data()?.opportunities.map(({ id }) => id)).toEqual(['d1', 'd8']);
+    expect(store.data()?.contacts.map(({ id }) => id)).toEqual(['c1', 'c8', 'c9']);
+    expect(store.data()?.communications.map(({ id }) => id)).toEqual(['m3', 'contact-only']);
+    expect(store.moveOpportunity('d1', 'Won')).toBe('invalid-record');
+    expect(store.deleteCommunication('hidden-link', true)).toBe('unchanged');
+    expect(store.setAssistantMode('human')).toBe('invalid-record');
+    expect(store.exportBackup()).toBeNull();
+
+    store.session.setPersona('representative');
+    expect(store.data()?.communications.map(({ id }) => id)).toContain('assigned-handoff');
+    expect(store.data()?.communications.map(({ id }) => id)).not.toContain('unlinked');
+    store.session.setPersona('administrator');
+    expect(store.data()?.opportunities).toEqual([]);
+    expect(JSON.parse(store.exportBackup() ?? '{}')).toEqual(
+      JSON.parse(storage.entries.get(CRM_STORAGE_KEY) ?? '{}'),
+    );
+    store.session.setPersona(null);
+    expect(store.data()?.assistant).toEqual(usdFixture.assistant);
+    expect(storage.setItem).not.toHaveBeenCalled();
+  });
+
+  it('enforces scoped creation without persisting a projected view or temporary grants', () => {
+    const storage = storageDouble(JSON.stringify(usdFixture));
+    const store = openStore(storage);
+    const general = {
+      title: 'General follow-up',
+      type: 'Task',
+      opportunityId: null,
+      ownerId: 'u1',
+      dueDate: TODAY,
+      notes: '',
+    } as const;
+    const message = {
+      subject: 'Follow-up',
+      body: 'Check in',
+      type: 'Note',
+      contactId: null,
+      opportunityId: null,
+    } as const;
+
+    store.session.setPersona('relationship');
+    expect(store.saveActivity(general, null)).toBe('invalid-record');
+    expect(store.saveActivity({ ...general, opportunityId: 'd2' }, null)).toBe('invalid-record');
+    expect(store.logCommunication(message)).toBe('invalid-record');
+    expect(store.logCommunication({ ...message, contactId: 'c1', opportunityId: 'd2' })).toBe(
+      'invalid-record',
+    );
+    expect(storage.setItem).not.toHaveBeenCalled();
+    expect(store.saveActivity({ ...general, opportunityId: 'd1' }, null)).toBe('saved');
+    expect(store.logCommunication({ ...message, contactId: 'c1' })).toBe('saved');
+
+    store.session.setPersona('team-lead');
+    expect(store.saveActivity(general, null)).toBe('invalid-record');
+    expect(store.saveActivity({ ...general, ownerId: 'u4' }, null)).toBe('saved');
+    const contact = { ...usdFixture.contacts[0], id: 'new-contact', email: '' };
+    expect(store.saveContact(contact)).toBe('saved');
+    expect(store.data()?.contacts).toContainEqual(contact);
+    expect(store.saveContact({ ...contact, email: usdFixture.contacts[0].email })).toBe(
+      'duplicate-email',
+    );
+    store.session.setPersona('representative');
+    expect(store.saveActivity({ ...general, ownerId: null }, null)).toBe('invalid-record');
+    expect(store.saveActivity(general, null)).toBe('saved');
+    store.session.setPersona('team-lead');
+    expect(store.data()?.contacts).not.toContainEqual(contact);
+    store.session.setPersona(null);
+    expect(store.data()?.contacts).toContainEqual(contact);
+    expect(store.data()?.opportunities).toEqual(usdFixture.opportunities);
+    expect(store.data()?.assistant).toEqual(usdFixture.assistant);
+    expect(storage.entries.get(CRM_STORAGE_KEY)).not.toContain('temporaryContacts');
+    expectOnlyAngularStorage(storage);
   });
 });

@@ -102,11 +102,13 @@ test('AC-07: the persisted preference governs Pipeline moves, not closing or reo
   );
   await preference(page).focus();
   await page.keyboard.press('Space');
+  expect((await storage(page)).calls).toEqual([]);
+  await button(page, 'Save preferences').click();
   await page.reload();
   await expect(preference(page)).not.toBeChecked();
   expect((await storage(page)).calls).toEqual(['set:' + angularKey]);
   await expect(
-    page.getByRole('list', { name: 'Recent audit history' }).getByRole('listitem'),
+    page.getByRole('table', { name: 'Recent audit history' }).locator('tbody tr'),
   ).toHaveCount(1);
 
   const pipeline = () => page.getByRole('link', { name: 'Pipeline', exact: true }).click();
@@ -127,6 +129,7 @@ test('AC-07: the persisted preference governs Pipeline moves, not closing or reo
   await page.keyboard.press('Escape');
   await page.getByRole('link', { name: 'Settings', exact: true }).click();
   await preference(page).check();
+  await button(page, 'Save preferences').click();
   await page.reload();
   await expect(preference(page)).toBeChecked();
   await pipeline();
@@ -145,9 +148,20 @@ test('AC-17 and AC-22: USD stays authoritative; backup is complete; only confirm
     role: 'user' as const,
     text: 'Message ' + index,
   }));
-  const raw = JSON.stringify({ ...usd, audit, assistant: { mode: 'guided', messages } }, null, 2);
+  const raw = JSON.stringify(
+    {
+      ...usd,
+      demoGrants: undefined,
+      preferences: { autoProbability: true },
+      audit,
+      assistant: { mode: 'guided', messages },
+    },
+    null,
+    2,
+  );
   await loadSettings(page, raw);
   expect(await storage(page)).toEqual({ raw, prototype: 'prototype fixture', calls: [] });
+  await expect(page.getByText('USD', { exact: true })).toBeVisible();
 
   await page.getByRole('link', { name: 'Pipeline', exact: true }).click();
   const record = usd.opportunities.find(({ stage }) => stage === 'New')!;
@@ -156,6 +170,7 @@ test('AC-17 and AC-22: USD stays authoritative; backup is complete; only confirm
   await page.keyboard.press('Escape');
   await page.getByRole('link', { name: 'Settings', exact: true }).click();
   await preference(page).uncheck();
+  await button(page, 'Save preferences').click();
   const edited = await storage(page);
   expect(edited.calls).toEqual(Array(2).fill('set:' + angularKey));
   await page.reload();
@@ -172,9 +187,14 @@ test('AC-17 and AC-22: USD stays authoritative; backup is complete; only confirm
   expect(updated.history.slice(1)).toEqual(record.history);
   expect(backup.audit).toHaveLength(100);
   expect(backup.audit.slice(2)).toEqual(audit.slice(0, 98));
-  const recent = page.getByRole('list', { name: 'Recent audit history' }).getByRole('listitem');
-  await expect(recent.locator('p')).toHaveText(backup.audit.slice(0, 10).map(({ text }) => text));
+  const recent = page.getByRole('table', { name: 'Recent audit history' }).locator('tbody tr');
+  await expect(recent.locator('td:last-child')).toHaveText(
+    backup.audit.slice(0, 10).map(({ text }) => text),
+  );
   await expect(recent.locator('time')).toHaveCount(10);
+  await expect(recent.nth(1)).toContainText('Signed-out workspace');
+  await expect(recent.nth(1)).toContainText(record.id);
+  await expect(recent.nth(2).getByRole('cell', { name: 'Unavailable' })).toHaveCount(3);
 
   await (await openReset(page)).getByRole('button', { name: 'Cancel' }).click();
   await expect(button(page, 'Reset data')).toBeFocused();
@@ -225,7 +245,11 @@ for (const unavailable of ['read', 'write'] as const) {
     const raw = JSON.stringify(usd);
     await loadSettings(page, raw, unavailable);
     await preference(page).uncheck();
-    await expect(page.getByRole('status')).toContainText('only for this session');
+    await button(page, 'Save preferences').click();
+    await expect(
+      page.getByText('Storage unavailable. Changes will last only for this session.'),
+    ).toBeVisible();
+    await expect(page.getByText('Preferences updated for this session only.')).toBeVisible();
     expect(await downloadBackup(page)).toMatchObject({
       currency: unavailable === 'read' ? 'PHP' : 'USD',
       preferences: { autoProbability: false },
@@ -252,6 +276,47 @@ test('AC-18: failed recovery leaves invalid data in place', async ({ page }) => 
   });
 });
 
+test('saved Pipeline and Assistant preferences survive reload without clearing conversation', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const message = { role: 'user', text: 'Preserve this fictional conversation' };
+  await loadSettings(
+    page,
+    JSON.stringify({ ...usd, assistant: { mode: 'guided', messages: [message] } }),
+  );
+  const assistant = button(page, 'AI Assistant');
+  const assistantPreference = page.getByRole('checkbox', { name: /Simulated Assistant/ });
+  const pipelineDefault = page.getByRole('combobox', { name: 'Default Pipeline view' });
+  const save = button(page, 'Save preferences');
+  const settings = page.getByRole('link', { name: 'Settings', exact: true });
+  const pipeline = page.getByRole('link', { name: 'Pipeline', exact: true });
+  await expect(assistant).toHaveAttribute('aria-expanded', 'true');
+  await pipelineDefault.selectOption('list');
+  await assistantPreference.uncheck();
+  await expect(assistant).toHaveAttribute('aria-expanded', 'true');
+  await save.click();
+  await expect(assistant).toHaveCount(0);
+  await pipeline.click();
+  await expect(button(page, 'List')).toHaveAttribute('aria-pressed', 'true');
+  await button(page, 'Board').click();
+  await expect(button(page, 'Board')).toHaveAttribute('aria-pressed', 'true');
+  expect((await storage(page)).calls).toEqual(['set:' + angularKey]);
+  await page.reload();
+  await expect(button(page, 'List')).toHaveAttribute('aria-pressed', 'true');
+  await expect(assistant).toHaveCount(0);
+  await settings.click();
+  await expect(pipelineDefault).toHaveValue('list');
+  await assistantPreference.check();
+  await save.click();
+  await expect(assistant).toHaveAttribute('aria-expanded', 'false');
+  await assistant.click();
+  await expect(page.getByText(message.text, { exact: true })).toBeVisible();
+  expect(await downloadBackup(page)).toMatchObject({
+    assistant: { mode: 'guided', messages: [message] },
+  });
+});
+
 for (const width of [390, 1440]) {
   test(`Settings keyboard, layout and axe at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
@@ -259,6 +324,11 @@ for (const width of [390, 1440]) {
     await preference(page).focus();
     await page.keyboard.press('Space');
     await expect(preference(page)).not.toBeChecked();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('checkbox', { name: /Simulated Assistant/ })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(button(page, 'Save preferences')).toBeFocused();
+    await page.keyboard.press('Enter');
     await page.keyboard.press('Tab');
     await expect(button(page, 'Export backup')).toBeFocused();
     await page.keyboard.press('Tab');
