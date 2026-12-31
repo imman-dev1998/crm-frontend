@@ -3,6 +3,7 @@ import { DOCUMENT } from '@angular/common';
 import {
   afterNextRender,
   Component,
+  computed,
   ElementRef,
   inject,
   Injector,
@@ -46,6 +47,13 @@ export class App {
   protected readonly branding = inject(CLIENT_BRANDING);
   protected readonly mobileNavigationOpen = signal(false);
   protected readonly assistantOpen = signal(this.breakpoints.isMatched('(min-width: 1280px)'));
+  private readonly assistantOverlayViewport = toSignal(
+    this.breakpoints.observe('(max-width: 1180px)').pipe(map(({ matches }) => matches)),
+    { requireSync: true },
+  );
+  protected readonly assistantOverlayOpen = computed(
+    () => this.assistantOpen() && this.assistantOverlayViewport(),
+  );
   protected readonly demoSignedIn = signal(false);
   protected readonly demoSignInOpen = signal(false);
   protected readonly demoAccountOpen = signal(false);
@@ -154,7 +162,11 @@ export class App {
   }
 
   protected collapseAssistantOverlay(toggle: MatButton): void {
-    if (!this.breakpoints.isMatched('(max-width: 1180px)')) return;
+    if (!this.assistantOverlayOpen()) return;
+    this.closeAssistant(toggle);
+  }
+
+  protected closeAssistant(toggle: MatButton): void {
     this.assistantOpen.set(false);
     toggle.focus();
   }

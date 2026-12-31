@@ -53,6 +53,7 @@
           [attr.aria-expanded]="assistantOpen()"
           aria-controls="workspace-assistant"
           (click)="toggleAssistant()"
+          (keydown.escape)="closeAssistant(assistantToggle)"
           #assistantToggle
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -122,12 +123,20 @@
     </header>
 
     <div class="workspace-content">
-      <main class="main-content" (focusin)="revealFocus()"><router-outlet /></main>
+      <main
+        class="main-content"
+        [inert]="assistantOverlayOpen() && !demoSignInOpen()"
+        (focusin)="revealFocus()"
+      >
+        <router-outlet />
+      </main>
       <aside
         id="workspace-assistant"
         class="assistant"
         [hidden]="!assistantOpen()"
         aria-labelledby="assistant-heading"
+        tabindex="-1"
+        (keydown.escape)="closeAssistant(assistantToggle)"
       >
         <div class="assistant-header">
           <span class="assistant-mark" aria-hidden="true">✦</span>
@@ -136,7 +145,7 @@
             type="button"
             class="icon-button"
             aria-label="Close assistant"
-            (click)="assistantOpen.set(false); assistantToggle.focus()"
+            (click)="closeAssistant(assistantToggle)"
           >
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6" /></svg>
           </button>

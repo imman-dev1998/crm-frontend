@@ -92,6 +92,36 @@ test('sign-in stacks at 760px and keeps the two panels side by side at 761px', a
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(760);
 });
 
+test('demo sign-in stays operable with the Assistant overlay open', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 900 });
+  await page.goto('/contacts');
+  await page.getByRole('button', { name: 'AI Assistant', exact: true }).click();
+  const assistant = page.getByRole('complementary', { name: 'AI Assistant' });
+  const main = page.locator('main');
+  await expect(assistant).toBeVisible();
+  await expect(main).toHaveAttribute('inert', '');
+
+  await signInTrigger(page).click();
+  await expect(page).toHaveURL(/\/demo-sign-in$/);
+  await expect(assistant).toBeHidden();
+  await expect(main).not.toHaveAttribute('inert');
+  await expect(page.getByRole('textbox', { name: 'Email' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page).toHaveURL(/\/contacts$/);
+  await expect(signInTrigger(page)).toBeFocused();
+  await expect(assistant).toBeVisible();
+  await expect(main).toHaveAttribute('inert', '');
+
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('textbox', { name: 'Email' })).toBeFocused();
+  await enterDemoValues(page);
+  await page.getByLabel('Dummy password').press('Enter');
+  await expect(page).toHaveURL(/\/overview$/);
+  await expect(accountTrigger(page)).toBeFocused();
+  await expect(assistant).toBeVisible();
+  await expect(main).toHaveAttribute('inert', '');
+});
+
 for (const { exit, fromButton } of [
   { exit: 'Cancel' },
   { exit: 'Continue without signing in' },

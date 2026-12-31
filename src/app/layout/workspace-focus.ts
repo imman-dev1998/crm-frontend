@@ -12,6 +12,19 @@ export function revealWorkspaceFocus(target: Element | null): void {
   const top = (header?.bottom ?? 0) + FOCUS_GAP;
   const bottom = (snackbar?.top ?? browser.innerHeight) - FOCUS_GAP;
   const bounds = target.getBoundingClientRect();
+  const scrollRegion = target.parentElement?.closest<HTMLElement>('.scroll-region');
+  if (scrollRegion) {
+    const region = scrollRegion.getBoundingClientRect();
+    const left = region.left + scrollRegion.clientLeft + FOCUS_GAP;
+    const right = left + scrollRegion.clientWidth - 2 * FOCUS_GAP;
+    // Native focus scrolling may leave a partly visible control clipped at the scrollport edge.
+    if (bounds.left < left) {
+      scrollRegion.scrollBy({ left: bounds.left - left, behavior: 'instant' });
+    } else if (bounds.right > right && bounds.width < right - left) {
+      scrollRegion.scrollBy({ left: bounds.right - right, behavior: 'instant' });
+    }
+  }
+
   if (bounds.top < top) {
     browser.scrollBy({ top: bounds.top - top, behavior: 'instant' });
   } else if (bounds.bottom > bottom && bounds.height < bottom - top) {
