@@ -82,7 +82,7 @@ The PDF defines ten functional areas across pages 2–3. All ten are represented
 | 9 | Settings | Settings panels | Preferences, backup, reset and audit history |
 | 10 | AI Assistant | Global side panel | Simulated insights, guided actions and human handoffs |
 
-The **Pipeline** is the initial application screen, not Overview.
+The original prototype starts on **Pipeline**. The approved application starts on **Overview** (FR-NAV-01).
 
 Source: [Navigation and initial application state](./references/old/relay-crm.html#L44).
 
@@ -1353,8 +1353,8 @@ C37, ADR-04 and ADR-05 establish the [approved routing model](./architecture.md#
 | Feature | Route |
 |---|---|
 | Overview | `/overview` |
-| Leads | `/leads` |
 | Pipeline | `/pipeline` |
+| Leads | `/leads` |
 | Contacts | `/contacts` |
 | Activities | `/activities` |
 | Sales teams | `/sales-teams` |
@@ -1363,7 +1363,7 @@ C37, ADR-04 and ADR-05 establish the [approved routing model](./architecture.md#
 | Settings | `/settings` |
 | AI Assistant | Global panel, no dedicated route |
 
-Redirect the application root to `/pipeline` to preserve the prototype's initial screen.
+Redirect root, unknown routes and successful demo sign-in to `/overview` (ADR-04).
 
 ### 11.3 Approved separation of responsibilities
 

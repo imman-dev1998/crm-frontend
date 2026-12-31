@@ -13,7 +13,7 @@ The approved MVP rules take precedence over the prototype. The architecture dete
 | ADR-01 | Angular version | Angular 22.x. |
 | ADR-02 | Workspace | Single Angular application at the repository root. |
 | ADR-03 | Organization | Feature-based with shared domain, state and data-access boundaries. |
-| ADR-04 | Routing | Nine module routes, default Pipeline, dialog-based record details. |
+| ADR-04 | Routing | Nine module routes, default Overview, dialog-based record details. |
 | ADR-05 | Loading | Eager Pipeline, lazy secondary routes. |
 | ADR-06 | State management | Angular Signals and injectable services. |
 | ADR-07 | Shared state | Single application-scoped CRM store with focused feature actions. Derive the filtered Pipeline activity count separately from global notifications. |
@@ -51,8 +51,8 @@ Create only the boundaries needed by actual features. Pages coordinate user acti
 
 | Route | Page responsibility |
 |---|---|
-| `/pipeline` | Board, lanes, cards, list, opportunity details, editing and stage changes. |
 | `/overview` | KPIs, stage distribution, due work and top open opportunities. |
+| `/pipeline` | Board, lanes, cards, list, opportunity details, editing and stage changes. |
 | `/leads` | Lead list, details, status actions and conversion. |
 | `/contacts` | Contact list, forms and related CRM records. |
 | `/activities` | Follow-up scheduling, due categories, completion and reopening. |
@@ -62,13 +62,15 @@ Create only the boundaries needed by actual features. Pages coordinate user acti
 | `/settings` | Preferences, persistence status, backup, reset and audit. |
 | `/demo-sign-in` | Optional, simulated sign-in on a lazy standalone page; not a CRM module. |
 
-Redirect the root and unknown routes to Pipeline. The assistant remains mounted across navigation, not on its own route. Keep record details in dialogs. Pass team shortcuts, notification filters and post-conversion context in memory; refresh retains only the module. Lazy secondary routes reduce initial loading at the cost of first-navigation loading. Avoid importing whole feature pages to reuse a dialog.
+Redirect the root and unknown routes to Overview. The assistant remains mounted across navigation, not on its own route. Keep record details in dialogs. Pass team shortcuts, notification filters and post-conversion context in memory; refresh retains only the module. Lazy secondary routes reduce initial loading at the cost of first-navigation loading. Avoid importing whole feature pages to reuse a dialog.
 
-The signed-out avatar opens the demo sign-in page with workspace chrome hidden. The sign-in panel uses the workspace sidebar's plum (`--crm-navigation`). It precedes the decorative CRM artwork on a warm-gray backdrop with a soft teal highlight and stacks above it at 760px and below. The page keeps fictional credentials local and reuses the typed demo form validation. Cancel, Continue without signing in and successful sign-in return to the originating workspace URL and refocus the avatar. The origin is transient router context; direct entry or a reload of the sign-in page uses Pipeline as the return destination. Leaving cancels any pending simulation.
+The signed-out avatar opens the demo sign-in page with workspace chrome hidden. The Relay sign-in layout places the plum introduction to the left of the form above 760 px. At 760 px and below, the form stacks above the introduction. The page keeps fictional credentials local and reuses the typed demo form validation. Successful sign-in opens Overview. Cancel, Escape and Continue without signing in return to the originating workspace URL. All exits refocus the avatar. The origin is transient router context; direct entry or a reload of the sign-in page uses Overview as the return destination. Leaving cancels any pending simulation.
 
 The shell holds Jamie Lee's demo identity in memory across module navigation. The signed-in JL avatar toggles a non-modal disclosure under the trigger, with the fixed demo name and email (not the submitted form values). Tab reaches Log out; tabbing out of the disclosure or clicking outside dismisses it without redirecting focus. Escape closes the panel and restores avatar focus. Logout clears only the in-memory identity and focuses Demo sign-in; neither logout nor refresh changes the current workspace module or saved CRM dataset. Sign-in never authenticates users, uses a CID, gates any module or persists credentials.
 
 When the desktop assistant is docked and open, the disclosure opens beside it so the assistant controls remain unobstructed. Outside that state, the disclosure remains aligned with the avatar.
+
+When the assistant overlays the workspace, the routed workspace content is inert so keyboard focus cannot move behind the panel. Demo sign-in hides the Assistant and remains interactive; returning to the workspace restores the overlay if it was open. A docked assistant leaves the routed content interactive. Escape from the assistant or its toggle closes it and returns focus to the toggle.
 
 ## 3. State, relationships and workflows
 

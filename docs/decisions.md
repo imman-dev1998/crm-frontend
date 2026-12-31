@@ -11,8 +11,8 @@ Approval covers the design, not dependency installation, implementation or Git o
 | ADR-01 | Angular 22.x, standalone components, strict TypeScript and client-side rendering. | One compatible Angular, CLI, Material and CDK release line supports the native Node.js/npm environment. A local CRM does not need a rendering server. Pin resolved dependencies through the lockfile. |
 | ADR-02 | One Angular workspace at the frontend repository root. | One application needs one build and dependency tree. Keep documentation and the original references outside application sources. No nested workspace, monorepo tooling, Docker or backend. |
 | ADR-03 | Organize by feature with separate shared UI, domain, state and data-access responsibilities. | Keep related screens, forms and tests together. Shared operations such as conversion belong outside page components. Avoid empty layers and dependencies between feature pages. |
-| ADR-04 | Nine module routes, Pipeline as the default, record details and forms in dialogs, assistant in the persistent shell. | Refresh preserves the active module without persisting temporary filters. This matches C36–C37; individual record URLs are deferred. |
-| ADR-05 | Load Pipeline eagerly and secondary pages lazily. | The normal entry screen is immediately available. Secondary pages may take longer on first access; reuse dialogs without importing entire pages. |
+| ADR-04 | Nine module routes, Overview first in navigation and the default for root, unknown URLs and successful demo sign-in, Pipeline second, record details and forms in dialogs, assistant in the persistent shell. | Refresh preserves the active module without persisting temporary filters. This matches C36–C37; individual record URLs are deferred. |
+| ADR-05 | Load Pipeline eagerly and secondary pages lazily. | Pipeline remains immediately available; Overview loads on demand even when it is the landing page. Secondary pages may take longer on first access; reuse dialogs without importing entire pages. |
 
 ## State and domain
 
