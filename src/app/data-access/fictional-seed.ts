@@ -15,6 +15,8 @@ import type {
   Source,
   Stage,
 } from '../domain/crm';
+import { DEFAULT_PREFERENCES } from '../domain/crm';
+import { DEFAULT_DEMO_GRANTS } from '../domain/demo-persona';
 import { addCalendarDays } from '../domain/local-date';
 
 const PEOPLE = [
@@ -219,7 +221,8 @@ export function seedCrm(today: LocalDate, currency: Currency): CrmData {
     opportunities,
     activities,
     communications,
-    preferences: { autoProbability: true },
+    preferences: DEFAULT_PREFERENCES,
+    demoGrants: DEFAULT_DEMO_GRANTS,
     audit: [],
     assistant: {
       mode: 'ai',

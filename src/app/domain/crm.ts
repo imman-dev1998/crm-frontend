@@ -105,13 +105,27 @@ export type Communication = CommunicationRecord &
       }
   );
 
+export const PIPELINE_VIEWS = ['board', 'list'] as const;
+export type PipelineView = (typeof PIPELINE_VIEWS)[number];
+
 export interface Preferences {
   readonly autoProbability: boolean;
+  readonly pipelineView: PipelineView;
+  readonly assistantEnabled: boolean;
 }
+
+export const DEFAULT_PREFERENCES: Preferences = {
+  autoProbability: true,
+  pipelineView: 'board',
+  assistantEnabled: true,
+};
 
 export interface AuditEntry {
   readonly time: string;
   readonly text: string;
+  readonly actor?: string;
+  readonly action?: string;
+  readonly record?: string;
 }
 
 export interface AssistantMessage {
@@ -134,6 +148,7 @@ export interface CrmData {
   readonly activities: readonly Activity[];
   readonly communications: readonly Communication[];
   readonly preferences: Preferences;
+  readonly demoGrants: import('./demo-persona').DemoGrants;
   /** Newest first. */
   readonly audit: readonly AuditEntry[];
   readonly assistant: AssistantHistory;

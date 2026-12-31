@@ -7,27 +7,51 @@
 
 <section class="panel" aria-labelledby="settings-preferences">
   <h2 id="settings-preferences">Preferences and local data</h2>
-  <div class="setting-row">
-    <div>
-      <h3 id="probability-label">Automatic stage probability</h3>
-      <p id="probability-help">
-        Apply the destination stage’s default probability when moving between open stages. Closing
-        and reopening always use stage defaults.
-      </p>
+  <form [formGroup]="preferences" (ngSubmit)="savePreferences()">
+    <div class="setting-row">
+      <label for="pipeline-default">Default Pipeline view</label>
+      <select id="pipeline-default" formControlName="pipelineView">
+        <option value="board">Board</option>
+        <option value="list">List</option>
+      </select>
     </div>
-    <label>
-      <input
-        #autoProbability
-        type="checkbox"
-        aria-labelledby="probability-label probability-enabled"
-        aria-describedby="probability-help"
-        [checked]="store.data()?.preferences?.autoProbability ?? false"
-        [disabled]="!store.data()"
-        (change)="setAutoProbability(autoProbability.checked)"
-      />
-      <span id="probability-enabled">Enabled</span>
-    </label>
-  </div>
+    <div class="setting-row">
+      <div>
+        <h3 id="probability-label">Automatic stage probability</h3>
+        <p id="probability-help">
+          Apply the destination stage’s default probability when moving between open stages. Closing
+          and reopening always use stage defaults.
+        </p>
+      </div>
+      <label>
+        <input
+          type="checkbox"
+          aria-labelledby="probability-label probability-enabled"
+          aria-describedby="probability-help"
+          formControlName="autoProbability"
+        />
+        <span id="probability-enabled">Enabled</span>
+      </label>
+    </div>
+    <div class="setting-row">
+      <h3 id="assistant-preference">Simulated Assistant</h3>
+      <label>
+        <input
+          type="checkbox"
+          aria-labelledby="assistant-preference assistant-enabled"
+          formControlName="assistantEnabled"
+        />
+        <span id="assistant-enabled">Enabled</span>
+      </label>
+    </div>
+    @if (store.session.canManageSettings()) {
+      <div class="setting-row">
+        <button matButton="filled" type="submit" [disabled]="!store.data()">
+          Save preferences
+        </button>
+      </div>
+    }
+  </form>
   <div class="setting-row">
     <div>
       <h3>Data persistence</h3>

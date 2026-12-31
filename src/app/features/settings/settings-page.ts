@@ -1,13 +1,20 @@
 import { DatePipe, DOCUMENT } from '@angular/common';
-import { Component, DestroyRef, inject } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  effect,
+  inject,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { Confirmation } from '../../core/confirmation';
 import { Feedback } from '../../core/feedback';
+import { DEFAULT_PREFERENCES } from '../../domain/crm';
 import { CrmStore } from '../../state/crm-store';
 
 @Component({
-  imports: [DatePipe, MatButton],
+  imports: [DatePipe, MatButton, ReactiveFormsModule],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.scss',
 })
@@ -17,9 +24,23 @@ export class SettingsPage {
   private readonly feedback = inject(Feedback);
   private readonly document = inject(DOCUMENT);
   private readonly scope = inject(DestroyRef);
+  protected readonly preferences = inject(NonNullableFormBuilder).group(DEFAULT_PREFERENCES);
 
-  protected setAutoProbability(enabled: boolean): void {
-    this.store.setAutoProbability(enabled);
+  constructor() {
+    effect(() => {
+      const saved = this.store.preferences();
+      const editable = this.store.session.canManageSettings();
+      this.preferences.reset(saved ?? DEFAULT_PREFERENCES);
+      if (editable && saved) this.preferences.enable();
+      else this.preferences.disable();
+    });
+  }
+
+  protected savePreferences(): void {
+    const result = this.store.savePreferences(this.preferences.getRawValue());
+    if (result !== 'saved') return;
+    if (this.store.status() === 'stored') this.feedback.success('Preferences saved.');
+    else this.feedback.warning('Preferences updated for this session only.');
   }
 
   protected exportBackup(): void {
@@ -41,13 +62,14 @@ export class SettingsPage {
       .confirm({
         title: 'Reset sample data?',
         message:
-          'This replaces local records, preferences, audit history and assistant history with the fictional starting data. This cannot be undone.',
+          'This replaces local records, preferences, demo grants, audit history and assistant history with the fictional starting data. This cannot be undone.',
         confirmLabel: 'Reset data',
       })
       .pipe(takeUntilDestroyed(this.scope))
       .subscribe((confirmed) => {
         if (!confirmed) return;
         this.store.reset(true);
+        this.preferences.reset(this.store.preferences() ?? DEFAULT_PREFERENCES);
         // Confirmation permits the reset; the resulting status determines what actually persisted.
         switch (this.store.status()) {
           case 'stored':

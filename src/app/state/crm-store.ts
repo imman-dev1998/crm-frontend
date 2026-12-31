@@ -1,6 +1,6 @@
 import { Service, computed, inject, signal } from '@angular/core';
 import { LocalDateProvider } from '../core/local-date-provider';
-import { retainHistory } from '../data-access/crm-snapshot';
+import { retainHistory, validPreferences } from '../data-access/crm-snapshot';
 import { LocalCrmRepository } from '../data-access/local-crm-repository';
 import {
   ACTIVITY_TYPES,
@@ -10,6 +10,7 @@ import {
   type AssistantMessage,
   type Activity,
   type AssistantMode,
+  type AuditEntry,
   type Communication,
   type Contact,
   type CrmData,
@@ -41,6 +42,14 @@ import {
   validLead,
   validSalesperson,
 } from '../domain/validation';
+import {
+  DEFAULT_DEMO_GRANTS,
+  DEMO_PERSONAS,
+  DEMO_TEAM,
+  REPRESENTATIVE_OWNER_ID,
+  scopeCrmData,
+} from '../domain/demo-persona';
+import { DemoSession } from './demo-session';
 
 export type ActivityDraft = Omit<Activity, 'id' | 'status' | 'completedDate'>;
 export type HandoffDraft = Pick<
@@ -63,16 +72,41 @@ export type ChangeResult =
   | 'linked-record'
   | 'confirmation-required';
 
+type AuditChange = Pick<Required<AuditEntry>, 'action' | 'record' | 'text'>;
+
 /** Shared reactive snapshot; feature actions submit changes here rather than writing storage. */
 @Service()
 export class CrmStore {
+  readonly session = inject(DemoSession);
   private readonly repository = inject(LocalCrmRepository);
   private readonly dates = inject(LocalDateProvider);
   private readonly state = signal(this.repository.load());
 
   readonly status = computed(() => this.state().status);
-  readonly data = computed(() => this.state().data);
+  private readonly fullData = computed(() => this.state().data);
+  readonly data = computed(() => {
+    const data = this.fullData();
+    return data && scopeCrmData(data, this.session.id(), this.session.temporaryContacts());
+  });
   readonly currency = computed(() => this.data()?.currency ?? null);
+  readonly preferences = computed(() => this.fullData()?.preferences ?? null);
+  readonly assistantAvailable = computed(
+    () => this.session.id() === null && (this.preferences()?.assistantEnabled ?? true),
+  );
+  readonly demoGrants = computed(() => this.fullData()?.demoGrants ?? DEFAULT_DEMO_GRANTS);
+  readonly enabledPersonas = computed(() =>
+    DEMO_PERSONAS.filter(({ id }) => id === 'administrator' || this.demoGrants()[id]),
+  );
+
+  enabledPersona(value: unknown) {
+    return this.enabledPersonas().find(({ id }) => id === value);
+  }
+  readonly salesOwners = computed(() => {
+    const people = this.data()?.salespeople ?? [];
+    return this.session.id() === 'relationship'
+      ? people.filter(({ id }) => id === REPRESENTATIVE_OWNER_ID)
+      : people;
+  });
   readonly recentAudit = computed(() => this.data()?.audit.slice(0, 10) ?? []);
   readonly metrics = computed(() => {
     const data = this.data();
@@ -96,15 +130,18 @@ export class CrmStore {
   );
 
   logCommunication(draft: CommunicationDraft): ChangeResult {
-    const data = this.data();
+    const data = this.fullData();
     if (!data) return 'invalid-data';
+    if (this.session.administrator()) return 'invalid-record';
+    const visible = this.data();
     const { opportunityId, type } = draft;
-    const opportunity = data.opportunities.find(({ id }) => id === opportunityId);
+    const opportunity = visible?.opportunities.find(({ id }) => id === opportunityId);
     if (opportunityId !== null && !opportunity) return 'invalid-record';
     // Capture the current contact so existing messages keep their link after reassignment.
     const contactId = opportunity?.contactId ?? draft.contactId;
-    if (contactId !== null && !data.contacts.some(({ id }) => id === contactId))
+    if (contactId !== null && !visible?.contacts.some(({ id }) => id === contactId))
       return 'invalid-record';
+    if (contactId === null && this.session.restrictedCrm()) return 'invalid-record';
     if (!LOGGABLE_TYPES.includes(type)) return 'invalid-record';
     const record = {
       id: crypto.randomUUID(),
@@ -121,13 +158,18 @@ export class CrmStore {
     if (!validCommunication(message)) return 'invalid-record';
     return this.commit(
       { ...data, communications: [message, ...data.communications] },
-      `Communication logged: ${message.subject}`,
+      {
+        action: 'Log communication',
+        record: message.id,
+        text: `Communication logged: ${message.subject}`,
+      },
     );
   }
 
   createHandoff(draft: HandoffDraft): ChangeResult {
-    const data = this.data();
+    const data = this.fullData();
     if (!data) return 'invalid-data';
+    if (!this.assistantAvailable()) return 'invalid-record';
     const owner = data.salespeople.find(({ id }) => id === draft.ownerId);
     if (!owner) return 'invalid-record';
     const message: Communication = {
@@ -145,14 +187,14 @@ export class CrmStore {
     if (!validCommunication(message)) return 'invalid-record';
     return this.commit(
       { ...data, communications: [message, ...data.communications] },
-      `Handoff created: ${message.subject}`,
+      { action: 'Create handoff', record: message.id, text: `Handoff created: ${message.subject}` },
     );
   }
 
   markInquiryRead(id: string): ChangeResult {
-    const data = this.data();
+    const data = this.fullData();
     if (!data) return 'invalid-data';
-    const message = data.communications.find((record) => record.id === id);
+    const message = this.data()?.communications.find((record) => record.id === id);
     if (message?.type !== 'Inquiry') return 'invalid-record';
     if (message.status !== 'Unread') return 'unchanged';
     const updated: Communication = { ...message, status: 'Read' };
@@ -161,34 +203,43 @@ export class CrmStore {
 
   /** Close the local handoff without changing its historical assignment. */
   resolveHandoff(id: string): ChangeResult {
-    const data = this.data();
+    const data = this.fullData();
     if (!data) return 'invalid-data';
-    const message = data.communications.find((record) => record.id === id);
+    const message = this.data()?.communications.find((record) => record.id === id);
     if (message?.type !== 'Handoff') return 'invalid-record';
     if (message.status !== 'Open') return 'unchanged';
     const updated: Communication = { ...message, status: 'Resolved' };
     return this.commit(
       { ...data, communications: upsert(data.communications, updated) },
-      `Handoff resolved: ${message.subject}`,
+      {
+        action: 'Resolve handoff',
+        record: message.id,
+        text: `Handoff resolved: ${message.subject}`,
+      },
     );
   }
 
   deleteCommunication(id: string, confirmed: boolean): ChangeResult {
-    const data = this.data();
+    const data = this.fullData();
     if (!data) return 'invalid-data';
-    const message = data.communications.find((record) => record.id === id);
+    const message = this.data()?.communications.find((record) => record.id === id);
     if (!message) return 'unchanged';
     if (!confirmed) return 'confirmation-required';
     return this.commit(
       { ...data, communications: data.communications.filter((record) => record.id !== id) },
-      `Communication deleted: ${message.subject}`,
+      {
+        action: 'Delete communication',
+        record: message.id,
+        text: `Communication deleted: ${message.subject}`,
+      },
     );
   }
 
   saveActivity(draft: ActivityDraft, id: string | null): ChangeResult {
-    const data = this.data();
+    const data = this.fullData();
     if (!data) return 'invalid-data';
-    const previous = data.activities.find((record) => record.id === id);
+    if (this.session.administrator()) return 'invalid-record';
+    const previous = this.data()?.activities.find((record) => record.id === id);
     if (id !== null && !previous) return 'invalid-record';
     const activity: Activity = {
       ...draft,
@@ -201,21 +252,26 @@ export class CrmStore {
     if (
       !ACTIVITY_TYPES.includes(activity.type) ||
       !validActivity(activity) ||
-      (activity.ownerId !== null && !data.salespeople.some(({ id }) => id === activity.ownerId)) ||
-      (activity.opportunityId !== null &&
-        !data.opportunities.some(({ id }) => id === activity.opportunityId))
+      (activity.opportunityId === null
+        ? this.session.requiresActivityLink()
+        : !this.data()?.opportunities.some(({ id }) => id === activity.opportunityId)) ||
+      !this.validActivityAssignee(activity, previous)
     )
       return 'invalid-record';
     return this.commit(
       { ...data, activities: upsert(data.activities, activity) },
-      `Activity ${previous ? 'updated' : 'scheduled'}: ${activity.title}`,
+      {
+        action: previous ? 'Update activity' : 'Schedule activity',
+        record: activity.id,
+        text: `Activity ${previous ? 'updated' : 'scheduled'}: ${activity.title}`,
+      },
     );
   }
 
   setActivityStatus(id: string, status: Activity['status']): ChangeResult {
-    const data = this.data();
+    const data = this.fullData();
     if (!data) return 'invalid-data';
-    const activity = data.activities.find((record) => record.id === id);
+    const activity = this.data()?.activities.find((record) => record.id === id);
     if (!activity) return 'invalid-record';
     if (activity.status === status) return 'unchanged';
     const updated: Activity = {
@@ -225,25 +281,39 @@ export class CrmStore {
     };
     return this.commit(
       { ...data, activities: upsert(data.activities, updated) },
-      `Activity ${status === 'Done' ? 'completed' : 'reopened'}: ${activity.title}`,
+      {
+        action: status === 'Done' ? 'Complete activity' : 'Reopen activity',
+        record: activity.id,
+        text: `Activity ${status === 'Done' ? 'completed' : 'reopened'}: ${activity.title}`,
+      },
     );
   }
 
   deleteActivity(id: string, confirmed: boolean): ChangeResult {
-    const data = this.data();
+    const data = this.fullData();
     if (!data) return 'invalid-data';
-    const activity = data.activities.find((record) => record.id === id);
+    const activity = this.data()?.activities.find((record) => record.id === id);
     if (!activity) return 'unchanged';
     if (!confirmed) return 'confirmation-required';
     return this.commit(
       { ...data, activities: data.activities.filter((record) => record.id !== id) },
-      `Activity deleted: ${activity.title}`,
+      {
+        action: 'Delete activity',
+        record: activity.id,
+        text: `Activity deleted: ${activity.title}`,
+      },
     );
   }
 
   saveContact(input: Contact): ChangeResult {
-    const data = this.data();
+    const data = this.fullData();
     if (!data) return 'invalid-data';
+    const previous = data.contacts.find(({ id }) => id === input.id);
+    if (
+      this.session.administrator() ||
+      (previous && !this.data()?.contacts.some(({ id }) => id === previous.id))
+    )
+      return 'invalid-record';
     const contact: Contact = {
       id: input.id,
       name: input.name.trim(),
@@ -252,33 +322,42 @@ export class CrmStore {
       email: input.email.trim(),
       phone: input.phone.trim(),
       notes: input.notes.trim(),
-      createdDate:
-        data.contacts.find(({ id }) => id === input.id)?.createdDate ?? input.createdDate,
+      createdDate: previous?.createdDate ?? input.createdDate,
     };
     if (!contact.id.trim() || !validContact(contact)) return 'invalid-record';
     if (hasDuplicateEmail(contact, data.contacts)) return 'duplicate-email';
-    return this.commit(
+    const result = this.commit(
       { ...data, contacts: upsert(data.contacts, contact) },
-      `Contact saved: ${contact.name}`,
+      { action: 'Save contact', record: contact.id, text: `Contact saved: ${contact.name}` },
     );
+    if (!previous) this.session.rememberCreatedContact(contact.id);
+    return result;
   }
 
   deleteContact(id: string, confirmed: boolean): ChangeResult {
-    const data = this.data();
+    const data = this.fullData();
     if (!data) return 'invalid-data';
-    const contact = data.contacts.find((record) => record.id === id);
+    const contact = this.data()?.contacts.find((record) => record.id === id);
     if (!contact) return 'unchanged';
     if (contactHasLinks(data, id)) return 'linked-record';
     if (!confirmed) return 'confirmation-required';
+    this.session.forgetCreatedContact(id);
     return this.commit(
       { ...data, contacts: data.contacts.filter((record) => record.id !== id) },
-      `Contact deleted: ${contact.name}`,
+      { action: 'Delete contact', record: contact.id, text: `Contact deleted: ${contact.name}` },
     );
   }
 
   saveSalesperson(input: Salesperson): ChangeResult {
-    const data = this.data();
+    const data = this.fullData();
     if (!data) return 'invalid-data';
+    if (!this.session.canManageSalespeople()) return 'invalid-record';
+    const previous = data.salespeople.find(({ id }) => id === input.id);
+    if (
+      this.session.id() === 'team-lead' &&
+      (input.team.trim() !== DEMO_TEAM || (previous && previous.team !== DEMO_TEAM))
+    )
+      return 'invalid-record';
     const person: Salesperson = {
       id: input.id,
       name: input.name.trim(),
@@ -290,13 +369,14 @@ export class CrmStore {
     if (hasDuplicateEmail(person, data.salespeople)) return 'duplicate-email';
     return this.commit(
       { ...data, salespeople: upsert(data.salespeople, person) },
-      `Salesperson saved: ${person.name}`,
+      { action: 'Save salesperson', record: person.id, text: `Salesperson saved: ${person.name}` },
     );
   }
 
   saveLead(draft: LeadDraft): ChangeResult {
-    const data = this.data();
+    const data = this.fullData();
     if (!data) return 'invalid-data';
+    if (!this.canSaveSale('leads', draft)) return 'invalid-record';
     const previous = data.leads.find(({ id }) => id === draft.id);
     if (
       previous?.status === 'Converted' ||
@@ -314,7 +394,10 @@ export class CrmStore {
       convertedOpportunityId: null,
     };
     if (!validSalesReferences(data, lead) || !validLead(lead)) return 'invalid-record';
-    return this.commit({ ...data, leads: upsert(data.leads, lead) }, `Lead saved: ${lead.title}`);
+    return this.commit(
+      { ...data, leads: upsert(data.leads, lead) },
+      { action: 'Save lead', record: lead.id, text: `Lead saved: ${lead.title}` },
+    );
   }
 
   changeLeadStatus(
@@ -322,9 +405,10 @@ export class CrmStore {
     action: 'qualify' | 'archive' | 'restore',
     confirmed = false,
   ): ChangeResult {
-    const data = this.data();
+    const data = this.fullData();
     if (!data) return 'invalid-data';
-    const lead = data.leads.find((record) => record.id === id);
+    if (!this.session.canEditSales()) return 'invalid-record';
+    const lead = this.data()?.leads.find((record) => record.id === id);
     if (!lead || (action === 'restore' ? lead.status !== 'Archived' : !isActiveLead(lead))) {
       return 'invalid-record';
     }
@@ -334,17 +418,26 @@ export class CrmStore {
     if (lead.status === nextStatus) return 'unchanged';
     return this.commit(
       { ...data, leads: upsert(data.leads, { ...lead, status: nextStatus }) },
-      `Lead moved to ${nextStatus}: ${lead.title}`,
+      {
+        action: 'Change lead status',
+        record: lead.id,
+        text: `Lead moved to ${nextStatus}: ${lead.title}`,
+      },
     );
   }
 
   /** Save the Qualified opportunity and link the source lead in the same snapshot. */
   convertLead(id: string, opportunityId: string, draft: ConversionDraft): ChangeResult {
-    const data = this.data();
+    const data = this.fullData();
     if (!data) return 'invalid-data';
-    const lead = data.leads.find((record) => record.id === id);
+    const lead = this.data()?.leads.find((record) => record.id === id);
     if (
       !lead ||
+      !this.canSaveSale('opportunities', {
+        id: opportunityId,
+        contactId: lead.contactId,
+        ownerId: draft.ownerId,
+      }) ||
       lead.status !== 'Qualified' ||
       data.opportunities.some((record) => record.id === opportunityId)
     ) {
@@ -378,13 +471,14 @@ export class CrmStore {
         }),
         opportunities: [...data.opportunities, opportunity],
       },
-      `Lead converted: ${lead.title}`,
+      { action: 'Convert lead', record: lead.id, text: `Lead converted: ${lead.title}` },
     );
   }
 
   saveOpportunity(draft: OpportunityDraft): ChangeResult {
-    const data = this.data();
+    const data = this.fullData();
     if (!data) return 'invalid-data';
+    if (!this.canSaveSale('opportunities', draft)) return 'invalid-record';
     const previous = data.opportunities.find(({ id }) => id === draft.id);
     const opportunity = buildOpportunity(
       draft,
@@ -393,15 +487,21 @@ export class CrmStore {
       data.preferences.autoProbability,
     );
     if (!opportunity || !validSalesReferences(data, opportunity)) return 'invalid-record';
+    const stageChanged = previous && previous.stage !== opportunity.stage;
     return this.commit(
       { ...data, opportunities: upsert(data.opportunities, opportunity) },
-      previous && previous.stage !== opportunity.stage
-        ? `Opportunity moved to ${opportunity.stage}: ${opportunity.title}`
-        : `Opportunity saved: ${opportunity.title}`,
+      {
+        action: stageChanged ? 'Change opportunity stage' : 'Save opportunity',
+        record: opportunity.id,
+        text: stageChanged
+          ? `Opportunity moved to ${opportunity.stage}: ${opportunity.title}`
+          : `Opportunity saved: ${opportunity.title}`,
+      },
     );
   }
 
   moveOpportunity(id: string, stage: Stage, lossReason: string | null = null): ChangeResult {
+    if (!this.session.canEditSales()) return 'invalid-record';
     const current = this.data()?.opportunities.find((record) => record.id === id);
     if (!current) return 'invalid-record';
     if (current.stage === stage) return 'unchanged';
@@ -409,29 +509,47 @@ export class CrmStore {
   }
 
   deleteOpportunity(id: string, confirmed: boolean): ChangeResult {
-    const data = this.data();
+    const data = this.fullData();
     if (!data) return 'invalid-data';
-    const opportunity = data.opportunities.find((record) => record.id === id);
+    if (!this.session.canEditSales()) return 'invalid-record';
+    const opportunity = this.data()?.opportunities.find((record) => record.id === id);
     if (!opportunity) return 'unchanged';
     if (opportunityHasLinks(data, id)) return 'linked-record';
     if (!confirmed) return 'confirmation-required';
     return this.commit(
       { ...data, opportunities: data.opportunities.filter((record) => record.id !== id) },
-      `Opportunity deleted: ${opportunity.title}`,
+      {
+        action: 'Delete opportunity',
+        record: opportunity.id,
+        text: `Opportunity deleted: ${opportunity.title}`,
+      },
     );
   }
 
-  setAutoProbability(autoProbability: boolean): ChangeResult {
-    const data = this.data();
+  savePreferences(preferences: unknown): ChangeResult {
+    const data = this.fullData();
     if (!data) return 'invalid-data';
-    if (data.preferences.autoProbability === autoProbability) return 'unchanged';
+    if (!this.session.canManageSettings() || !validPreferences(preferences))
+      return 'invalid-record';
+    const { pipelineView, autoProbability, assistantEnabled } = preferences;
+    if (
+      data.preferences.pipelineView === pipelineView &&
+      data.preferences.autoProbability === autoProbability &&
+      data.preferences.assistantEnabled === assistantEnabled
+    )
+      return 'unchanged';
     return this.commit(
-      { ...data, preferences: { autoProbability } },
-      'Automatic probability updated.',
+      { ...data, preferences: { pipelineView, autoProbability, assistantEnabled } },
+      {
+        action: 'Save preferences',
+        record: 'Settings',
+        text: `Pipeline: ${pipelineView === 'board' ? 'Board' : 'List'}. Automatic stage probability: ${autoProbability ? 'enabled' : 'disabled'}. Assistant: ${assistantEnabled ? 'enabled' : 'disabled'}.`,
+      },
     );
   }
 
   setAssistantMode(mode: AssistantMode): ChangeResult {
+    if (!this.assistantAvailable()) return 'invalid-record';
     const data = this.data();
     if (!data) return 'invalid-data';
     if (data.assistant.mode === mode) return 'unchanged';
@@ -439,6 +557,7 @@ export class CrmStore {
   }
 
   appendAssistantMessages(messages: readonly AssistantMessage[]): ChangeResult {
+    if (!this.assistantAvailable()) return 'invalid-record';
     const data = this.data();
     if (!data) return 'invalid-data';
     if (!messages.length) return 'unchanged';
@@ -462,17 +581,55 @@ export class CrmStore {
 
   /** Export the live dataset, including unsaved session-only changes, or null if unavailable. */
   exportBackup(): string | null {
-    const data = this.data();
+    if (!this.session.canManageSettings()) return null;
+    const data = this.fullData();
     return data ? this.repository.backup(data) : null;
   }
 
   reset(confirmed: boolean): void {
+    if (!this.session.canManageSettings()) return;
     this.state.set(this.repository.reset(confirmed, this.state()));
   }
 
-  private commit(data: CrmData, auditText?: string): ChangeResult {
-    const audit = auditText
-      ? [{ time: this.dates.now().toISOString(), text: auditText }, ...data.audit]
+  private canSaveSale(
+    collection: 'leads' | 'opportunities',
+    { id, ownerId, contactId }: { id: string; ownerId: string | null; contactId: string },
+  ): boolean {
+    if (!this.session.canEditSales()) return false;
+    if (!this.session.requiresScopedAssignee()) return true;
+    const visible = this.data();
+    return (
+      !!visible &&
+      visible.contacts.some((contact) => contact.id === contactId) &&
+      visible.salespeople.some((person) => person.id === ownerId) &&
+      (!this.fullData()?.[collection].some((record) => record.id === id) ||
+        visible[collection].some((record) => record.id === id))
+    );
+  }
+
+  private validActivityAssignee(activity: Activity, previous: Activity | undefined): boolean {
+    const { ownerId, opportunityId } = activity;
+    if (
+      this.session.requiresScopedAssignee() &&
+      opportunityId !== null &&
+      ownerId === previous?.ownerId
+    )
+      return true;
+    return ownerId === null
+      ? !this.session.requiresScopedAssignee()
+      : !!this.data()?.salespeople.some(({ id }) => id === ownerId);
+  }
+
+  private commit(data: CrmData, change?: AuditChange): ChangeResult {
+    const audit = change
+      ? [
+          {
+            time: this.dates.now().toISOString(),
+            actor: this.session.persona()?.name ?? 'Signed-out workspace',
+            ...change,
+          },
+          ...data.audit,
+        ]
       : data.audit;
     const next = retainHistory({ ...data, audit });
     // Publish the change even when persistence fails; the status then indicates session-only use.

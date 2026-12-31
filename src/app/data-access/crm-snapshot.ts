@@ -2,7 +2,9 @@ import {
   ACTIVITY_TYPES,
   ASSISTANT_MODES,
   CURRENCIES,
+  DEFAULT_PREFERENCES,
   LEAD_STATUSES,
+  PIPELINE_VIEWS,
   PRIORITIES,
   SALES_ROLES,
   SOURCES,
@@ -20,6 +22,7 @@ import {
   type Salesperson,
   type StageHistoryEntry,
 } from '../domain/crm';
+import { DEFAULT_DEMO_GRANTS, type DemoGrants } from '../domain/demo-persona';
 import { isLocalDate } from '../domain/local-date';
 import {
   validActivity,
@@ -50,6 +53,7 @@ function shape<T>(fields: { [K in keyof T]-?: Check }): Validator<T> {
 }
 
 const string: Validator<string> = (value): value is string => typeof value === 'string';
+const boolean: Validator<boolean> = (value): value is boolean => typeof value === 'boolean';
 const nonblank = (value: unknown) => string(value) && value.trim().length > 0;
 const number = (value: unknown) => typeof value === 'number';
 const oneOf =
@@ -151,15 +155,41 @@ const handoff = shape<Extract<Communication, { type: 'Handoff' }>>({
 });
 const communication = (value: unknown): value is Communication =>
   email(value) || noteOrCall(value) || inquiry(value) || handoff(value);
-const auditEntry = shape<AuditEntry>({
+const legacyAuditFields = {
   time: (value) => {
     if (!string(value)) return false;
     const date = new Date(value);
     return !Number.isNaN(date.getTime()) && date.toISOString() === value;
   },
   text: nonblank,
+} satisfies Record<'time' | 'text', Check>;
+const legacyAudit = shape<Pick<AuditEntry, 'time' | 'text'>>(legacyAuditFields);
+const structuredAudit = shape<Required<AuditEntry>>({
+  ...legacyAuditFields,
+  actor: nonblank,
+  action: nonblank,
+  record: nonblank,
 });
-const preferences = shape<Preferences>({ autoProbability: (value) => typeof value === 'boolean' });
+const auditEntry = (value: unknown) => legacyAudit(value) || structuredAudit(value);
+
+type StoredPreferences = Pick<Preferences, 'autoProbability'> & Partial<Preferences>;
+const preferenceFields = {
+  autoProbability: boolean,
+  pipelineView: oneOf(PIPELINE_VIEWS),
+  assistantEnabled: boolean,
+};
+export const validPreferences = shape<Preferences>(preferenceFields);
+const preferences = shape<StoredPreferences>({
+  ...preferenceFields,
+  pipelineView: (value) => value === undefined || preferenceFields.pipelineView(value),
+  assistantEnabled: (value) => value === undefined || boolean(value),
+});
+const demoGrants = shape<DemoGrants>({
+  manager: boolean,
+  representative: boolean,
+  'team-lead': boolean,
+  relationship: boolean,
+});
 const assistantMessage = shape<AssistantMessage>({
   role: oneOf(['bot', 'user']),
   text: nonblank,
@@ -185,7 +215,12 @@ function validRecords<T extends { readonly id: string }>(
   };
 }
 
-const snapshot = shape<CrmData & { readonly version: typeof VERSION }>({
+type StoredCrmData = Omit<CrmData, 'preferences' | 'demoGrants'> & {
+  readonly preferences: StoredPreferences;
+  readonly demoGrants?: DemoGrants;
+};
+
+const snapshot = shape<StoredCrmData & { readonly version: typeof VERSION }>({
   version: oneOf([VERSION]),
   currency: oneOf(CURRENCIES),
   contacts: validRecords(contact, (record) => validContact(record, 'stored-v1')),
@@ -195,11 +230,12 @@ const snapshot = shape<CrmData & { readonly version: typeof VERSION }>({
   activities: validRecords(activity, validActivity),
   communications: validRecords(communication, validCommunication),
   preferences,
+  demoGrants: (value) => value === undefined || demoGrants(value),
   audit: arrayOf(auditEntry),
   assistant,
 });
 
-function validRelationships(data: CrmData): boolean {
+function validRelationships(data: StoredCrmData): boolean {
   const contacts = new Set(data.contacts.map(({ id }) => id));
   const owners = new Set(data.salespeople.map(({ id }) => id));
   const opportunities = new Set(data.opportunities.map(({ id }) => id));
@@ -235,7 +271,7 @@ function uniqueEmails(records: readonly { readonly email: string }[]): boolean {
   return new Set(emails).size === emails.length;
 }
 
-/** Accept only the current snapshot format; invalid data is not migrated or defaulted. */
+/** Normalize valid version-1 snapshots in memory without rewriting stored data. */
 export function deserializeSnapshot(raw: string): CrmData | null {
   let parsed: unknown;
   try {
@@ -251,9 +287,17 @@ export function deserializeSnapshot(raw: string): CrmData | null {
   )
     return null;
 
-  const data: CrmData & { version?: typeof VERSION } = { ...parsed };
+  const data: StoredCrmData & { version?: typeof VERSION } = { ...parsed };
   delete data.version;
-  return retainHistory(data);
+  return retainHistory({
+    ...data,
+    preferences: {
+      autoProbability: data.preferences.autoProbability,
+      pipelineView: data.preferences.pipelineView ?? DEFAULT_PREFERENCES.pipelineView,
+      assistantEnabled: data.preferences.assistantEnabled ?? DEFAULT_PREFERENCES.assistantEnabled,
+    },
+    demoGrants: data.demoGrants ?? DEFAULT_DEMO_GRANTS,
+  });
 }
 
 export function retainHistory(data: CrmData): CrmData {

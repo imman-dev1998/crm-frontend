@@ -4,13 +4,19 @@ import { DEFAULT_CRM_CURRENCY } from '../core/config/default-currency';
 import { CRM_CLOCK } from '../core/local-date-provider';
 import { CRM_STORAGE, CRM_STORAGE_KEY } from '../data-access/crm-storage';
 import { seedCrm } from '../data-access/fictional-seed';
-import type { Activity, AssistantMessage, Currency } from '../domain/crm';
+import {
+  DEFAULT_PREFERENCES,
+  type Activity,
+  type AssistantMessage,
+  type Currency,
+} from '../domain/crm';
 import { CrmStore } from './crm-store';
 
 const TODAY = '2026-01-01';
 const PROTOTYPE_KEY = 'relay-crm-v1';
 const PROTOTYPE_DATA = '{"prototype":"unchanged"}';
 const usdData = seedCrm(TODAY, 'USD');
+const manualProbability = { ...DEFAULT_PREFERENCES, autoProbability: false };
 const usdFixture = {
   version: 1,
   ...usdData,
@@ -354,7 +360,7 @@ describe('M05 sales record changes', () => {
     expect(store.moveOpportunity(lead.id, 'Lost', '   ')).toBe('invalid-record');
     expect(store.moveOpportunity(lead.id, 'Proposal')).toBe('saved');
     expect(store.data()!.opportunities[0].probability).toBe(75);
-    expect(store.setAutoProbability(false)).toBe('saved');
+    expect(store.savePreferences(manualProbability)).toBe('saved');
     expect(store.moveOpportunity(lead.id, 'New')).toBe('saved');
     expect(store.data()!.opportunities[0].probability).toBe(75);
     expect(store.moveOpportunity(lead.id, 'Lost', ' Pricing ')).toBe('saved');
@@ -414,7 +420,7 @@ describe('CRM store initialization and persistence (AC-01, AC-17 and AC-18)', ()
       });
       expect(store.due().map(({ id }) => id)).toEqual(['a1', 'a2', 'a3']);
 
-      store.setAutoProbability(false);
+      store.savePreferences(manualProbability);
       store.setAssistantMode('guided');
       storage.setItem.mockClear();
       store.reset(true);
@@ -441,7 +447,7 @@ describe('CRM store initialization and persistence (AC-01, AC-17 and AC-18)', ()
       'saved',
     );
     expect(storage.setItem).toHaveBeenCalledTimes(1);
-    store.setAutoProbability(false);
+    store.savePreferences(manualProbability);
     store.setAssistantMode('guided');
     store.appendAssistantMessages([{ role: 'user', text: 'Show my pipeline.' }]);
     expect(storage.setItem).toHaveBeenCalledTimes(4);
@@ -508,7 +514,7 @@ describe('CRM store initialization and persistence (AC-01, AC-17 and AC-18)', ()
     expect(store.data()).toBeNull();
     expect(store.currency()).toBeNull();
     expect(store.saveContact(usdFixture.contacts[0])).toBe('invalid-data');
-    expect(store.setAutoProbability(false)).toBe('invalid-data');
+    expect(store.savePreferences(manualProbability)).toBe('invalid-data');
     expect(store.exportBackup()).toBeNull();
     store.reset(false);
     expect(storage.entries.get(CRM_STORAGE_KEY)).toBe(raw);
@@ -529,7 +535,7 @@ describe('CRM store initialization and persistence (AC-01, AC-17 and AC-18)', ()
     const store = openStore(storage);
     expect(store.status()).toBe('session-only');
     expect(store.currency()).toBe('PHP');
-    expect(store.setAutoProbability(false)).toBe('saved');
+    expect(store.savePreferences(manualProbability)).toBe('saved');
     expect(store.data()?.preferences.autoProbability).toBe(false);
     expect(storage.setItem).not.toHaveBeenCalled();
     expect(storage.entries.get(CRM_STORAGE_KEY)).toBe(JSON.stringify(usdFixture));
@@ -542,7 +548,7 @@ describe('CRM store initialization and persistence (AC-01, AC-17 and AC-18)', ()
     storage.setItem.mockImplementationOnce(() => {
       throw new Error('Quota exceeded');
     });
-    expect(store.setAutoProbability(false)).toBe('saved');
+    expect(store.savePreferences(manualProbability)).toBe('saved');
     expect(store.status()).toBe('session-only');
     expect(store.data()?.preferences.autoProbability).toBe(false);
     expect(storage.entries.get(CRM_STORAGE_KEY)).toBe(JSON.stringify(usdFixture));
@@ -566,7 +572,7 @@ describe('CRM store initialization and persistence (AC-01, AC-17 and AC-18)', ()
     });
     store.reset(true);
     expect(store.status()).toBe('invalid-data');
-    expect(store.setAutoProbability(false)).toBe('invalid-data');
+    expect(store.savePreferences(manualProbability)).toBe('invalid-data');
     expect(storage.entries.get(CRM_STORAGE_KEY)).toBe('corrupt');
     expect(storage.setItem).toHaveBeenCalledTimes(1);
     store.reset(true);
@@ -608,7 +614,7 @@ describe('CRM store logical edits and derived state', () => {
       'duplicate-email',
     );
     expect(store.deleteContact(contact.id, true)).toBe('linked-record');
-    expect(store.setAutoProbability(true)).toBe('unchanged');
+    expect(store.savePreferences(DEFAULT_PREFERENCES)).toBe('unchanged');
     expect(storage.setItem).not.toHaveBeenCalled();
 
     expect(store.saveContact({ ...contact, id: 'new', email: '' })).toBe('saved');
