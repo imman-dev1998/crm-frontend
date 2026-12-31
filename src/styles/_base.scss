@@ -33,7 +33,7 @@ h3 {
 }
 
 h1 {
-  line-height: 1.16;
+  line-height: 1.25;
   font-size: var(--crm-heading-size);
   letter-spacing: var(--crm-heading-tracking);
 }
@@ -46,6 +46,12 @@ h3 {
   font-size: var(--crm-subheading-size);
 }
 
+.crm-subtitle {
+  margin-top: 5px;
+  color: var(--crm-text-muted);
+  font-size: var(--crm-font-control);
+}
+
 small {
   color: var(--crm-badge-neutral-text);
   font-size: var(--crm-font-small);
@@ -53,13 +59,14 @@ small {
 
 .crm-status {
   display: inline-block;
-  padding: 3px 7px;
+  padding: 4px 8px;
   border-radius: var(--crm-radius-badge);
   background: var(--crm-badge-neutral-bg);
   color: var(--crm-badge-neutral-text);
   font-size: var(--crm-font-badge);
   font-weight: var(--crm-weight-emphasis);
   line-height: 15px;
+  white-space: nowrap;
 }
 
 .crm-status:is([data-status], [data-type])::before {

@@ -1,4 +1,4 @@
-﻿import { Component, computed, input } from '@angular/core';
+import { Component, computed, input } from '@angular/core';
 import type { Stage } from '../domain/crm';
 
 export interface ChartBar {
@@ -47,11 +47,11 @@ export interface ChartBar {
     .track,
     .bar {
       display: block;
-      height: 10px;
-      border-radius: 5px;
+      height: 12px;
+      border-radius: 2px;
     }
     .track {
-      background: var(--crm-border);
+      background: var(--crm-chart-track);
     }
     .bar {
       background: var(--crm-accent);

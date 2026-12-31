@@ -25,14 +25,6 @@ th {
 td:nth-child(3) {
   min-width: 108px;
 }
-td {
-  overflow-wrap: normal;
-  max-width: 320px;
-  word-break: normal;
-}
-td:not(:last-child) {
-  overflow-wrap: break-word;
-}
 .person {
   min-width: 155px;
 }
@@ -68,7 +60,7 @@ td:not(:last-child) {
   font-weight: 650;
   color: var(--crm-accent-hover);
   text-align: left;
-  overflow-wrap: anywhere;
+  overflow-wrap: inherit;
 }
 .link:hover {
   text-decoration: underline;

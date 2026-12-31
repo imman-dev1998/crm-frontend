@@ -1,6 +1,6 @@
 .cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
   gap: 13px;
 }
 .panel {
@@ -28,7 +28,8 @@
   overflow-wrap: break-word;
 }
 strong {
-  font-size: var(--crm-kpi-size);
+  color: var(--crm-primary);
+  font-size: 20px;
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.5px;
 }

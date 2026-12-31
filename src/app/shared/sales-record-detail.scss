@@ -10,8 +10,22 @@
   border-top: 1px solid var(--crm-border);
   padding: 9px 0;
 }
+.grid {
+  margin-top: 14px;
+  padding: 12px;
+  border: 1px solid var(--crm-border);
+  border-radius: var(--crm-radius-panel);
+  background: var(--crm-table-header);
+}
+
+.grid small {
+  color: var(--crm-text-muted);
+}
+
 h3 {
-  margin: 18px 0 6px;
+  margin: 18px 0 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--crm-border);
 }
 p {
   white-space: pre-wrap;

@@ -1,8 +1,8 @@
-﻿@use '../../styles/breakpoints' as *;
+@use '../../styles/breakpoints' as *;
 
 .dashboard-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   gap: var(--crm-gap-panel);
   margin-bottom: var(--crm-gap-panel);
 }
@@ -18,7 +18,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 4px 8px;
-  min-height: 48px;
+  min-height: 54px;
   padding: var(--crm-card-header-padding);
   border-bottom: 1px solid var(--crm-border);
 }

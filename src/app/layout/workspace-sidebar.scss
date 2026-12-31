@@ -8,7 +8,7 @@
 }
 
 :host(:not(.compact)) .brand {
-  margin-right: 38px;
+  padding-inline-end: 48px;
 }
 
 .brand {
@@ -16,7 +16,9 @@
   align-items: center;
   gap: var(--crm-gap-content);
   min-width: 0;
-  margin: 0 6px 35px;
+  min-height: 76px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--crm-nav-hover);
 }
 
 .brand-mark {
@@ -27,29 +29,40 @@
   height: 35px;
   border-radius: var(--crm-radius-brand);
   font-size: 22px;
-  background: var(--crm-primary-deep);
-  border: 2px solid var(--crm-nav-icon);
-  color: var(--crm-nav-icon);
+  background: var(--crm-nav-hover);
+  color: var(--crm-nav-text);
+
+  svg {
+    width: 23px;
+    height: 23px;
+  }
 }
 
-.brand-name {
-  font-size: 20px;
-  font-weight: var(--crm-weight-emphasis);
-  letter-spacing: -0.55px;
+.brand-wordmark {
+  font-size: 18px;
+  line-height: 1.2;
+  text-transform: uppercase;
   overflow-wrap: anywhere;
+
+  small {
+    display: block;
+    color: var(--crm-nav-label);
+    font-size: 10px;
+    letter-spacing: 1.7px;
+  }
 }
 
 nav {
   display: grid;
-  gap: var(--crm-gap-small);
+  gap: 2px;
 }
 
 .nav-caption {
-  margin: 0 11px 6px;
+  margin: 16px 20px 8px;
   color: var(--crm-nav-label);
   font-size: 10px;
   font-weight: 700;
-  letter-spacing: 1.1px;
+  letter-spacing: 2.4px;
   text-transform: uppercase;
 }
 
@@ -58,14 +71,18 @@ nav {
   display: flex;
   align-items: center;
   gap: var(--crm-gap-content);
-  padding: 11px;
-  min-height: 43px;
+  padding: 9px 17px 9px 20px;
+  min-height: 39px;
   font-size: var(--crm-font-control);
   font-weight: 500;
   line-height: 18px;
   color: var(--crm-nav-text);
   text-decoration: none;
-  border-radius: var(--crm-radius-control);
+  &:focus-visible {
+    outline-color: var(--crm-nav-text);
+    outline-offset: -4px;
+    box-shadow: none;
+  }
 
   &:hover {
     background: var(--crm-nav-hover);
@@ -98,7 +115,7 @@ nav {
 .pending-count {
   margin-inline-start: auto;
   padding: 1px 5px;
-  border: 1px solid currentColor;
+  background: var(--crm-nav-hover);
   border-radius: 999px;
   font-size: 10px;
   line-height: 1.2;
@@ -111,7 +128,7 @@ nav {
 .sidebar-note {
   margin-top: 14px;
   border-top: 1px solid var(--crm-nav-hover);
-  padding: 14px 9px 0;
+  padding: 16px 20px;
   color: var(--crm-nav-label);
   font-size: 11px;
   line-height: 1.6;
@@ -131,10 +148,12 @@ svg {
 @media (max-width: $breakpoint-icon-navigation) {
   :host(.compact) {
     .brand {
-      margin: 0 auto 30px;
+      justify-content: center;
+      padding-inline: 0;
+      margin-bottom: 8px;
     }
 
-    .brand-name,
+    .brand-wordmark,
     .nav-caption,
     .nav-label,
     .sidebar-note {

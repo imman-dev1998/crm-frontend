@@ -26,18 +26,18 @@
 </ng-template>
 
 <div class="brand">
-  <span class="brand-mark" aria-hidden="true">◈</span>
-  <strong class="brand-name">{{ displayName() }}</strong>
+  <span class="brand-mark" aria-hidden="true">
+    <svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM9 5v14m6-14v14" /></svg>
+  </span>
+  <div class="brand-wordmark"><strong>Relay</strong><small class="brand-name">{{ displayName() }}</small></div>
 </div>
 <nav aria-label="Workspace">
   <p class="nav-caption" aria-hidden="true">Workspace</p>
   @for (item of navigationItems; track item.path) {
     <ng-container *ngTemplateOutlet="navigationLink; context: { $implicit: item }" />
   }
+  <ng-container *ngTemplateOutlet="navigationLink; context: { $implicit: settings }" />
 </nav>
 <div class="sidebar-bottom">
-  <nav aria-label="Settings">
-    <ng-container *ngTemplateOutlet="navigationLink; context: { $implicit: settings }" />
-  </nav>
-  <p class="sidebar-note">{{ displayName() }} workspace<br />Local demonstration</p>
+  <p class="sidebar-note"><strong>Demo workspace</strong><br />Fictional data</p>
 </div>

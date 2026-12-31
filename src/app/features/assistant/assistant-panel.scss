@@ -22,7 +22,7 @@
 }
 
 .modes {
-  padding-top: 10px;
+  padding-top: 12px;
 
   button {
     flex: 1;
@@ -36,17 +36,20 @@ small {
 }
 
 .mode-note {
-  margin: 8px 0;
+  margin: 10px 14px;
+  padding: 9px 10px;
+  border-radius: var(--crm-radius-panel);
+  background: var(--crm-accent-surface);
+  color: var(--crm-accent-hover);
 }
 
 .transcript {
   flex: 1;
   min-height: 44px;
   overflow: auto;
-  padding-block: 8px;
-  scroll-padding: 8px;
-  background: var(--crm-background);
-  border-block: 1px solid var(--crm-border);
+  padding-block: 14px;
+  scroll-padding: 14px;
+  background: var(--crm-surface);
 
   &:focus-visible {
     outline-offset: -3px;
@@ -58,20 +61,22 @@ small {
 
   p {
     margin: 3px 0 5px;
-    padding: 8px 10px;
-    border: 1px solid var(--crm-border);
+    padding: 11px 12px;
     border-radius: var(--crm-radius-panel);
-    background: var(--crm-surface);
+    background: var(--crm-chart-track);
+    font-size: var(--crm-font-control);
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
 }
 
 .user {
-  margin-inline-start: 20px;
+  margin-inline-start: 24px;
+  text-align: end;
 
   p {
     background: var(--crm-accent-surface);
+    text-align: start;
   }
 }
 
@@ -98,7 +103,9 @@ select {
 }
 
 .compose {
-  padding-block: 10px 6px;
+  padding-block: 12px 8px;
+  border-top: 1px solid var(--crm-border);
+  background: var(--crm-surface);
 }
 
 .composer {

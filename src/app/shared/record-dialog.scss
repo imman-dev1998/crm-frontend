@@ -6,7 +6,7 @@
   overflow-wrap: anywhere;
 }
 h2[mat-dialog-title] {
-  padding-right: 55px;
+  padding-inline-end: 60px;
 }
 small {
   display: block;
@@ -16,13 +16,18 @@ small {
 .close {
   position: absolute;
   right: 14px;
-  top: 14px;
+  top: 10px;
   border: none;
   background: transparent;
   color: var(--crm-on-primary);
   cursor: pointer;
-  width: 32px;
-  height: 32px;
+  width: 42px;
+  height: 42px;
+  border-radius: var(--crm-radius-control);
+
+  &:hover {
+    background: var(--crm-nav-hover);
+  }
   font-size: 22px;
 }
 mat-dialog-content {

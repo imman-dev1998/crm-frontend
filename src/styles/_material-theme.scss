@@ -76,7 +76,11 @@ html {
     outlined-label-text-populated-size: var(--crm-font-label),
   ));
 
-  @include mat.snack-bar-overrides((container-shape: var(--crm-radius-control)));
+  @include mat.snack-bar-overrides((
+    container-shape: var(--crm-radius-control),
+    container-color: var(--crm-text),
+    supporting-text-color: var(--crm-on-primary),
+  ));
 }
 
 :is(button, a)[matButton='filled']:hover:not(
@@ -137,9 +141,21 @@ html {
 
   [mat-dialog-title] {
     background: var(--crm-primary);
+    padding-block: 14px;
+
+    &::before {
+      display: none;
+    }
+  }
+
+  [mat-dialog-title] + mat-dialog-content,
+  mat-dialog-content {
+    padding: 20px;
   }
 
   mat-dialog-actions {
+    gap: 8px;
+    padding: 12px 20px;
     border-top: 1px solid var(--crm-border);
     background: var(--crm-dialog-footer);
   }

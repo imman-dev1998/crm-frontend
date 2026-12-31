@@ -39,7 +39,7 @@ test('Pipeline button roles preserve keyboard selection and wrap stage actions o
   const list = button(view, 'List');
   await expect(board).toHaveAttribute('aria-pressed', 'true');
   await expect(board).toHaveCSS('text-decoration-line', 'underline');
-  await expect(board).toHaveCSS('background-color', 'rgb(230, 241, 238)');
+  await expect(board).toHaveCSS('background-color', 'rgb(117, 84, 109)');
   await board.focus();
   await page.keyboard.press('Tab');
   await expect(list).toBeFocused();
@@ -83,12 +83,13 @@ test('M05: board defaults, lane totals, sortable list, filtered KPIs and route-l
 }) => {
   await page.goto('/');
   const board = page.getByRole('region', { name: 'Pipeline board' });
-  await expect(board.locator('h2')).toHaveText([
-    'New 2',
-    'Qualified 2',
-    'Proposal 2',
-    'Won 2',
-    'Lost 1',
+  await expect(board.locator('h2')).toHaveText(['New', 'Qualified', 'Proposal', 'Won', 'Lost']);
+  await expect(board.locator('.lane-head small')).toHaveText([
+    '2 records · PHP 32,600.00',
+    '2 records · PHP 46,800.00',
+    '2 records · PHP 32,000.00',
+    '2 records · PHP 49,000.00',
+    '1 record · PHP 12,500.00',
   ]);
   await expect(page.getByText('PHP 111,400.00', { exact: true })).toBeVisible();
   await expect(page.getByText('PHP 52,700.00', { exact: true })).toBeVisible();
@@ -411,13 +412,13 @@ test('M05: direct and lane creation, automatic stage changes, loss validation an
 
   await button(page, 'Direct draft').click();
   const deleteOpportunity = button(topDialog(page), 'Delete opportunity');
-  await expect(deleteOpportunity).toHaveCSS('border-top-color', 'rgb(163, 62, 72)');
+  await expect(deleteOpportunity).toHaveCSS('border-top-color', 'rgb(175, 44, 62)');
   await deleteOpportunity.focus();
   await page.keyboard.press('Enter');
   const confirmation = page.getByRole('alertdialog', { name: 'Delete opportunity?' });
   const confirmDelete = button(confirmation, 'Delete');
   await expect(button(confirmation, 'Cancel')).toBeFocused();
-  await expect(confirmDelete).toHaveCSS('background-color', 'rgb(163, 62, 72)');
+  await expect(confirmDelete).toHaveCSS('background-color', 'rgb(175, 44, 62)');
   await expect(confirmDelete).toHaveCSS('color', 'rgb(255, 255, 255)');
   await auditAccessibility(page);
   await page.keyboard.press('Enter');

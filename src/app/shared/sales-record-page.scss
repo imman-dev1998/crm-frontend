@@ -4,17 +4,19 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
   gap: var(--crm-gap-board);
-  margin-bottom: 15px;
+  margin-bottom: 18px;
 }
 .kpi {
   background: var(--crm-surface);
   border: 1px solid var(--crm-border);
   border-radius: var(--crm-radius-kpi);
-  padding: 12px 10px;
+  min-height: 115px;
+  padding: 15px 16px;
 }
 .kpi strong {
   display: block;
-  margin-top: 4px;
+  margin-top: 8px;
+  line-height: 1.2;
   color: var(--crm-heading);
   font-size: var(--crm-kpi-size);
   font-weight: var(--crm-weight-emphasis);
@@ -29,28 +31,33 @@
   gap: var(--crm-gap-controls);
 }
 .toolbar {
-  margin-bottom: 15px;
+  margin-bottom: 18px;
 }
 .toolbar .search {
-  flex: 1 1 210px;
+  flex: 0 1 310px;
   margin: 0;
 }
 .toolbar select {
   min-height: var(--crm-field-height);
   max-width: 100%;
   background: var(--crm-surface);
-  color: var(--crm-primary);
+  color: var(--crm-text);
   border: 1px solid var(--crm-control-border);
   border-radius: var(--crm-radius-control);
-  padding: 5px 7px;
+  padding: 5px 10px;
   font: inherit;
 }
 .scroll-region {
   overflow: auto;
   max-width: 100%;
+
+  &:focus-visible {
+    outline-offset: -2px;
+  }
 }
 .panel h2 {
   padding: var(--crm-card-header-padding);
+  border-bottom: 1px solid var(--crm-border);
 }
 table {
   min-width: var(--crm-table-min-width);
@@ -68,6 +75,7 @@ td {
 td.numeric {
   text-align: end;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .record-link {
   padding: 3px 0;
@@ -81,6 +89,9 @@ td.numeric {
   cursor: pointer;
   min-height: 24px;
   overflow-wrap: anywhere;
+}
+td .record-link {
+  overflow-wrap: inherit;
 }
 .badge[data-status='Qualified'],
 .badge[data-status='Won'] {
@@ -111,6 +122,18 @@ td.numeric {
   }
 }
 @media (max-width: $breakpoint-mobile) {
+  .kpis {
+    gap: 8px;
+  }
+
+  .kpi {
+    min-height: 92px;
+    padding: 10px;
+  }
+
+  .toolbar select {
+    flex: 1 1 100px;
+  }
   .toolbar .search {
     max-width: none;
     flex-basis: 100%;

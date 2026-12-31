@@ -1,43 +1,111 @@
+@use '../../../../styles/breakpoints' as *;
+
+$breakpoint-sign-in: 760px;
+
 :host {
   display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   min-height: 100dvh;
+  background: var(--crm-surface);
 }
 
-.sign-in-panel {
+@media (width > $breakpoint-sign-in) {
+  .sign-in-panel {
+    grid-area: 1 / 2;
+  }
+
+  .art-panel {
+    grid-area: 1 / 1;
+  }
+}
+
+.sign-in-panel,
+.art-panel {
   display: grid;
-  align-items: center;
-  padding: clamp(20px, 5vw, 72px);
+  place-items: center;
+  padding: clamp(22px, 5vw, 60px);
+  min-width: 0;
+}
+
+.panel-content,
+.art-content {
+  width: min(100%, 450px);
+}
+
+.art-panel {
   background: var(--crm-navigation);
   color: var(--crm-on-primary);
 }
 
-.panel-content {
-  width: min(100%, 440px);
-  margin-inline: auto;
-}
-
 .brand {
-  color: var(--crm-nav-icon);
-  font-size: var(--crm-kpi-size);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 30px;
+  color: var(--crm-navigation);
+  font-size: 20px;
   font-weight: var(--crm-weight-emphasis);
 }
 
+.brand-mark {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  border-radius: var(--crm-radius-brand);
+  background: var(--crm-primary-soft);
+}
+
+svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.art-content {
+  .brand,
+  h2 {
+    color: inherit;
+  }
+
+  .brand-mark {
+    background: var(--crm-nav-hover);
+  }
+
+  h2 {
+    margin-bottom: 13px;
+    font-size: 31px;
+    line-height: 1.2;
+  }
+
+  ul {
+    list-style: none;
+    margin: 14px 0 0;
+    padding: 0;
+  }
+
+  li {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--crm-nav-selected);
+  }
+}
+
 h1 {
-  margin-block: 12px 24px;
-  color: inherit;
+  margin-bottom: 10px;
+  font-size: 31px;
 }
 
 form {
   display: grid;
   gap: 12px;
-  padding: clamp(16px, 3vw, 28px);
-  background: var(--crm-surface);
-  color: var(--crm-text);
-  border-radius: var(--crm-radius-dialog);
 
   button {
-    min-height: 44px;
+    min-height: 43px;
     height: auto;
   }
 
@@ -46,130 +114,31 @@ form {
   }
 }
 
-.art-panel {
-  display: grid;
-  place-items: center;
-  padding: clamp(24px, 6vw, 96px);
-  background: radial-gradient(
-    ellipse at 60% 40%,
-    var(--crm-accent-surface),
-    var(--crm-background) 70%
-  );
+#demo-description {
+  margin-bottom: 12px;
+  padding: 10px 13px;
+  border-radius: var(--crm-radius-panel);
+  background: var(--crm-badge-amber-bg);
+  color: var(--crm-badge-amber-text);
 }
 
-// Decorative illustration of Relay's pipeline and reporting views.
-.crm-art {
-  display: grid;
-  grid-template-columns: 15% 1fr;
-  position: relative;
-  width: min(100%, 640px);
-  aspect-ratio: 1.5;
-  margin-block: 10% 15%;
-  border: 1px solid var(--crm-border);
-  border-radius: 12px;
-  background: var(--crm-surface);
-  box-shadow: var(--crm-shadow-dialog);
-}
-
-.art-rail {
-  border-radius: 11px 0 0 11px;
-  background: var(--crm-navigation);
-
-  &::before {
-    display: block;
-    width: 48%;
-    height: 5%;
-    margin: 34% auto;
-    border-radius: 4px;
-    background: var(--crm-nav-icon);
-    box-shadow:
-      0 24px var(--crm-nav-label),
-      0 48px var(--crm-nav-label),
-      0 72px var(--crm-nav-label);
-    content: '';
-  }
-}
-
-.art-board {
-  padding: 8%;
-}
-
-.art-heading {
-  width: 40%;
-  height: 8%;
-  margin-bottom: 7%;
-  border-radius: 4px;
-  background: var(--crm-primary-deep);
-}
-
-.art-columns {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6%;
-  height: 74%;
-}
-
-.art-lane {
-  display: grid;
-  align-content: start;
-  gap: 8%;
-  padding: 10%;
-  border-radius: 6px;
-  background: var(--crm-background);
-  border-top: 4px solid var(--crm-primary);
-
-  &:nth-child(2) {
-    border-top-color: var(--crm-accent);
-  }
-  &:nth-child(3) {
-    border-top-color: var(--crm-stage-proposal);
-  }
-
-  i {
-    aspect-ratio: 1.9;
-    border-radius: 3px;
-    background:
-      linear-gradient(var(--crm-nav-label), var(--crm-nav-label)) 25% 40% / 56% 12% no-repeat,
-      var(--crm-surface);
-    border: 1px solid var(--crm-border);
-  }
-}
-
-.art-chart {
-  position: absolute;
-  inset: auto -4% -14% auto;
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  width: 41%;
-  height: 48%;
-  padding: 5%;
-  border: 1px solid var(--crm-border);
-  border-radius: 9px;
-  background: var(--crm-surface);
-  box-shadow: var(--crm-shadow-dialog);
-
-  i {
-    width: 16%;
-    height: 35%;
-    border-radius: 4px 4px 0 0;
-    background: var(--crm-primary);
-
-    &:nth-child(2) {
-      height: 62%;
-    }
-    &:nth-child(3) {
-      height: 48%;
-    }
-    &:nth-child(4) {
-      height: 88%;
-      background: var(--crm-accent);
-    }
-  }
-}
-
-@media (max-width: 760px) {
+@media (max-width: $breakpoint-sign-in) {
   :host {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: $breakpoint-mobile) {
+  .brand {
+    margin-bottom: 18px;
+  }
+
+  h1,
+  .art-content h2 {
+    font-size: 28px;
+  }
+
+  .art-content ul {
+    display: none;
   }
 }

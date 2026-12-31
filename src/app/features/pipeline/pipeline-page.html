@@ -1,5 +1,8 @@
 <header>
-  <h1>Sales pipeline</h1>
+  <div>
+    <h1>Sales pipeline</h1>
+    <p class="crm-subtitle">Manage opportunities, follow-up and stage outcomes.</p>
+  </div>
   <button matButton="filled" [disabled]="!store.data()" (click)="edit()">
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
     New opportunity
@@ -11,32 +14,26 @@
   @if (store.status() === 'session-only') {
     <p role="alert">Storage unavailable. Changes will last only for this session.</p>
   }
-  <div class="kpis">
-    @for (kpi of kpis(); track kpi.label) {
-      <div class="kpi">
-        <small>{{ kpi.label }}</small><strong>{{ kpi.value }}</strong>
-      </div>
-    }
+  <app-dashboard-kpis [metrics]="kpis()" />
+  <div class="view-toggle" role="group" aria-label="Pipeline view">
+    <button
+      matButton="outlined"
+      class="crm-button-selection"
+      [attr.aria-pressed]="view() === 'board'"
+      (click)="view.set('board')"
+    >
+      Board
+    </button>
+    <button
+      matButton="outlined"
+      class="crm-button-selection"
+      [attr.aria-pressed]="view() === 'list'"
+      (click)="view.set('list')"
+    >
+      List
+    </button>
   </div>
   <div class="toolbar">
-    <div class="view-toggle" role="group" aria-label="Pipeline view">
-      <button
-        matButton
-        class="crm-button-selection"
-        [attr.aria-pressed]="view() === 'board'"
-        (click)="view.set('board')"
-      >
-        Board
-      </button>
-      <button
-        matButton
-        class="crm-button-selection"
-        [attr.aria-pressed]="view() === 'list'"
-        (click)="view.set('list')"
-      >
-        List
-      </button>
-    </div>
     <label class="search">
       <svg aria-hidden="true" viewBox="0 0 24 24">
         <circle cx="10" cy="10" r="7" />
@@ -81,10 +78,11 @@
         @for (lane of lanes(); track lane.stage) {
           <section class="lane" [attr.data-stage]="lane.stage" [attr.aria-label]="lane.stage">
             <div class="lane-head">
-              <h2>
-                {{ lane.stage }} <span class="crm-status badge">{{ lane.rows.length }}</span>
-              </h2>
-              <small>{{ lane.amount }}</small>
+              <h2>{{ lane.stage }}</h2>
+              <small>
+                {{ lane.rows.length }} {{ lane.rows.length === 1 ? 'record' : 'records' }} ·
+                {{ lane.amount }}
+              </small>
             </div>
             <div
               class="lane-body"
@@ -117,7 +115,7 @@
                     </span>
                   </div>
                   <small>{{ row.company }}</small>
-                  <div class="card-top">
+                  <div class="card-top deal-value">
                     <strong>{{ row.amount }}</strong>
                     <span>{{ record.probability }}%</span>
                   </div>

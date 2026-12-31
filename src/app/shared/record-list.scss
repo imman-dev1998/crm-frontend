@@ -8,8 +8,10 @@ header,
 }
 header {
   justify-content: space-between;
+  align-items: flex-start;
   flex-wrap: wrap;
-  margin-bottom: 18px;
+  gap: 14px;
+  margin-bottom: 22px;
 }
 svg {
   width: 16px;
@@ -28,12 +30,12 @@ svg {
 }
 .search {
   border-color: var(--crm-control-border);
-  max-width: 320px;
+  max-width: 310px;
   min-height: var(--crm-field-height);
   border-radius: var(--crm-radius-control);
   padding: 0 10px;
   margin-bottom: 15px;
-  color: var(--crm-primary);
+  color: var(--crm-text);
 }
 .search input {
   border: none;
@@ -41,6 +43,7 @@ svg {
   min-width: 0;
   background: none;
   color: inherit;
+  min-height: calc(var(--crm-field-height) - 2px);
   outline: none;
   box-shadow: none;
 }
@@ -60,7 +63,7 @@ small,
   border-radius: 50%;
   flex: none;
   background: var(--crm-badge-neutral-bg);
-  color: var(--crm-primary);
+  color: var(--crm-text);
   width: 29px;
   height: 29px;
   font-size: 11px;
@@ -74,8 +77,12 @@ small {
   padding: 32px;
 }
 [role='alert'] {
+  margin-bottom: 14px;
+  padding: 10px 13px;
+  border: 1px solid currentColor;
+  border-radius: var(--crm-radius-panel);
+  background: var(--crm-badge-red-bg);
   color: var(--crm-danger);
-  margin-bottom: 12px;
 }
 table {
   font-size: var(--crm-font-control);
@@ -86,14 +93,17 @@ th {
   color: var(--crm-table-header-text);
   font-size: var(--crm-font-label);
   font-weight: var(--crm-weight-emphasis);
+  white-space: nowrap;
+}
+
+td {
+  // Keep whole words in intrinsic column widths; wrap long tokens only in a constrained cell.
+  max-width: 320px;
+  overflow-wrap: break-word;
 }
 
 tbody tr {
   height: var(--crm-table-row-height);
-}
-
-tbody tr:nth-child(even) {
-  background: var(--crm-table-alternate);
 }
 
 tbody tr:hover {
@@ -101,6 +111,10 @@ tbody tr:hover {
 }
 
 @media (max-width: $breakpoint-mobile) {
+  header {
+    flex-direction: column;
+    margin-bottom: 14px;
+  }
   .search {
     max-width: none;
   }

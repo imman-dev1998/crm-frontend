@@ -1,5 +1,8 @@
 <header>
-  <h1>Leads</h1>
+  <div>
+    <h1>Leads</h1>
+    <p class="crm-subtitle">Track, qualify and convert prospective customers.</p>
+  </div>
   <button matButton="filled" [disabled]="!store.data()" (click)="edit()">
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
     New lead
@@ -29,16 +32,16 @@
         type="search"
         aria-label="Search leads"
         placeholder="Search leads…"
-        (input)="query.set(search.value)"
+        [value]="query()"        (input)="query.set(search.value)"
       />
     </label>
-    <select #statusFilter aria-label="Lead status" (change)="status.set(statusFilter.value)">
+    <select #statusFilter aria-label="Lead status" [value]="status()" (change)="status.set(statusFilter.value)">
       <option value="all">All statuses</option>
       @for (status of statuses; track status) {
         <option [value]="status">{{ status }}</option>
       }
     </select>
-    <select #ownerFilter aria-label="Lead salesperson" (change)="owner.set(ownerFilter.value)">
+    <select #ownerFilter aria-label="Lead salesperson" [value]="owner()" (change)="owner.set(ownerFilter.value)">
       <option value="all">All salespeople</option>
       <option value="">Unassigned</option>
       @for (person of store.data()?.salespeople; track person.id) {

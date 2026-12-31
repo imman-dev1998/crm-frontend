@@ -2,21 +2,23 @@
 @use '@angular/material' as mat;
 
 .activity-notification {
-  position: relative;
-}
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 5px 9px;
+  border: 1px solid var(--crm-badge-amber-text);
+  border-radius: 12px;
+  background: var(--crm-badge-amber-bg);
+  color: var(--crm-badge-amber-text);
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
 
-.activity-count {
-  position: absolute;
-  top: -3px;
-  right: -5px;
-  min-width: 17px;
-  padding-inline: 3px;
-  border-radius: 999px;
-  background: var(--crm-primary);
-  color: var(--crm-on-primary);
-  font-size: 11px;
-  line-height: 17px;
-  text-align: center;
+  &:hover {
+    background: var(--crm-dialog-footer);
+  }
 }
 
 .workspace {
@@ -31,7 +33,7 @@
   flex-direction: column;
   background: var(--crm-navigation);
   color: var(--crm-nav-text);
-  padding: 20px 13px;
+  scrollbar-width: thin;
   overflow-y: auto;
 }
 
@@ -107,7 +109,7 @@
   border: 1px solid var(--crm-border);
   border-radius: var(--crm-radius-panel);
   background: var(--crm-surface);
-  box-shadow: var(--crm-shadow-dialog);
+  box-shadow: var(--crm-shadow-panel);
 
   hr {
     margin: var(--crm-gap-small) 0;
@@ -123,7 +125,11 @@
 
   span {
     color: var(--crm-text-muted);
-    font-size: var(--crm-font-small);
+    min-width: 42px;
+
+    svg {
+      margin: 0;
+    }
   }
 }
 
@@ -179,7 +185,7 @@ svg {
   svg {
     width: 16px;
     height: 16px;
-    margin-right: 4px;
+    margin-inline-end: 4px;
     vertical-align: text-bottom;
   }
 
@@ -193,14 +199,33 @@ svg {
   }
 }
 
+.account-trigger {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--crm-text);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+
+  > svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
 .avatar {
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 37px;
-  height: 37px;
+  width: 33px;
+  height: 33px;
   padding: 0;
-  border: 1px solid var(--crm-primary);
+  border: 1px solid var(--crm-border);
   border-radius: 50%;
   background: var(--crm-primary-soft);
   color: var(--crm-primary);
@@ -238,7 +263,8 @@ svg {
 }
 
 .assistant-header {
-  padding: 17px 14px 12px;
+  padding: var(--crm-card-header-padding);
+  background: var(--crm-table-header);
   border-bottom: 1px solid var(--crm-border);
 
   h2 {
@@ -281,16 +307,8 @@ svg {
 }
 
 @media (max-width: $breakpoint-icon-navigation) {
-  .sidebar {
-    padding: 16px 7px;
-  }
-
   .topbar {
     padding-inline: 10px;
-  }
-
-  .breadcrumb-prefix {
-    display: none;
   }
 
   .main-content {
@@ -312,7 +330,32 @@ svg {
   }
 
   .main-content {
-    padding-top: 14px;
+    padding-top: 16px;
+  }
+
+  .topbar {
+    padding-inline: 8px;
+  }
+
+  .header-actions {
+    gap: 6px;
+  }
+
+  .breadcrumb-prefix,
+  .account-name,
+  .account-trigger > svg,
+  .assistant-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .breadcrumb strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .assistant-toggle {
@@ -321,7 +364,11 @@ svg {
         outlined-horizontal-padding: 8px,
       )
     );
-    font-size: var(--crm-font-small);
+    min-width: 42px;
+
+    svg {
+      margin: 0;
+    }
   }
 }
 
@@ -346,7 +393,7 @@ svg {
 
 .drawer-content {
   position: relative;
-  padding: 20px 12px;
+  padding: 0;
 }
 
 .drawer-backdrop {

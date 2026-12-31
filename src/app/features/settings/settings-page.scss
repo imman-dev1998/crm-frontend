@@ -66,3 +66,10 @@ ol {
 time {
   font-size: var(--crm-font-small);
 }
+
+.reset {
+  margin: 12px var(--crm-panel-padding);
+  border: 1px solid var(--crm-danger);
+  border-radius: var(--crm-radius-panel);
+  background: var(--crm-badge-red-bg);
+}

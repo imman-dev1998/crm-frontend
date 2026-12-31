@@ -1,5 +1,8 @@
 <header>
-  <h1>Inbox</h1>
+  <div>
+    <h1>Inbox</h1>
+    <p class="crm-subtitle">Review local communications and human handoffs.</p>
+  </div>
   <button matButton="filled" [disabled]="!store.data()" (click)="actions.log()">
     <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
     Log communication

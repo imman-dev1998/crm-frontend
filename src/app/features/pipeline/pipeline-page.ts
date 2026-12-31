@@ -34,6 +34,7 @@ import {
 } from '../../domain/crm-rules';
 import { formatAmount } from '../../domain/money';
 import { canCloseRecordDraft, openScopedDialog } from '../../shared/record-form';
+import { DashboardKpis } from '../../shared/dashboard-kpis';
 import { matches } from '../../shared/record-list';
 import { salesRecordPeople, sortSalesRows } from '../../shared/sales-record-list';
 import { CrmStore } from '../../state/crm-store';
@@ -51,6 +52,7 @@ import { isPipelineEntry } from './pipeline-navigation';
     MatButton,
     MatSort,
     MatSortHeader,
+    DashboardKpis,
   ],
   templateUrl: './pipeline-page.html',
   styleUrls: [
@@ -162,10 +164,30 @@ export class PipelinePage {
     const opportunities = this.rows().map(({ record }) => record);
     const metrics = opportunityMetrics(opportunities);
     return [
-      { label: 'Open pipeline value', value: formatAmount(metrics.openValueMinor, currency) },
-      { label: 'Weighted forecast', value: formatAmount(metrics.forecastMinor, currency) },
-      { label: 'Open opportunities', value: metrics.openCount },
-      { label: 'Activities due', value: pipelineDueCount(this.store.due(), opportunities) },
+      {
+        label: 'Open pipeline value',
+        icon: 'money',
+        value: formatAmount(metrics.openValueMinor, currency),
+        description: 'Expected value of open deals',
+      },
+      {
+        label: 'Weighted forecast',
+        icon: 'target',
+        value: formatAmount(metrics.forecastMinor, currency),
+        description: 'Expected value × probability',
+      },
+      {
+        label: 'Open opportunities',
+        icon: 'brief',
+        value: metrics.openCount,
+        description: 'New, Qualified and Proposal',
+      },
+      {
+        label: 'Activities due',
+        icon: 'clock',
+        value: pipelineDueCount(this.store.due(), opportunities),
+        description: 'Due today or overdue',
+      },
     ];
   });
 

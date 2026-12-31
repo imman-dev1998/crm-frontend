@@ -1,4 +1,4 @@
-﻿import { Component, input } from '@angular/core';
+import { Component, input } from '@angular/core';
 
 @Component({
   selector: 'app-dashboard-kpis',
@@ -37,6 +37,9 @@
           </span>
           <div>
             <small>{{ metric.label }}</small><strong>{{ metric.value }}</strong>
+            @if (metric.description) {
+              <p class="metric-description">{{ metric.description }}</p>
+            }
           </div>
         </div>
       }
@@ -50,13 +53,21 @@
       }
     }
     .kpi {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
+      position: relative;
     }
     .kpi > div {
       min-width: 0;
+    }
+    .kpi small {
+      display: block;
+      min-height: 18px;
+      padding-inline-end: 22px;
+      overflow-wrap: anywhere;
+    }
+    .metric-description {
+      margin-top: 3px;
+      color: var(--crm-text-muted);
+      font-size: var(--crm-font-small);
     }
     svg {
       width: 16px;
@@ -70,23 +81,24 @@
     .metric-icon {
       display: grid;
       place-items: center;
-      width: 32px;
-      height: 32px;
-      border-radius: var(--crm-radius-control);
-      background: var(--crm-accent-surface);
-      color: var(--crm-accent-hover);
+      position: absolute;
+      inset-block-start: 14px;
+      inset-inline-end: 14px;
+      color: var(--crm-primary);
     }
-    .metric-icon:is([data-icon='target'], [data-icon='brief']) {
-      background: var(--crm-table-header);
-      color: var(--crm-heading);
-    }
-    .metric-icon:is([data-icon='clock'], [data-icon='report']) {
-      background: var(--crm-badge-amber-bg);
-      color: var(--crm-badge-amber-text);
+    @media (max-width: 520px) {
+      .metric-icon {
+        display: none;
+      }
+      .kpi small {
+        padding-inline-end: 0;
+      }
     }
   `,
 })
 export class DashboardKpis {
   readonly metrics =
-    input.required<readonly { label: string; value: string | number; icon: string }[]>();
+    input.required<
+      readonly { label: string; value: string | number; icon: string; description?: string }[]
+    >();
 }

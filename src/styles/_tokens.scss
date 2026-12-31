@@ -2,14 +2,14 @@
 
 $font-family: ('Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif);
 
-// SALES visual values, mapped to existing CRM roles. Keep state colors independent of branding.
+// Relay visual values, mapped to existing CRM roles. Keep state colors independent of branding.
 :root {
   --crm-background: #f5f4f3;
   --crm-surface: #fff;
-  --crm-text: #39343a;
-  --crm-text-muted: #706a70;
-  --crm-border: #dedbdd;
-  --crm-control-border: #706a70;
+  --crm-text: #302c30;
+  --crm-text-muted: #5f595f;
+  --crm-border: #dcd9db;
+  --crm-control-border: #756f73;
   --crm-primary: #75546d;
   --crm-primary-hover: #5d4055;
   --crm-on-primary: #fff;
@@ -17,69 +17,71 @@ $font-family: ('Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-se
   --crm-accent: #147b75;
   --crm-accent-hover: #10635e;
   --crm-accent-surface: #e6f1ee;
-  --crm-danger: #a33e48;
-  --crm-warning: #91600c;
+  --crm-danger: #af2c3e;
+  --crm-warning: #884704;
   --crm-focus: var(--crm-accent-hover);
-  --crm-heading: #302a2e;
+  --crm-heading: #302c30;
   --crm-primary-deep: #493345;
   --crm-primary-soft: #efe8ed;
   --crm-nav-text: #f5eff3;
-  --crm-nav-label: #d3c1ce;
+  --crm-nav-label: #e2d9de;
   --crm-nav-hover: #ffffff13;
-  --crm-nav-selected: #ffffff1b;
-  --crm-nav-marker: #80c9b7;
+  --crm-nav-selected: #705668;
+  --crm-nav-marker: #96dfc6;
   --crm-nav-icon: #a8ded1;
-  --crm-dialog-footer: #faf8f9;
-  --crm-overlay: #33253180;
+  --crm-dialog-footer: #fff;
+  --crm-overlay: #22202ab0;
   --crm-shell-scrim: #392a3855;
   --crm-shadow-assistant: -10px 0 24px #392a3826;
 
   --crm-font-family: #{$font-family};
-  --crm-font-size: 13px;
+  --crm-font-size: 14px;
   --crm-line-height: 1.45;
   --crm-font-small: 12px;
-  --crm-font-control: 12.5px;
-  --crm-font-label: 11.5px;
-  --crm-font-badge: 10.75px;
+  --crm-font-control: 13px;
+  --crm-font-label: 12px;
+  --crm-font-badge: 11px;
   --crm-weight-medium: 600;
   --crm-weight-emphasis: 650;
-  --crm-button-padding-inline: 11px;
-  --crm-card-header-padding: 11px 13px;
-  --crm-heading-size: 23px;
-  --crm-section-heading-size: 14px;
-  --crm-subheading-size: 14px;
+  --crm-button-padding-inline: 13px;
+  --crm-card-header-padding: 16px 17px;
+  --crm-heading-size: 25px;
+  --crm-section-heading-size: 17px;
+  --crm-subheading-size: 15px;
   --crm-heading-tracking: -0.35px;
-  --crm-kpi-size: 20px;
+  --crm-kpi-size: 27px;
 
   --crm-gap-small: 4px;
   --crm-gap-controls: 8px;
   --crm-gap-content: 10px;
   --crm-gap-board: 12px;
   --crm-gap-form: 11px 15px;
-  --crm-gap-panel: 15px;
+  --crm-gap-panel: 16px;
   --crm-panel-padding: 16px;
-  --crm-content-padding: 23px;
+  --crm-content-padding: 24px;
   --crm-sidebar-width: 205px;
-  --crm-header-height: 69px;
-  --crm-assistant-width: 320px;
-  --crm-button-height: 35px;
+  --crm-header-height: 68px;
+  --crm-assistant-width: 360px;
+  --crm-button-height: 36px;
   --crm-field-height: 36px;
   --crm-table-row-height: 46px;
   --crm-table-min-width: 640px;
-  --crm-cell-padding: 9px 10px;
-  --crm-table-header-text: #5f575d;
-  --crm-table-alternate: #fcfbfc;
-  --crm-table-header: #eeeced;
-  --crm-table-divider: #eae7e8;
-  --crm-table-hover: #f2f7f4;
+  --crm-cell-padding: 12px 15px;
+  --crm-table-header-text: #50484e;
+  --crm-table-header: #f4f1f3;
+  --crm-table-divider: #e8e4e6;
+  --crm-table-hover: #faf8fa;
 
   --crm-radius-badge: 3px;
-  --crm-radius-control: 3px;
-  --crm-radius-card: 3px;
-  --crm-radius-kpi: 3px;
-  --crm-radius-panel: 3px;
-  --crm-radius-brand: 5px;
-  --crm-radius-dialog: 5px;
+  --crm-radius-control: 4px;
+  --crm-radius-card: 4px;
+  --crm-radius-kpi: 4px;
+  --crm-radius-panel: 4px;
+  --crm-radius-brand: 6px;
+  --crm-radius-dialog: 6px;
+  --crm-lane: #eae6e9;
+  --crm-chart-track: #f2eff1;
+  --crm-shadow-panel: 0 8px 28px #302c3029;
   --crm-shadow-dialog: 0 18px 60px #30222f40;
 
   --crm-stage-new: #8e7698;
@@ -89,11 +91,11 @@ $font-family: ('Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-se
   --crm-stage-lost: #c57280;
   --crm-badge-neutral-bg: #eeebed;
   --crm-badge-neutral-text: #69616a;
-  --crm-badge-green-bg: #e8f3ea;
-  --crm-badge-green-text: #25744e;
-  --crm-badge-red-bg: #fae8e8;
+  --crm-badge-green-bg: #e0f5ef;
+  --crm-badge-green-text: #096757;
+  --crm-badge-red-bg: #ffecef;
   --crm-badge-red-text: var(--crm-danger);
-  --crm-badge-amber-bg: #f9efd7;
+  --crm-badge-amber-bg: #fff1d5;
   --crm-badge-amber-text: var(--crm-warning);
   --crm-badge-blue-bg: #e8eff9;
   --crm-badge-blue-text: #426b9a;
@@ -103,22 +105,21 @@ $font-family: ('Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-se
 
 @media (max-width: $breakpoint-compact) {
   :root {
-    --crm-heading-size: 22px;
-    --crm-content-padding: 16px;
+    --crm-kpi-size: 25px;
+    --crm-content-padding: 18px;
     --crm-sidebar-width: 185px;
-    --crm-assistant-width: 300px;
   }
 }
 
 @media (max-width: $breakpoint-assistant-overlay) {
   :root {
-    --crm-assistant-width: min(345px, 100vw);
+    --crm-assistant-width: min(360px, 100vw);
   }
 }
 
 @media (max-width: $breakpoint-icon-navigation) {
   :root {
-    --crm-content-padding: 12px;
+    --crm-content-padding: 16px;
     --crm-sidebar-width: 65px;
     --crm-header-height: 62px;
   }
@@ -126,10 +127,14 @@ $font-family: ('Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-se
 
 @media (max-width: $breakpoint-mobile) {
   :root {
-    --crm-content-padding: 10px;
-    --crm-sidebar-width: 212px;
+    --crm-content-padding: 12px;
+    --crm-sidebar-width: 205px;
     --crm-assistant-width: 100%;
-    --crm-heading-size: 20px;
+    --crm-heading-size: 21px;
+    --crm-kpi-size: 23px;
+    --crm-button-height: 42px;
+    --crm-card-header-padding: 12px;
+    --crm-panel-padding: 12px;
     --crm-table-row-height: 44px;
   }
 }

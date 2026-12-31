@@ -1,4 +1,4 @@
-﻿import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { auditAccessibility } from './audit-accessibility';
 
 const signInTrigger = (page: Page) => page.getByRole('button', { name: 'Demo sign-in' });
@@ -64,12 +64,32 @@ test('desktop artwork sits beside the form and direct entry falls back to Pipeli
   await expect(page.getByRole('textbox', { name: 'Email' })).toBeFocused();
   const panel = await page.locator('.sign-in-panel').boundingBox();
   const art = await page.locator('.art-panel').boundingBox();
-  expect(art!.x).toBeGreaterThanOrEqual(panel!.x + panel!.width);
+  expect(panel!.x).toBeGreaterThanOrEqual(art!.x + art!.width);
   expect(art!.y).toBe(panel!.y);
   await auditAccessibility(page);
   await page.getByRole('button', { name: 'Continue without signing in' }).click();
   await expect(page).toHaveURL(/\/pipeline$/);
   await expect(signInTrigger(page)).toBeFocused();
+});
+
+test('sign-in stacks at 760px and keeps the two panels side by side at 761px', async ({ page }) => {
+  await page.setViewportSize({ width: 761, height: 900 });
+  await page.goto('/demo-sign-in');
+  const form = page.getByRole('region', { name: 'Demo sign-in' });
+  const art = page.locator('.art-panel');
+  await expect(form).toBeVisible();
+  const desktopForm = (await form.boundingBox())!;
+  const desktopArt = (await art.boundingBox())!;
+  expect(desktopForm.x).toBeGreaterThanOrEqual(desktopArt.x + desktopArt.width);
+  expect(desktopForm.y).toBe(desktopArt.y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(761);
+
+  await page.setViewportSize({ width: 760, height: 900 });
+  const stackedForm = (await form.boundingBox())!;
+  const stackedArt = (await art.boundingBox())!;
+  expect(stackedArt.y).toBeGreaterThanOrEqual(stackedForm.y + stackedForm.height);
+  expect(stackedArt.x).toBe(stackedForm.x);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(760);
 });
 
 for (const { exit, fromButton } of [

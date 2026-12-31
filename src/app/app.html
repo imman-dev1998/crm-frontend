@@ -58,21 +58,19 @@
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="m12 2 2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8L12 2Z" />
           </svg>
-          AI Assistant
+          <span class="assistant-label">AI Assistant</span>
         </button>
         <a
           routerLink="/activities"
           [info]="'due-activities'"
-          class="icon-button activity-notification"
+          class="activity-notification"
           [attr.aria-label]="'Due activities: ' + due().length"
           title="Due activities"
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12a2 2 0 0 0 4 0" />
           </svg>
-          @if (due().length) {
-            <span class="activity-count" aria-hidden="true">{{ due().length }}</span>
-          }
+          <span aria-hidden="true">{{ due().length }} due</span>
         </a>
         <div
           #demoAccount
@@ -82,14 +80,18 @@
           <button
             #demoAccountTrigger
             type="button"
-            class="avatar"
+            class="account-trigger"
             [attr.aria-controls]="demoSignedIn() ? 'demo-account-panel' : null"
             [attr.aria-expanded]="demoSignedIn() ? demoAccountOpen() : null"
             [attr.aria-label]="demoSignedIn() ? 'Demo account: Jamie Lee' : 'Demo sign-in'"
             (click)="toggleDemoAccount()"
             (keydown.escape)="dismissDemoAccountOnEscape($event)"
           >
-            JL
+            <span class="avatar" aria-hidden="true">JL</span>
+            <span class="account-name" aria-hidden="true">
+              {{ demoSignedIn() ? 'Jamie Lee' : 'Demo sign-in' }}
+            </span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
           </button>
           @if (demoSignedIn()) {
             <!-- Keep pointer focus inside when clicking non-interactive identity content. -->
