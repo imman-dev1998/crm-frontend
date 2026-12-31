@@ -109,7 +109,11 @@ export class OverviewPage {
   protected async openOpportunity(id: string) {
     const { OpportunityDetailDialog, opportunityDetailDialogConfig } =
       await import('../../pipeline/opportunity-detail-dialog');
-    if (this.scope.destroyed) return;
+    if (
+      this.scope.destroyed ||
+      !this.store.data()?.opportunities.some((record) => record.id === id)
+    )
+      return;
     const ref = openScopedDialog(
       this.scope,
       this.dialog.open(OpportunityDetailDialog, {

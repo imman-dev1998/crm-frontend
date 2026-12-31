@@ -34,7 +34,7 @@ import { emailValidator, injectDraftGuard, textValidator } from '../../shared/re
   styleUrl: '../../shared/record-dialog.scss',
 })
 export class ContactFormDialog {
-  private readonly store = inject(CrmStore);
+  protected readonly store = inject(CrmStore);
   private readonly feedback = inject(Feedback);
   private readonly ref = inject(MatDialogRef);
   private readonly dates = inject(LocalDateProvider);
@@ -69,6 +69,12 @@ export class ContactFormDialog {
       return;
     }
     this.ref.close();
-    this.feedback.success(this.record ? 'Contact updated.' : 'Contact created.');
+    this.feedback.success(
+      this.record
+        ? 'Contact updated.'
+        : this.store.session.restrictedCrm()
+          ? 'Contact saved. An unlinked contact is visible in this preview until you switch personas, sign out, or refresh. You can still find it signed out.'
+          : 'Contact created.',
+    );
   }
 }

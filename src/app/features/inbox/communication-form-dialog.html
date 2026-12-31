@@ -2,6 +2,11 @@
 <button type="button" class="close" aria-label="Close" (click)="cancel()">×</button>
 <form [formGroup]="form" (ngSubmit)="save()" novalidate>
   <mat-dialog-content class="grid">
+    @if (store.session.restrictedCrm()) {
+      <p class="wide">
+        Select a related opportunity or contact to log this communication in persona preview.
+      </p>
+    }
     <small class="wide">Simulation only — nothing is sent outside this browser.</small>
     <mat-form-field appearance="outline">
       <mat-label>Subject</mat-label>

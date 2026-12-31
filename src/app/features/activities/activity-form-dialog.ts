@@ -12,6 +12,7 @@ import {
 import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { Feedback } from '../../core/feedback';
+import { REPRESENTATIVE_OWNER_ID } from '../../domain/demo-persona';
 import { LocalDateProvider } from '../../core/local-date-provider';
 import { ACTIVITY_TYPES, type Activity, type ActivityType } from '../../domain/crm';
 import { addCalendarDays, isLocalDate } from '../../domain/local-date';
@@ -50,8 +51,20 @@ export class ActivityFormDialog {
   protected readonly form = this.fb.group({
     title: this.fb.control(this.record?.title ?? '', textValidator('Activity title', 'name', true)),
     type: this.fb.control<ActivityType>(this.record?.type ?? 'Call'),
-    opportunityId: this.fb.control(this.record?.opportunityId ?? this.data.opportunityId ?? ''),
-    ownerId: this.fb.control(this.record ? (this.record.ownerId ?? '') : this.defaultOwner()),
+    opportunityId: this.fb.control(
+      this.record?.opportunityId ?? this.data.opportunityId ?? '',
+      ({ value }) =>
+        this.store.session.requiresActivityLink() && !value ? { required: true } : null,
+    ),
+    ownerId: this.fb.control(
+      this.record ? (this.record.ownerId ?? '') : this.defaultOwner(),
+      ({ value }) =>
+        this.store.session.requiresScopedAssignee() &&
+        !value &&
+        !(this.record?.opportunityId && this.record.ownerId === null)
+          ? { required: true }
+          : null,
+    ),
     dueDate: this.fb.control(
       this.record?.dueDate ?? addCalendarDays(this.dates.today(), 1),
       ({ value }) => (isLocalDate(value) ? null : { date: true }),
@@ -72,19 +85,27 @@ export class ActivityFormDialog {
       this.record?.id ?? null,
     );
     if (result !== 'saved') {
-      this.feedback.error('Unable to save activity.');
+      this.feedback.error(
+        this.store.session.requiresActivityLink()
+          ? 'Select a visible opportunity for this activity.'
+          : this.store.session.requiresScopedAssignee()
+            ? 'Check the opportunity and choose an in-scope salesperson.'
+            : 'Unable to save activity.',
+      );
       return;
     }
     this.ref.close();
     this.feedback.success(this.record ? 'Activity updated.' : 'Activity scheduled.');
   }
 
+  protected hasOutsideAssignee(id: string): boolean {
+    return !this.store.data()?.salespeople.some((person) => person.id === id);
+  }
+
   private defaultOwner() {
     const data = this.store.data();
-    return (
-      data?.opportunities.find(({ id }) => id === this.data.opportunityId)?.ownerId ??
-      data?.salespeople.find(({ id }) => id === 'u1')?.id ??
-      ''
-    );
+    const ownerId = data?.opportunities.find(({ id }) => id === this.data.opportunityId)?.ownerId;
+    if (data?.salespeople.some(({ id }) => id === ownerId)) return ownerId ?? '';
+    return data?.salespeople.find(({ id }) => id === REPRESENTATIVE_OWNER_ID)?.id ?? '';
   }
 }

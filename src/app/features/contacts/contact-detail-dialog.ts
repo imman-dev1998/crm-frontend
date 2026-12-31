@@ -62,7 +62,7 @@ import { ContactFormDialog } from './contact-form-dialog';
 })
 export class ContactDetailDialog {
   private readonly id = inject<string>(MAT_DIALOG_DATA);
-  private readonly store = inject(CrmStore);
+  protected readonly store = inject(CrmStore);
   private readonly dialog = inject(MatDialog);
   private readonly salesRecords = inject(SalesRecordActions);
   private readonly scope = inject(DestroyRef);

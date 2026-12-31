@@ -14,8 +14,15 @@ export function injectOpportunityMove() {
   return async (opportunity: Opportunity, target: Stage) => {
     if (target === opportunity.stage) return;
     if (target === 'Lost') {
+      const persona = store.session.id();
       const { LossReasonDialog } = await import('./loss-reason-dialog');
-      if (scope.destroyed) return;
+      if (
+        scope.destroyed ||
+        persona !== store.session.id() ||
+        !store.session.canEditSales() ||
+        !store.data()?.opportunities.some(({ id }) => id === opportunity.id)
+      )
+        return;
       openScopedDialog(
         scope,
         dialog.open(LossReasonDialog, {

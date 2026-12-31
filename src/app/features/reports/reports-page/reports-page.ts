@@ -1,4 +1,4 @@
-﻿import { Component, computed, inject, signal } from '@angular/core';
+﻿import { Component, computed, inject, linkedSignal } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { Feedback } from '../../../core/feedback';
 import { STAGES } from '../../../domain/crm';
@@ -28,7 +28,10 @@ const shortMonth = new Intl.DateTimeFormat('en-US', {
 export class ReportsPage {
   private readonly feedback = inject(Feedback);
   protected readonly store = inject(CrmStore);
-  protected readonly owner = signal('all');
+  protected readonly owner = linkedSignal({
+    source: this.store.session.id,
+    computation: () => 'all',
+  });
   protected readonly amount = formatAmount;
   protected readonly initials = initials;
 
@@ -82,7 +85,9 @@ export class ReportsPage {
         const count = records.filter((record) => record.stage === stage).length;
         return { label: stage, stage, value: count, display: count };
       }),
-      performance: salespersonPerformance(data.salespeople, records, this.ownerId()),
+      performance: salespersonPerformance(this.store.salesOwners(), records, this.ownerId()).filter(
+        ({ id }) => id !== '' || !this.store.session.restrictedCrm(),
+      ),
     };
   });
 

@@ -28,8 +28,10 @@
     <p>{{ c.notes || 'No notes.' }}</p>
     <h3>Related CRM records</h3>
     <div class="related-actions">
-      <button matButton="outlined" (click)="createRelated('lead')">New lead</button>
-      <button matButton="outlined" (click)="createRelated('opportunity')">New opportunity</button>
+      @if (store.session.canEditSales()) {
+        <button matButton="outlined" (click)="createRelated('lead')">New lead</button>
+        <button matButton="outlined" (click)="createRelated('opportunity')">New opportunity</button>
+      }
     </div>
     @for (item of related(); track item.kind + ':' + item.id) {
       <div class="related">

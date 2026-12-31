@@ -41,7 +41,7 @@ export const opportunityDetailDialogConfig = { ...recordDialog, autoFocus: false
 })
 export class OpportunityDetailDialog {
   private readonly id = inject<string>(MAT_DIALOG_DATA);
-  private readonly store = inject(CrmStore);
+  protected readonly store = inject(CrmStore);
   private readonly dates = inject(LocalDateProvider);
   private readonly scope = inject(DestroyRef);
   private readonly ref = inject(MatDialogRef);

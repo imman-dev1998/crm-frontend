@@ -62,6 +62,7 @@ export class SalesTeamsPage {
   protected readonly cards = computed(() => {
     const data = this.store.data();
     if (!data) return [];
+    const pipelineOwners = new Set(this.store.salesOwners().map(({ id }) => id));
     return data.salespeople.map((person) => {
       const metrics = opportunityMetrics(data.opportunities.filter((o) => o.ownerId === person.id));
       return {
@@ -69,6 +70,7 @@ export class SalesTeamsPage {
         avatar: initials(person.name),
         count: metrics.openCount,
         value: formatAmount(metrics.openValueMinor, data.currency),
+        canOpenPipeline: pipelineOwners.has(person.id),
         pipelineEntry: { kind: 'owner', ownerId: person.id } satisfies PipelineEntry,
       };
     });

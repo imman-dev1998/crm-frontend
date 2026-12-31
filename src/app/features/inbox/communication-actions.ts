@@ -14,8 +14,15 @@ export function injectCommunicationActions() {
 
   return {
     async log(opportunityId: string | null = null, defaults?: CommunicationDefaults) {
+      const persona = store.session.id();
       const { CommunicationFormDialog } = await import('./communication-form-dialog');
-      if (scope.destroyed) return;
+      if (
+        scope.destroyed ||
+        persona !== store.session.id() ||
+        store.session.administrator() ||
+        (opportunityId && !store.data()?.opportunities.some(({ id }) => id === opportunityId))
+      )
+        return;
       openScopedDialog(
         scope,
         dialog.open(CommunicationFormDialog, {
@@ -27,7 +34,8 @@ export function injectCommunicationActions() {
     },
     async open(message: Communication, row: HTMLElement, fallback: { focus(): void }) {
       const { CommunicationDetailDialog } = await import('./communication-detail-dialog');
-      if (scope.destroyed) return;
+      if (scope.destroyed || !store.data()?.communications.some(({ id }) => id === message.id))
+        return;
       const ref = openScopedDialog(
         scope,
         dialog.open(CommunicationDetailDialog, {

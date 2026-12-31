@@ -28,7 +28,7 @@ import {
 })
 export class LeadDetailDialog {
   private readonly id = inject<string>(MAT_DIALOG_DATA);
-  private readonly store = inject(CrmStore);
+  protected readonly store = inject(CrmStore);
   private readonly scope = inject(DestroyRef);
   private readonly dialog = inject(MatDialog);
   private readonly salesRecords = inject(SalesRecordActions);

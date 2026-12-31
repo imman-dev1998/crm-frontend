@@ -5,24 +5,27 @@
   </h2>
   <button class="close" aria-label="Close" mat-dialog-close #close>×</button>
   <mat-dialog-content>
-    <div class="actions">
-      @if (detail.active) {
-        <button matButton="outlined" (click)="openForm('lead')">Edit lead</button>
-        @if (lead.status === 'Qualified') {
-          <button matButton="filled" (click)="openForm('conversion')">
-            Convert to opportunity
+    @if (store.session.canEditSales()) {
+      <div class="actions">
+        @if (detail.active) {
+          <button matButton="outlined" (click)="openForm('lead')">Edit lead</button>
+          @if (lead.status === 'Qualified') {
+            <button matButton="filled" (click)="openForm('conversion')">
+              Convert to opportunity
+            </button>
+          } @else {
+            <button matButton="filled" (click)="update('qualify', close)">Qualify lead</button>
+          }
+          <button matButton="outlined" class="crm-button-danger" (click)="archive(close)">
+            Archive
           </button>
-        } @else {
-          <button matButton="filled" (click)="update('qualify', close)">Qualify lead</button>
+        } @else if (lead.status === 'Archived') {
+          <button matButton="outlined" (click)="openForm('lead')">Edit lead</button>
+          <button matButton="outlined" (click)="update('restore', close)">Restore</button>
         }
-        <button matButton="outlined" class="crm-button-danger" (click)="archive(close)">
-          Archive
-        </button>
-      } @else if (lead.status === 'Archived') {
-        <button matButton="outlined" (click)="openForm('lead')">Edit lead</button>
-        <button matButton="outlined" (click)="update('restore', close)">Restore</button>
-      }
-    </div>
+      </div>
+    }
+
     <div class="grid">
       <div><small>Status</small>{{ lead.status }}</div>
       <div><small>Lead score (rule-based)</small>{{ detail.score }} / 100</div>

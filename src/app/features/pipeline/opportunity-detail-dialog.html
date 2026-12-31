@@ -5,7 +5,10 @@
   </h2>
   <button #closeControl class="close" aria-label="Close" mat-dialog-close>×</button>
   <mat-dialog-content>
-    <button matButton="filled" (click)="edit()">Edit opportunity</button>
+    @if (store.session.canEditSales()) {
+      <button matButton="filled" (click)="edit()">Edit opportunity</button>
+    }
+
     <div class="grid">
       <div><small>Stage</small>{{ record.stage }}</div>
       <div><small>Expected value</small>{{ detail.amount }}</div>
@@ -31,19 +34,21 @@
       }
     </div>
 
-    <h3>Change stage</h3>
-    <div class="actions" role="group" aria-label="Change stage">
-      @for (stage of stages; track stage) {
-        <button
-          matButton="outlined"
-          class="crm-button-selection"
-          [attr.aria-pressed]="record.stage === stage"
-          (click)="move(record, stage)"
-        >
-          {{ stage }}
-        </button>
-      }
-    </div>
+    @if (store.session.canEditSales()) {
+      <h3>Change stage</h3>
+      <div class="actions" role="group" aria-label="Change stage">
+        @for (stage of stages; track stage) {
+          <button
+            matButton="outlined"
+            class="crm-button-selection"
+            [attr.aria-pressed]="record.stage === stage"
+            (click)="move(record, stage)"
+          >
+            {{ stage }}
+          </button>
+        }
+      </div>
+    }
 
     <h3>Notes</h3>
     <p>{{ record.notes || 'No notes.' }}</p>
@@ -108,16 +113,18 @@
       </div>
     }
 
-    @if (detail.linked) {
-      <p>This opportunity cannot be deleted because it has linked records.</p>
+    @if (store.session.canEditSales()) {
+      @if (detail.linked) {
+        <p>This opportunity cannot be deleted because it has linked records.</p>
+      }
+      <button
+        matButton="outlined"
+        class="crm-button-danger"
+        [disabled]="detail.linked"
+        (click)="remove()"
+      >
+        Delete opportunity
+      </button>
     }
-    <button
-      matButton="outlined"
-      class="crm-button-danger"
-      [disabled]="detail.linked"
-      (click)="remove()"
-    >
-      Delete opportunity
-    </button>
   </mat-dialog-content>
 }

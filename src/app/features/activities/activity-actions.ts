@@ -14,8 +14,14 @@ export function injectActivityActions() {
 
   return {
     async edit(data: ActivityFormData) {
+      const persona = store.session.id();
       const { ActivityFormDialog } = await import('./activity-form-dialog');
-      if (scope.destroyed) return;
+      if (scope.destroyed || persona !== store.session.id() || store.session.administrator())
+        return;
+      const visible = store.data();
+      if (data.record && !visible?.activities.some(({ id }) => id === data.record?.id)) return;
+      if (data.opportunityId && !visible?.opportunities.some(({ id }) => id === data.opportunityId))
+        return;
       return openScopedDialog(
         scope,
         dialog.open(ActivityFormDialog, {

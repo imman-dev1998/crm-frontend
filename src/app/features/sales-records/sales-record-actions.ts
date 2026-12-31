@@ -26,6 +26,9 @@ export class SalesRecordActions {
   open(record: SalesRecordFormData) {
     const data: SalesRecordFormInput = {
       record,
+      requiredOwner: this.store.session.requiresScopedAssignee(),
+      defaultOwner:
+        this.store.session.id() === 'representative' ? this.salespeople()[0]?.id : undefined,
       contacts: this.contacts,
       salespeople: this.salespeople,
       currency: this.store.currency,

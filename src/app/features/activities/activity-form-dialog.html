@@ -22,21 +22,44 @@
     </mat-form-field>
     <mat-form-field>
       <mat-label>Related opportunity</mat-label>
-      <select matNativeControl formControlName="opportunityId" aria-label="Related opportunity">
-        <option value="">None</option>
+      <select
+        matNativeControl
+        formControlName="opportunityId"
+        [required]="store.session.requiresActivityLink()"
+        aria-label="Related opportunity"
+      >
+        @if (!store.session.requiresActivityLink()) {
+          <option value="">None</option>
+        } @else {
+          <option value="">Select an opportunity</option>
+        }
         @for (opportunity of store.data()?.opportunities; track opportunity.id) {
           <option [value]="opportunity.id">{{ opportunity.title }}</option>
         }
       </select>
+      <mat-error>Select a visible opportunity.</mat-error>
     </mat-form-field>
     <mat-form-field>
       <mat-label>Assigned to</mat-label>
       <select matNativeControl formControlName="ownerId" aria-label="Assigned to">
-        <option value="">Unassigned</option>
+        @if (
+          !store.session.requiresScopedAssignee() ||
+          (record?.opportunityId && record?.ownerId === null)
+        ) {
+          <option value="">Unassigned</option>
+        } @else {
+          <option value="">Select a salesperson</option>
+        }
+        @if (record?.ownerId; as previousOwner) {
+          @if (hasOutsideAssignee(previousOwner)) {
+            <option [value]="previousOwner">Keep current assignee</option>
+          }
+        }
         @for (person of store.data()?.salespeople; track person.id) {
           <option [value]="person.id">{{ person.name }}</option>
         }
       </select>
+      <mat-error>Select an in-scope salesperson.</mat-error>
     </mat-form-field>
     <mat-form-field class="wide">
       <mat-label>Notes</mat-label>

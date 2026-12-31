@@ -1,6 +1,7 @@
 import {
   Component,
   computed,
+  linkedSignal,
   DestroyRef,
   ElementRef,
   inject,
@@ -36,8 +37,13 @@ export class LeadsPage {
   protected readonly statuses = LEAD_STATUSES;
   protected readonly query = signal('');
   protected readonly status = signal('all');
-  protected readonly owner = signal('all');
-  protected readonly canClear = computed(() => this.query() !== '' || this.status() !== 'all' || this.owner() !== 'all');
+  protected readonly owner = linkedSignal({
+    source: this.store.session.id,
+    computation: () => 'all',
+  });
+  protected readonly canClear = computed(
+    () => this.query() !== '' || this.status() !== 'all' || this.owner() !== 'all',
+  );
 
   protected clearFilters(search: HTMLInputElement): void {
     this.query.set('');

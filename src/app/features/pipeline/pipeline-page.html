@@ -3,10 +3,12 @@
     <h1>Sales pipeline</h1>
     <p class="crm-subtitle">Manage opportunities, follow-up and stage outcomes.</p>
   </div>
-  <button matButton="filled" [disabled]="!store.data()" (click)="edit()">
-    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
-    New opportunity
-  </button>
+  @if (store.session.canEditSales()) {
+    <button matButton="filled" [disabled]="!store.data()" (click)="edit()">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+      New opportunity
+    </button>
+  }
 </header>
 @if (store.status() === 'invalid-data') {
   <p role="alert">Stored CRM data is invalid. No records were overwritten.</p>
@@ -66,8 +68,10 @@
       (change)="owner.set(ownerFilter.value)"
     >
       <option value="all" [selected]="owner() === 'all'">All salespeople</option>
-      <option value="" [selected]="owner() === ''">Unassigned</option>
-      @for (person of store.data()?.salespeople; track person.id) {
+      @if (!store.session.restrictedCrm()) {
+        <option value="" [selected]="owner() === ''">Unassigned</option>
+      }
+      @for (person of store.salesOwners(); track person.id) {
         <option [value]="person.id" [selected]="owner() === person.id">{{ person.name }}</option>
       }
     </select>
@@ -80,7 +84,11 @@
 
   @if (!rows().length) {
     <p class="result-empty" role="status">
-      {{ store.data()?.opportunities?.length ? 'No opportunities match your filters.' : 'No opportunities yet.' }}
+      {{
+        store.data()?.opportunities?.length
+          ? 'No opportunities match your filters.'
+          : 'No opportunities yet.'
+      }}
     </p>
   }
   @if (view() === 'board') {
@@ -104,7 +112,12 @@
             >
               @for (row of lane.rows; track row.record.id) {
                 @let record = row.record;
-                <article class="deal-card" cdkDrag [cdkDragData]="record">
+                <article
+                  class="deal-card"
+                  cdkDrag
+                  [cdkDragData]="record"
+                  [cdkDragDisabled]="!store.session.canEditSales()"
+                >
                   <div class="card-top">
                     <button
                       #recordLink
@@ -114,16 +127,18 @@
                     >
                       {{ record.title }}
                     </button>
-                    <span
-                      class="drag-handle"
-                      cdkDragHandle
-                      aria-hidden="true"
-                      title="Drag to change stage"
-                    >
-                      <svg viewBox="0 0 24 24">
-                        <path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" />
-                      </svg>
-                    </span>
+                    @if (store.session.canEditSales()) {
+                      <span
+                        class="drag-handle"
+                        cdkDragHandle
+                        aria-hidden="true"
+                        title="Drag to change stage"
+                      >
+                        <svg viewBox="0 0 24 24">
+                          <path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01" />
+                        </svg>
+                      </span>
+                    }
                   </div>
                   <small>{{ row.company }}</small>
                   <div class="card-top deal-value">
@@ -224,7 +239,9 @@
                       {{ record.title }}</button><small>{{ row.company }}</small>
                   </td>
                   <td>
-                    <span class="crm-status badge" [attr.data-status]="record.stage">{{ record.stage }}</span>
+                    <span class="crm-status badge" [attr.data-status]="record.stage">{{
+                      record.stage
+                    }}</span>
                   </td>
                   <td class="numeric">{{ row.amount }}</td>
                   <td class="numeric">{{ record.probability }}%</td>
@@ -251,13 +268,15 @@
                     }}</span>
                   </td>
                   <td>
-                    <button
-                      matButton="outlined"
-                      [attr.aria-label]="'Edit opportunity ' + record.title"
-                      (click)="edit(record)"
-                    >
-                      Edit
-                    </button>
+                    @if (store.session.canEditSales()) {
+                      <button
+                        matButton="outlined"
+                        [attr.aria-label]="'Edit opportunity ' + record.title"
+                        (click)="edit(record)"
+                      >
+                        Edit
+                      </button>
+                    }
                   </td>
                 </tr>
               }

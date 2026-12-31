@@ -73,6 +73,12 @@ export class CommunicationFormDialog {
       return;
     }
     const { contactId, opportunityId, ...fields } = this.form.getRawValue();
+    if (this.store.session.restrictedCrm() && !contactId && !opportunityId) {
+      this.feedback.error(
+        'Select a visible opportunity or contact before logging a communication.',
+      );
+      return;
+    }
     const result = this.store.logCommunication({
       ...fields,
       contactId: contactId || null,

@@ -41,6 +41,8 @@ export type SalesRecordFormData =
 export type SalesRecordDraft = Omit<OpportunityDraft, 'id'> & { status: LeadStatus };
 
 export interface SalesRecordFormInput {
+  readonly requiredOwner?: boolean;
+  readonly defaultOwner?: string;
   record: SalesRecordFormData;
   contacts: Signal<readonly Contact[]>;
   salespeople: Signal<readonly Salesperson[]>;
@@ -102,7 +104,10 @@ export class SalesRecordForm {
       this.record?.contactId ?? ('contactId' in this.input ? (this.input.contactId ?? '') : ''),
       Validators.required,
     ),
-    ownerId: this.fb.control(this.record?.ownerId ?? ''),
+    ownerId: this.fb.control(
+      this.record?.ownerId ?? this.options.defaultOwner ?? '',
+      this.options.requiredOwner ? Validators.required : [],
+    ),
     amount: this.fb.control(amountDecimal(this.record?.valueMinor ?? 0), ({ value }) =>
       parseAmountMinor(value) === null
         ? { message: 'Enter an amount from 0.00 to 999,999,999.99 with at most two decimals.' }

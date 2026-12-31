@@ -2,6 +2,7 @@ import { DatePipe } from '@angular/common';
 import {
   Component,
   computed,
+  linkedSignal,
   DestroyRef,
   ElementRef,
   inject,
@@ -44,8 +45,13 @@ export class ActivitiesPage {
   protected readonly store = inject(CrmStore);
   protected readonly actions = injectActivityActions();
   protected readonly query = signal('');
-  protected readonly owner = signal('all');
-  protected readonly canClear = computed(() => this.query() !== '' || this.status() !== 'All' || this.owner() !== 'all');
+  protected readonly owner = linkedSignal({
+    source: this.store.session.id,
+    computation: () => 'all',
+  });
+  protected readonly canClear = computed(
+    () => this.query() !== '' || this.status() !== 'All' || this.owner() !== 'all',
+  );
 
   protected clearFilters(search: HTMLInputElement): void {
     this.query.set('');
@@ -78,7 +84,10 @@ export class ActivitiesPage {
     const activities = status === 'Due' ? this.store.due() : data.activities;
     const visible = activities.flatMap((activity) => {
       const category = activityCategory(activity, today);
-      const assignee = owners.get(activity.ownerId ?? '') ?? 'Unassigned';
+      const assignee =
+        activity.ownerId === null
+          ? 'Unassigned'
+          : (owners.get(activity.ownerId) ?? 'Outside preview');
       const opportunity = opportunities.get(activity.opportunityId ?? '') ?? '';
       if (
         (owner !== 'all' && owner !== (activity.ownerId ?? '')) ||
@@ -133,11 +142,14 @@ export class ActivitiesPage {
   protected async edit(activity: Activity) {
     const ref = await this.actions.edit({ record: activity });
     if (!ref || this.scope.destroyed) return;
-    ref.afterClosed().pipe(takeUntilDestroyed(this.scope)).subscribe(() => {
-      if (!this.rows().some(({ activity: rowActivity }) => rowActivity.id === activity.id)) {
-        this.search()?.nativeElement.focus();
-      }
-    });
+    ref
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.scope))
+      .subscribe(() => {
+        if (!this.rows().some(({ activity: rowActivity }) => rowActivity.id === activity.id)) {
+          this.search()?.nativeElement.focus();
+        }
+      });
   }
 
   protected remove(activity: Activity) {

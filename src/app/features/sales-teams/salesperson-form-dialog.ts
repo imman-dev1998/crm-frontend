@@ -14,6 +14,7 @@ import { MatInput } from '@angular/material/input';
 import { Feedback } from '../../core/feedback';
 
 import { type Salesperson, SALES_ROLES, type SalesRole } from '../../domain/crm';
+import { DEMO_TEAM } from '../../domain/demo-persona';
 import { CrmStore } from '../../state/crm-store';
 import { emailValidator, injectDraftGuard, textValidator } from '../../shared/record-form';
 
@@ -37,6 +38,7 @@ export class SalespersonFormDialog {
   private readonly store = inject(CrmStore);
   private readonly feedback = inject(Feedback);
   private readonly ref = inject(MatDialogRef);
+  protected readonly fixedTeam = this.store.session.id() === 'team-lead' ? DEMO_TEAM : null;
   protected readonly roles = SALES_ROLES;
   protected readonly record = inject<Salesperson | null>(MAT_DIALOG_DATA);
   private readonly fb = inject(NonNullableFormBuilder);
@@ -46,7 +48,7 @@ export class SalespersonFormDialog {
       this.record?.email ?? '',
       emailValidator(this.record?.id ?? '', () => this.store.data()?.salespeople ?? [], true),
     ),
-    team: this.fb.control(this.record?.team ?? '', (control) =>
+    team: this.fb.control(this.fixedTeam ?? this.record?.team ?? '', (control) =>
       control.value.trim() ? null : { message: 'Team is required.' },
     ),
     role: this.fb.control<SalesRole>(this.record?.role ?? 'Sales Representative'),

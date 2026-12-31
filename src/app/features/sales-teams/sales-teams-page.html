@@ -3,10 +3,12 @@
     <h1>Sales teams</h1>
     <p class="crm-subtitle">Review workload and open opportunities by salesperson.</p>
   </div>
-  <button matButton="filled" [disabled]="!store.data()" (click)="edit()">
-    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
-    Add salesperson
-  </button>
+  @if (store.session.canManageSalespeople()) {
+    <button matButton="filled" [disabled]="!store.data()" (click)="edit()">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+      Add salesperson
+    </button>
+  }
 </header>
 @if (store.status() === 'invalid-data') {
   <p role="alert">Stored CRM data is invalid. No records were overwritten.</p>
@@ -25,18 +27,21 @@
         aria-label="Search salespeople"
         placeholder="Search salesperson or team…"
         #search
-        [value]="query()"      (input)="query.set(search.value)"
+        [value]="query()"
+        (input)="query.set(search.value)"
       />
     </label>
     @if (canClear()) {
-      <button matButton="outlined" type="button" (click)="clearSearch(search)">
-        Clear search
-      </button>
+      <button matButton="outlined" type="button" (click)="clearSearch(search)">Clear search</button>
     }
   </div>
   @if (!results().length) {
     <p class="result-empty" role="status">
-      {{ store.data()?.salespeople?.length ? 'No team members match your search.' : 'No team members yet.' }}
+      {{
+        store.data()?.salespeople?.length
+          ? 'No team members match your search.'
+          : 'No team members yet.'
+      }}
     </p>
   }
   <div class="cards">
@@ -61,20 +66,25 @@
             <small>Open pipeline</small>
           </div>
         </div>
-        <button matButton="outlined" [attr.aria-label]="'Edit ' + p.name" (click)="edit(p)">
-          <svg aria-hidden="true" viewBox="0 0 24 24">
-            <path d="m4 17-1 4 4-1 12-12-3-3L4 17Zm10-10 3 3" />
-          </svg>
-          Edit
-        </button>
-        <a
-          matButton
-          routerLink="/pipeline"
-          [info]="card.pipelineEntry"
-          [attr.aria-label]="'View pipeline for ' + p.name"
-        >
-          View pipeline
-        </a>
+        @if (store.session.canManageSalespeople()) {
+          <button matButton="outlined" [attr.aria-label]="'Edit ' + p.name" (click)="edit(p)">
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <path d="m4 17-1 4 4-1 12-12-3-3L4 17Zm10-10 3 3" />
+            </svg>
+            Edit
+          </button>
+        }
+
+        @if (card.canOpenPipeline) {
+          <a
+            matButton
+            routerLink="/pipeline"
+            [info]="card.pipelineEntry"
+            [attr.aria-label]="'View pipeline for ' + p.name"
+          >
+            View pipeline
+          </a>
+        }
       </section>
     }
   </div>

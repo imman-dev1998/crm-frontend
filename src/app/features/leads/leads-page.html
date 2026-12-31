@@ -3,10 +3,12 @@
     <h1>Leads</h1>
     <p class="crm-subtitle">Track, qualify and convert prospective customers.</p>
   </div>
-  <button matButton="filled" [disabled]="!store.data()" (click)="edit()">
-    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
-    New lead
-  </button>
+  @if (store.session.canEditSales()) {
+    <button matButton="filled" [disabled]="!store.data()" (click)="edit()">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg>
+      New lead
+    </button>
+  }
 </header>
 @if (store.status() === 'invalid-data') {
   <p role="alert">Stored CRM data is invalid. No records were overwritten.</p>
@@ -32,19 +34,32 @@
         type="search"
         aria-label="Search leads"
         placeholder="Search leads…"
-        [value]="query()"        (input)="query.set(search.value)"
+        [value]="query()"
+        (input)="query.set(search.value)"
       />
     </label>
-    <select #statusFilter aria-label="Lead status" [value]="status()" (change)="status.set(statusFilter.value)">
+    <select
+      #statusFilter
+      aria-label="Lead status"
+      [value]="status()"
+      (change)="status.set(statusFilter.value)"
+    >
       <option value="all">All statuses</option>
       @for (status of statuses; track status) {
         <option [value]="status">{{ status }}</option>
       }
     </select>
-    <select #ownerFilter aria-label="Lead salesperson" [value]="owner()" (change)="owner.set(ownerFilter.value)">
+    <select
+      #ownerFilter
+      aria-label="Lead salesperson"
+      [value]="owner()"
+      (change)="owner.set(ownerFilter.value)"
+    >
       <option value="all">All salespeople</option>
-      <option value="">Unassigned</option>
-      @for (person of store.data()?.salespeople; track person.id) {
+      @if (!store.session.restrictedCrm()) {
+        <option value="">Unassigned</option>
+      }
+      @for (person of store.salesOwners(); track person.id) {
         <option [value]="person.id">{{ person.name }}</option>
       }
     </select>
@@ -83,7 +98,9 @@
                 <small>{{ row.company }}</small>
               </td>
               <td>
-                <span class="crm-status badge" [attr.data-status]="lead.status">{{ lead.status }}</span>
+                <span class="crm-status badge" [attr.data-status]="lead.status">{{
+                  lead.status
+                }}</span>
               </td>
               <td>{{ row.score }} / 100</td>
               <td class="numeric">{{ row.amount }}</td>
@@ -98,7 +115,7 @@
               </td>
               <td>
                 <div class="actions">
-                  @if (lead.status !== 'Converted') {
+                  @if (store.session.canEditSales() && lead.status !== 'Converted') {
                     <button
                       matButton="outlined"
                       [attr.aria-label]="'Edit lead ' + lead.title"
@@ -107,7 +124,7 @@
                       Edit
                     </button>
                   }
-                  @if (lead.status === 'Qualified') {
+                  @if (store.session.canEditSales() && lead.status === 'Qualified') {
                     <button
                       matButton="outlined"
                       [attr.aria-label]="'Convert ' + lead.title"

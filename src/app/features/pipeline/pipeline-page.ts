@@ -9,6 +9,7 @@ import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import {
   Component,
   computed,
+  linkedSignal,
   DestroyRef,
   ElementRef,
   inject,
@@ -82,8 +83,13 @@ export class PipelinePage {
   protected readonly stages = STAGES;
   protected readonly query = signal('');
   protected readonly stage = signal('all');
-  protected readonly owner = signal('all');
-  protected readonly canClear = computed(() => this.query() !== '' || this.stage() !== 'all' || this.owner() !== 'all');
+  protected readonly owner = linkedSignal({
+    source: this.store.session.id,
+    computation: () => 'all',
+  });
+  protected readonly canClear = computed(
+    () => this.query() !== '' || this.stage() !== 'all' || this.owner() !== 'all',
+  );
 
   protected clearFilters(search: HTMLInputElement): void {
     this.query.set('');
@@ -228,8 +234,15 @@ export class PipelinePage {
   }
 
   protected async edit(record?: Opportunity, stage?: Stage) {
+    const persona = this.store.session.id();
     const { SalesRecordActions } = await import('../sales-records/sales-record-actions');
-    if (this.scope.destroyed) return;
+    if (
+      this.scope.destroyed ||
+      persona !== this.store.session.id() ||
+      !this.store.session.canEditSales() ||
+      (record && !this.store.data()?.opportunities.some(({ id }) => id === record.id))
+    )
+      return;
     const ref = openScopedDialog(
       this.scope,
       this.injector.get(SalesRecordActions).open({ kind: 'opportunity', record, stage }),

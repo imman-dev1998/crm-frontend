@@ -26,12 +26,15 @@
       }
       <mat-form-field appearance="outline">
         <mat-label>Salesperson</mat-label>
-        <mat-select formControlName="ownerId">
-          <mat-option value="">Unassigned</mat-option>
+        <mat-select formControlName="ownerId" [required]="!!options.requiredOwner">
+          @if (!options.requiredOwner) {
+            <mat-option value="">Unassigned</mat-option>
+          }
           @for (person of options.salespeople(); track person.id) {
             <mat-option [value]="person.id">{{ person.name }}</mat-option>
           }
         </mat-select>
+        <mat-error>Select a salesperson.</mat-error>
       </mat-form-field>
       @switch (kind) {
         @case ('lead') {
