@@ -110,6 +110,13 @@ M02 and M03 have no functional dependency on each other. After M05, Activities, 
 - **Independent QA evidence:** `npm.cmd run build` and `npm.cmd test -- --watch=false` passed, with 109/109 unit tests and the same non-blocking budget warning. With `CRM_AXE_PATH` set, `npm.cmd run test:e2e -- e2e/settings.spec.ts e2e/local-data.spec.ts e2e/sales-pipeline.spec.ts --workers=2` passed 23/23 on the first attempt. QA verified all applicable M09 criteria with no blockers, including confirmed reset with denied reads or writes: the in-memory baseline was restored, the session-only warning appeared, and saved data stayed unchanged. Keyboard checks passed, no horizontal overflow was observed at 320, 390 or 1440 px, and scoped axe scans found no violations.
 - **Regression evidence:** The full Chromium run finished with 71 first-attempt passes and one pass on retry. The unchanged M05 archive test intermittently found two confirmation dialogs on its first attempt, as previously observed in M08 verification. No M08 regression was observed.
 
+### Settings and demo grants follow-up (SET-01–UX-01)
+
+- **Scope:** Save the workspace preferences explicitly, keep currency read-only, show structured audit details, and add a Casey-only Role grants child of Settings. Preserve CRM record scope, backup, and reset.
+- **Verification:** Use the [store tests](../src/app/state/crm-store.spec.ts), both [Settings](../e2e/settings.spec.ts) and [demo account](../e2e/demo-account.spec.ts) Chromium suites, and the affected [Pipeline regressions](../e2e/sales-pipeline.spec.ts). Check zero-write legacy loads, one-write grant and audit changes, storage failure, replace-navigation on leaving Casey, keyboard focus, and local table overflow with axe enabled.
+- **Developer evidence:** `npm.cmd test -- --watch=false` passed 145/145; `npm.cmd run lint` and the production build passed. The build reported budget warnings for the initial bundle and shell stylesheet. With axe enabled, the serial Chromium run passed 34/36; after the Settings table layout fix, all four directly affected Settings and grant tests (including both prior failures) passed. Manual verification and independent acceptance are not recorded here.
+- **Acceptance:** Requires independent Code Review, QA and human acceptance; the earlier M09 acceptance does not cover this increment.
+
 ## M10 — Simulated Assistant and handoffs
 
 - **Objective and requirements:** Connect deterministic local assistance to existing CRM actions (FR-AI-01–FR-AI-05, FR-IN-02; BR-03, BR-12, BR-13, BR-15; VAL-07, VAL-08; NFR-08, NFR-09; WF-06, WF-07).

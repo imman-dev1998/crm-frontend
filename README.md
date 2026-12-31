@@ -114,7 +114,8 @@ The repository includes `wrangler.jsonc` for Cloudflare Workers Static Assets an
 - Data is stored locally in the browser and isolated from presentation components.
 - Logging out does not erase browser-local CRM records.
 - Use the CRM Settings reset control to clear demo data on a shared browser.
-- The sign-in experience is simulated and does not protect data or authenticate users.
+- Optional demo sign-in selects a fictional persona without credentials. Visibility is simulated, not authorization. Casey can revoke or restore non-admin previews via Settings → User grants. Persona switches, logout and refresh do not rewrite saved data.
+- Settings saves the Pipeline default, automatic stage probability and Assistant availability explicitly. The Assistant is available only when enabled and signed out. Valid legacy snapshots load without rewriting; once saved in the extended version-1 format, they cannot be reopened in older strict-reader builds.
 
 ## Code scaffolding
 

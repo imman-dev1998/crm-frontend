@@ -13,7 +13,7 @@ The approved MVP rules take precedence over the prototype. The architecture dete
 | ADR-01 | Angular version | Angular 22.x. |
 | ADR-02 | Workspace | Single Angular application at the repository root. |
 | ADR-03 | Organization | Feature-based with shared domain, state and data-access boundaries. |
-| ADR-04 | Routing | Nine module routes, default Overview, dialog-based record details. |
+| ADR-04 | Routing | Nine module routes, default Overview, dialog-based record details, and a Casey-only child route under Settings. |
 | ADR-05 | Loading | Eager Pipeline, lazy secondary routes. |
 | ADR-06 | State management | Angular Signals and injectable services. |
 | ADR-07 | Shared state | Single application-scoped CRM store with focused feature actions. Derive the filtered Pipeline activity count separately from global notifications. |
@@ -21,7 +21,7 @@ The approved MVP rules take precedence over the prototype. The architecture dete
 | ADR-09 | Monetary values | One currency per dataset (PHP by default; USD configurable). Integer minor units, two-decimal display and per-open-row half-up forecast rounding. No FX. |
 | ADR-10 | Date handling | Local calendar dates and an injectable date provider. |
 | ADR-11 | Data access | Local CRM repository and storage adapter. The repository validates the stored currency and uses configuration to seed new datasets. |
-| ADR-12 | Storage key and schema | `relay-crm-angular-v1`, separate from the prototype. Support only the current versioned schema with an explicit dataset currency. |
+| ADR-12 | Storage key and schema | `relay-crm-angular-v1`, separate from the prototype. Read both original and extended version-1 snapshots with an explicit dataset currency. |
 | ADR-13 | Forms | Typed Reactive Forms using the approved C24 limits alongside existing validation. |
 | ADR-14 | Styling and UI components | Apply the approved [SALES palette, typography and compact component styling](./references/old/sales-design-system.md#approved-crm-baseline) through CRM tokens, a custom SCSS theme and supported Angular Material APIs. |
 | ADR-15 | Drag and drop | Angular CDK Drag and Drop. |
@@ -59,14 +59,25 @@ Create only the boundaries needed by actual features. Pages coordinate user acti
 | `/sales-teams` | Salesperson cards, editing and open-pipeline shortcuts. |
 | `/reports` | Filtered forecasts, performance, outcomes and CSV export. |
 | `/inbox` | Communication history, logging, reading and handoff resolution. |
-| `/settings` | Preferences, persistence status, backup, reset and audit. |
+| `/settings` | Preferences, persistence status, backup, reset and audit. The lazy `/settings/role-grants` child is available only to Casey. |
 | `/demo-sign-in` | Optional, simulated sign-in on a lazy standalone page; not a CRM module. |
 
 Redirect the root and unknown routes to Overview. The assistant remains mounted across navigation, not on its own route. Keep record details in dialogs. Pass team shortcuts, notification filters and post-conversion context in memory; refresh retains only the module. Lazy secondary routes reduce initial loading at the cost of first-navigation loading. Avoid importing whole feature pages to reuse a dialog.
 
-The signed-out avatar opens the demo sign-in page with workspace chrome hidden. The Relay sign-in layout places the plum introduction to the left of the form above 760 px. At 760 px and below, the form stacks above the introduction. The page keeps fictional credentials local and reuses the typed demo form validation. Successful sign-in opens Overview. Cancel, Escape and Continue without signing in return to the originating workspace URL. All exits refocus the avatar. The origin is transient router context; direct entry or a reload of the sign-in page uses Overview as the return destination. Leaving cancels any pending simulation.
+The signed-out avatar opens the optional, credential-free persona selector. The Relay sign-in layout places the introduction beside the form above 760 px, and below it otherwise. Cancel, Escape and Continue without signing in return to the originating workspace URL, or Overview for direct entry or reload. Confirming a CRM persona opens Overview; Administrator opens Settings.
 
-The shell holds Jamie Lee's demo identity in memory across module navigation. The signed-in JL avatar toggles a non-modal disclosure under the trigger, with the fixed demo name and email (not the submitted form values). Tab reaches Log out; tabbing out of the disclosure or clicking outside dismisses it without redirecting focus. Escape closes the panel and restores avatar focus. Logout clears only the in-memory identity and focuses Demo sign-in; neither logout nor refresh changes the current workspace module or saved CRM dataset. Sign-in never authenticates users, uses a CID, gates any module or persists credentials.
+The [demo session](../src/app/state/demo-session.ts) keeps the active persona and temporary contact visibility in memory. The non-modal account disclosure shows the fictional name and role, and requires explicit confirmation to switch. Switching keeps the current module if available; otherwise it uses Settings for Administrator or Overview for a CRM persona. Escape closes the disclosure and restores avatar focus. Tabbing out and clicking outside dismiss it without moving focus. Logout and refresh clear persona visibility but retain the current module, and logout restores focus to Demo sign-in. Record drafts use the existing discard confirmation.
+
+### Persona preview (PS-01-PS-05)
+
+The [persona policy](../src/app/domain/demo-persona.ts) projects the existing CRM dataset before filtering, counters, aggregation and report export. Mutation actions confirm the same scope and validate links and duplicates against the complete dataset. This is a fictional preview, not authentication or an authorization boundary.
+
+Four enabled flags control which non-admin previews appear in both selectors. Casey is always enabled and is the only persona allowed to change grants, with confirmation. The flags never change CRM scope, ownership or access to the signed-out workspace. Navigating to Role grants without Casey redirects to Settings. Switching or logging out from Role grants replaces the child URL with Settings before applying the new session.
+
+- Nina sees all operational CRM records. Jamie uses salesperson ID `u1`; Rina uses the current members of Enterprise. Alex sees `u1` sales records read-only and the contacts related to them, without seeing other owners' sales records at those contacts. Casey sees Settings only. Full backup, audit, preference changes and reset are available to Casey and the signed-out workspace.
+- Activity and communication visibility follows the opportunity first, then any supported contact link. Jamie and Rina can see general activities and existing unlinked handoffs assigned to their owner or team. Alex must link activities to a visible opportunity. Jamie, Rina and Alex must link new communications to a visible opportunity or contact. Missing ownership or sharing metadata grants nothing.
+- An explicitly saved standalone contact is visible to its scoped creator for the active preview only, or via a qualifying relationship thereafter. Switching, logout and refresh clear the temporary exception; the contact remains saved and accessible signed out.
+- All active personas hide the Assistant. Signed-out users resume the existing shared mode and history unchanged. Persona transitions do not persist identity, touch prototype storage or write the existing Angular CRM snapshot.
 
 When the desktop assistant is docked and open, the disclosure opens beside it so the assistant controls remain unobstructed. Outside that state, the disclosure remains aligned with the avatar.
 
@@ -122,9 +133,9 @@ This keeps the notification independent of page state while sharing the date cla
 
 ## 5. Persistence and future integration
 
-Load through the local repository and validate the current snapshot version, its explicit `PHP` or `USD` currency, and its payload before publishing it to the store. A valid load does not write to storage or change currency, amounts or history. There is no legacy reader or currency fallback. Unknown schemas and invalid data, including missing or unsupported currency, remain untouched; display an error and suspend overwrites until confirmed reset. Seed fictional records with relative dates and the configured default currency only when the key is absent or reset is confirmed. If storage is unavailable or writing fails, retain in-memory changes and indicate session-only operation.
+Load through the local repository and validate version 1, its explicit `PHP` or `USD` currency, and its payload before publishing it to the store. A valid load does not write to storage or change currency, amounts or retained history. Only absent Pipeline and Assistant defaults or the absent grant map receive defaults (Board, enabled, all enabled). Accept original timestamp/text audit rows alongside complete structured rows. Unknown schemas and malformed values—including missing or unsupported currency and incomplete grants—remain untouched until confirmed reset. Seed fictional records with relative dates and configured currency only when the key is absent or reset is confirmed.
 
-Save once per successful logical operation rather than on keystrokes. Persist the dataset currency, records, history, settings, the latest 100 audit entries, assistant mode and latest 60 chat messages. Show ten audit entries in Settings. Export the complete current snapshot, including its currency code, as JSON. No migration of the original prototype, JSON import or multi-tab synchronization.
+Save once per successful logical operation rather than on keystrokes. A preference or grant change and its audit entry use one write based on the full dataset. If storage is unavailable or writing fails, keep both in memory and indicate session-only operation. Retain the latest 100 audit entries and 60 chat messages; show ten audits with time, actor, action, record and details in Settings. Export includes currency, effective preferences and grants. The previous strict reader cannot reopen an extended snapshot after a save or reset. No migration of the original prototype, JSON import or multi-tab synchronization.
 
 LocalStorage is synchronous and quota-limited, but adequate for a single-tab fictional dataset. Keep storage and transport types out of views. A future API can introduce asynchronous operations, DTO mapping, server validation and transactional workflows behind data access when the backend contract exists. Do not assume a snapshot maps directly to remote CRUD operations or add endpoints, interceptors, authentication or synchronization now.
 

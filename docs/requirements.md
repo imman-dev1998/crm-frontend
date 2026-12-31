@@ -28,7 +28,7 @@ Sources: [PDF pp. 1, 4–5](./references/old/relay-crm-documentation.pdf#page=1)
 | SCP-02 | Keep Proposal and Won as CRM stages only. Exclude quotations, orders, invoicing, payments, fulfillment, POS Shop, POS Restaurant, subscriptions, rental and other ERP workflows. Do not treat estimated value as collected revenue. |
 | SCP-03 | Exclude backend implementation, shared databases, authentication, enforced access roles, multi-user synchronization, external AI, real email, SMS, telephone calls and employee notifications. |
 | SCP-04 | Defer Clear chat, handoff reassignment and reopening, JSON restoration, individual record URLs and multi-tab synchronization. Do not migrate the original prototype dataset or add Angular legacy migration (C31–C33, C35, C37–C38). |
-| SCP-05 | Do not expand the baseline into calendars, attachments, bulk operations, imports, merging, custom fields/stages/scoring, multi-currency, advanced date-range reporting, marketing automation, configurable permissions or dark mode. |
+| SCP-05 | Do not expand the baseline into calendars, attachments, bulk operations, imports, merging, custom fields/stages/scoring, multi-currency, advanced date-range reporting, marketing automation, custom roles or record permissions, or dark mode. Fixed demo preview grants are not authorization. |
 
 ## 3. Functional requirements
 
@@ -38,7 +38,7 @@ Sources: [HTML layout](./references/old/relay-crm.html#L15), [initial state](./r
 
 | ID | Required behavior |
 |---|---|
-| FR-NAV-01 | Open Overview on fresh entry and after successful demo sign-in. List Overview first and Pipeline second. Provide sidebar navigation to the nine screens below, current-screen indication, workspace breadcrumb, demo avatar, activity notification and assistant toggle. |
+| FR-NAV-01 | Open Overview on fresh entry and after CRM persona sign-in; open Settings after Administrator sign-in. See PS-01-PS-05 in [architecture](./architecture.md#persona-preview-ps-01-ps-05). List Overview first and Pipeline second. Provide sidebar navigation to the nine screens below, current-screen indication, workspace breadcrumb, demo avatar, activity notification and assistant toggle. |
 | FR-NAV-02 | Route main screens with Angular Router. Open record details and forms in dialogs. On refresh retain the routed module, not temporary filters. Do not require record URLs (C36–C37). |
 | FR-NAV-03 | Provide live case-insensitive search, immediate filters, ascending/descending sorting on supported columns, empty states and links to related records where shown in the prototype. |
 | FR-NAV-04 | Show pending activity count in navigation, overdue plus due-today pending count on the notification, and Open plus Unread count for Inbox. The notification count and its destination list include all due pending activities, including general activities, regardless of Pipeline filters (C12). |
@@ -128,8 +128,20 @@ Sources: [PDF p. 3](./references/old/relay-crm-documentation.pdf#page=3), [setti
 
 | ID | Required behavior |
 |---|---|
-| FR-SET-01 | Enable or disable automatic stage probability. Show local persistence status, CRM-only scope, simulation limitations and the ten most recent audit entries. |
-| FR-SET-02 | Export the full local dataset as JSON, including its currency code. After explicit reset confirmation, replace local records, preferences, audit and assistant history with the fictional starting state in the configured default currency. Cancelling preserves existing data and currency. No currency switch, import or restore action (C16, C35). |
+| FR-SET-01 | Save workspace preferences explicitly. Show local persistence status, CRM-only scope, simulation limitations and the ten most recent audit entries. See SET-01 and AUD-01 below. |
+| FR-SET-02 | Export the full local dataset as JSON, including currency and demo grants. After explicit reset confirmation, replace records, preferences, grants, audit and assistant history with the fictional starting state in the configured default currency. Cancelling preserves existing data and currency. No currency switch, import or restore action (C16, C35). |
+
+Approved Settings increment:
+
+| ID | Acceptance criteria |
+| --- | --- |
+| SET-01 | Casey and the signed-out workspace can explicitly save Board/List, automatic stage probability and Assistant availability. Invalid and unchanged submissions do not write or add audit entries. Pipeline uses the saved default on entry and reload; its in-page view switch is temporary. The Assistant is available only when enabled and signed out. Disabling closes it without losing mode or conversation. |
+| SET-02 | Show read-only dataset currency and persistence status. Keep backup and confirmed reset for Casey and the signed-out workspace. Other personas see read-only Settings without audit, backup or reset. No preference or grant change relabels or converts a dataset. |
+| AUD-01 | Show up to ten recent entries with Time, Actor, Action, Record and Details. Preserve legacy details and mark missing metadata unavailable. Keep existing event coverage, capture current actor on new entries, and keep the latest 100. |
+| GR-01 | Casey alone can open Role grants under Settings, and is always enabled and cannot be revoked. The table lists all five fixed personas, with name, role, unchanged scope, status and action. Return to Settings after direct or history entry without Casey, refresh, logout or a successful switch away. |
+| GR-02 | Confirm changes for a named persona. Revoke and re-enable control both selectors, which reject stale selections. No-op, cancelled, unauthorized and invalid requests do not change grants, audit or records. |
+| DATA-01 | Read valid legacy PHP and USD snapshots without writing. Default only absent fields, preserve saved records and history, and write each change with its audit row once. If a write fails, keep both in memory and in backup, with session-only feedback. Preserve the prototype key and the confirmed reset recovery workflow. |
+| UX-01 | Provide accessible action names, visible focus and text status. Return focus to the grant row action after confirmation or cancellation and to User grants after Back to settings. Tables scroll locally at narrow widths. |
 
 ### Hybrid AI Assistant
 
@@ -219,9 +231,9 @@ Sources: [project instructions](../AGENTS.md), [PDF pp. 3, 5](./references/old/r
 | NFR-03 | Preserve the prototype's Segoe UI/system typography, plum navigation, teal accents, white panels, icons, avatars, badges, progress bars, sticky header/sidebar and dialog-based interactions. Retain horizontal scrolling for tables and boards. |
 | NFR-04 | Preserve responsive behavior: compact spacing at ≤1350 px, assistant overlay at ≤1180 px, icon navigation and two-column KPIs at ≤800 px, drawer navigation, single-column forms and full-width assistant at ≤520 px. Open the assistant initially at widths ≥1280 px. |
 | NFR-05 | Preserve visible keyboard focus, labeled fields and icon controls, current-page indication, keyboard submission, accessible dialogs and live feedback for errors, notifications and chat. |
-| NFR-06 | Persist an explicit `PHP` or `USD` dataset currency with CRM records, stage history, preferences, audit entries, assistant mode and conversation under the separate versioned Angular LocalStorage key. A valid current snapshot retains its stored currency, amounts and history regardless of the configured default. Unknown schemas and missing or unsupported currency follow NFR-07. Leave the prototype key untouched. Support one tab initially (C33, C38). |
+| NFR-06 | Persist an explicit `PHP` or `USD` dataset currency with CRM records, stage history, preferences, demo grants, audit entries, assistant mode and conversation under the separate versioned Angular LocalStorage key. A valid original or extended version-1 snapshot retains its stored currency, amounts and history regardless of the configured default. Unknown schemas and missing or unsupported currency follow NFR-07. Leave the prototype key untouched. Support one tab initially (C33, C38). |
 | NFR-07 | Seed fictional records with relative dates in the configured default currency on first use. If storage is unavailable, continue in memory and show session-only status. If stored data is invalid, preserve it for recovery, show an error and require confirmation before resetting; do not silently overwrite it (C16, C34). |
-| NFR-08 | Retain the latest 100 audit entries and 60 assistant messages. Keep opportunity history with the opportunity. Keep temporary search, filters, sort, board/list mode and panel visibility out of the persisted CRM dataset (C36). |
+| NFR-08 | Retain the latest 100 audit entries and 60 assistant messages. Keep opportunity history with the opportunity. Keep temporary search, filters, sort, in-page board/list changes, active persona and panel visibility out of the persisted CRM dataset (C36). |
 | NFR-09 | Keep data and assistant processing local. Use fictional records only, never hardcode secrets, and label simulated behavior accurately. Frontend checks are not production authorization. |
 | NFR-10 | Cover delivered functionality with relevant automated tests. Run applicable builds and tests and report actual outcomes. Do not treat the acceptance criteria below as executed results. |
 
