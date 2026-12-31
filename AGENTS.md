@@ -28,8 +28,8 @@
 
 Original references:
 
-- docs/references/relay-crm.html
-- docs/references/relay-crm-documentation.pdf
+- docs/references/old/relay-crm.html
+- docs/references/old/relay-crm-documentation.pdf
 
 Preserve the original prototype's UI/UX, functional requirements,
 business rules and workflows except where approved MVP decisions

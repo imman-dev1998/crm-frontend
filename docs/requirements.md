@@ -8,8 +8,8 @@ The [approved requirements analysis](./requirements-analysis.md) is the baseline
 
 | Source | How to read the references below |
 |---|---|
-| [HTML prototype](./references/relay-crm.html) | HTML links identify the original UI or behavior by starting line. They describe the baseline, not necessarily the approved change. |
-| [Module documentation and system flow](./references/relay-crm-documentation.pdf) | PDF page 1: scope; 2–3: modules; 4: opportunity lifecycle; 5: assistant flow, safeguards and limitations. |
+| [HTML prototype](./references/old/relay-crm.html) | HTML links identify the original UI or behavior by starting line. They describe the baseline, not necessarily the approved change. |
+| [Module documentation and system flow](./references/old/relay-crm-documentation.pdf) | PDF page 1: scope; 2–3: modules; 4: opportunity lifecycle; 5: assistant flow, safeguards and limitations. |
 | [Project instructions](../AGENTS.md) | Frontend, development, security and scope constraints. |
 | [Decision register](./requirements-analysis.md#9-original-findings-and-approved-mvp-decisions) | C identifiers identify explicit MVP decisions. Deferred items are not delivery requirements. |
 
@@ -17,7 +17,7 @@ Each ID identifies one requirement or scenario. Source notes apply to the rows i
 
 ## 2. Objectives, scope and exclusions
 
-Sources: [PDF pp. 1, 4–5](./references/relay-crm-documentation.pdf#page=1), [workspace](./references/relay-crm.html#L16), [settings](./references/relay-crm.html#L89), [analysis §10](./requirements-analysis.md#10-features-outside-project-scope), [project instructions](../AGENTS.md).
+Sources: [PDF pp. 1, 4–5](./references/old/relay-crm-documentation.pdf#page=1), [workspace](./references/old/relay-crm.html#L16), [settings](./references/old/relay-crm.html#L89), [analysis §10](./requirements-analysis.md#10-features-outside-project-scope), [project instructions](../AGENTS.md).
 
 | ID | Objective or boundary |
 |---|---|
@@ -34,7 +34,7 @@ Sources: [PDF pp. 1, 4–5](./references/relay-crm-documentation.pdf#page=1), [w
 
 ### Workspace and shared interaction
 
-Sources: [HTML layout](./references/relay-crm.html#L15), [initial state](./references/relay-crm.html#L44), [search, sorting and navigation](./references/relay-crm.html#L65), [dialogs](./references/relay-crm.html#L101), [PDF p. 1](./references/relay-crm-documentation.pdf#page=1).
+Sources: [HTML layout](./references/old/relay-crm.html#L15), [initial state](./references/old/relay-crm.html#L44), [search, sorting and navigation](./references/old/relay-crm.html#L65), [dialogs](./references/old/relay-crm.html#L101), [PDF p. 1](./references/old/relay-crm-documentation.pdf#page=1).
 
 | ID | Required behavior |
 |---|---|
@@ -46,7 +46,7 @@ Sources: [HTML layout](./references/relay-crm.html#L15), [initial state](./refer
 
 ### Overview
 
-Sources: [PDF p. 2](./references/relay-crm-documentation.pdf#page=2), [shared indicators](./references/relay-crm.html#L63), [Overview](./references/relay-crm.html#L85).
+Sources: [PDF p. 2](./references/old/relay-crm-documentation.pdf#page=2), [shared indicators](./references/old/relay-crm.html#L63), [Overview](./references/old/relay-crm.html#L85).
 
 | ID | Required behavior |
 |---|---|
@@ -55,7 +55,7 @@ Sources: [PDF p. 2](./references/relay-crm-documentation.pdf#page=2), [shared in
 
 ### Leads
 
-Sources: [PDF pp. 2, 4](./references/relay-crm-documentation.pdf#page=2), [list and KPIs](./references/relay-crm.html#L80), [forms and conversion](./references/relay-crm.html#L110), [status actions](./references/relay-crm.html#L142).
+Sources: [PDF pp. 2, 4](./references/old/relay-crm-documentation.pdf#page=2), [list and KPIs](./references/old/relay-crm.html#L80), [forms and conversion](./references/old/relay-crm.html#L110), [status actions](./references/old/relay-crm.html#L142).
 
 | ID | Required behavior |
 |---|---|
@@ -65,7 +65,7 @@ Sources: [PDF pp. 2, 4](./references/relay-crm-documentation.pdf#page=2), [list 
 
 ### Pipeline
 
-Sources: [PDF pp. 2, 4](./references/relay-crm-documentation.pdf#page=4), [board and list](./references/relay-crm.html#L75), [drag and drop](./references/relay-crm.html#L92), [forms, stages and details](./references/relay-crm.html#L113).
+Sources: [PDF pp. 2, 4](./references/old/relay-crm-documentation.pdf#page=4), [board and list](./references/old/relay-crm.html#L75), [drag and drop](./references/old/relay-crm.html#L92), [forms, stages and details](./references/old/relay-crm.html#L113).
 
 | ID | Required behavior |
 |---|---|
@@ -77,7 +77,7 @@ Sources: [PDF pp. 2, 4](./references/relay-crm-documentation.pdf#page=4), [board
 
 ### Contacts
 
-Sources: [PDF p. 2](./references/relay-crm-documentation.pdf#page=2), [contact list](./references/relay-crm.html#L81), [contact forms and links](./references/relay-crm.html#L108).
+Sources: [PDF p. 2](./references/old/relay-crm-documentation.pdf#page=2), [contact list](./references/old/relay-crm.html#L81), [contact forms and links](./references/old/relay-crm.html#L108).
 
 | ID | Required behavior |
 |---|---|
@@ -86,7 +86,7 @@ Sources: [PDF p. 2](./references/relay-crm-documentation.pdf#page=2), [contact l
 
 ### Activities
 
-Sources: [PDF p. 2](./references/relay-crm-documentation.pdf#page=2), [activity list](./references/relay-crm.html#L82), [form](./references/relay-crm.html#L117), [completion and reopening](./references/relay-crm.html#L146).
+Sources: [PDF p. 2](./references/old/relay-crm-documentation.pdf#page=2), [activity list](./references/old/relay-crm.html#L82), [form](./references/old/relay-crm.html#L117), [completion and reopening](./references/old/relay-crm.html#L146).
 
 | ID | Required behavior |
 |---|---|
@@ -96,7 +96,7 @@ Sources: [PDF p. 2](./references/relay-crm-documentation.pdf#page=2), [activity 
 
 ### Sales teams
 
-Sources: [PDF p. 3](./references/relay-crm-documentation.pdf#page=3), [salesperson cards](./references/relay-crm.html#L86), [form](./references/relay-crm.html#L118), [pipeline shortcut](./references/relay-crm.html#L149).
+Sources: [PDF p. 3](./references/old/relay-crm-documentation.pdf#page=3), [salesperson cards](./references/old/relay-crm.html#L86), [form](./references/old/relay-crm.html#L118), [pipeline shortcut](./references/old/relay-crm.html#L149).
 
 | ID | Required behavior |
 |---|---|
@@ -105,7 +105,7 @@ Sources: [PDF p. 3](./references/relay-crm-documentation.pdf#page=3), [salespers
 
 ### Reports
 
-Sources: [PDF p. 3](./references/relay-crm-documentation.pdf#page=3), [reports](./references/relay-crm.html#L87), [CSV export](./references/relay-crm.html#L134).
+Sources: [PDF p. 3](./references/old/relay-crm-documentation.pdf#page=3), [reports](./references/old/relay-crm.html#L87), [CSV export](./references/old/relay-crm.html#L134).
 
 | ID | Required behavior |
 |---|---|
@@ -115,7 +115,7 @@ Sources: [PDF p. 3](./references/relay-crm-documentation.pdf#page=3), [reports](
 
 ### Inbox
 
-Sources: [PDF pp. 3, 5](./references/relay-crm-documentation.pdf#page=3), [Inbox](./references/relay-crm.html#L88), [communication forms](./references/relay-crm.html#L119), [handoff](./references/relay-crm.html#L130).
+Sources: [PDF pp. 3, 5](./references/old/relay-crm-documentation.pdf#page=3), [Inbox](./references/old/relay-crm.html#L88), [communication forms](./references/old/relay-crm.html#L119), [handoff](./references/old/relay-crm.html#L130).
 
 | ID | Required behavior |
 |---|---|
@@ -124,7 +124,7 @@ Sources: [PDF pp. 3, 5](./references/relay-crm-documentation.pdf#page=3), [Inbox
 
 ### Settings
 
-Sources: [PDF p. 3](./references/relay-crm-documentation.pdf#page=3), [settings panel](./references/relay-crm.html#L89), [export and reset](./references/relay-crm.html#L152).
+Sources: [PDF p. 3](./references/old/relay-crm-documentation.pdf#page=3), [settings panel](./references/old/relay-crm.html#L89), [export and reset](./references/old/relay-crm.html#L152).
 
 | ID | Required behavior |
 |---|---|
@@ -133,7 +133,7 @@ Sources: [PDF p. 3](./references/relay-crm-documentation.pdf#page=3), [settings 
 
 ### Hybrid AI Assistant
 
-Sources: [PDF pp. 3, 5](./references/relay-crm-documentation.pdf#page=5), [modes and conversation](./references/relay-crm.html#L121), [local responses and actions](./references/relay-crm.html#L126), [keyboard controls](./references/relay-crm.html#L164).
+Sources: [PDF pp. 3, 5](./references/old/relay-crm-documentation.pdf#page=5), [modes and conversation](./references/old/relay-crm.html#L121), [local responses and actions](./references/old/relay-crm.html#L126), [keyboard controls](./references/old/relay-crm.html#L164).
 
 | ID | Required behavior |
 |---|---|
@@ -147,7 +147,7 @@ Sources: [PDF pp. 3, 5](./references/relay-crm-documentation.pdf#page=5), [modes
 
 ### Record integrity and lifecycle
 
-Sources: [PDF pp. 2–4](./references/relay-crm-documentation.pdf#page=2), [enumerations and defaults](./references/relay-crm.html#L30), [derived status and score](./references/relay-crm.html#L46), [record operations](./references/relay-crm.html#L108), [deletion guards](./references/relay-crm.html#L136), [analysis §7](./requirements-analysis.md#7-domain-entities-relationships-and-dependencies).
+Sources: [PDF pp. 2–4](./references/old/relay-crm-documentation.pdf#page=2), [enumerations and defaults](./references/old/relay-crm.html#L30), [derived status and score](./references/old/relay-crm.html#L46), [record operations](./references/old/relay-crm.html#L108), [deletion guards](./references/old/relay-crm.html#L136), [analysis §7](./requirements-analysis.md#7-domain-entities-relationships-and-dependencies).
 
 | ID | Rule |
 |---|---|
@@ -167,7 +167,7 @@ Sources: [PDF pp. 2–4](./references/relay-crm-documentation.pdf#page=2), [enum
 
 ### Calculations and display
 
-Sources: [PDF pp. 2–3](./references/relay-crm-documentation.pdf#page=3), [calculations](./references/relay-crm.html#L46), [lead totals](./references/relay-crm.html#L80), [dashboard and reports](./references/relay-crm.html#L85), [CSV](./references/relay-crm.html#L135).
+Sources: [PDF pp. 2–3](./references/old/relay-crm-documentation.pdf#page=3), [calculations](./references/old/relay-crm.html#L46), [lead totals](./references/old/relay-crm.html#L80), [dashboard and reports](./references/old/relay-crm.html#L85), [CSV](./references/old/relay-crm.html#L135).
 
 | ID | Rule |
 |---|---|
@@ -179,7 +179,7 @@ Sources: [PDF pp. 2–3](./references/relay-crm-documentation.pdf#page=3), [calc
 
 ### Form validation
 
-Sources: [PDF pp. 2–3, 5](./references/relay-crm-documentation.pdf#page=5), [field constraints](./references/relay-crm.html#L94), [record forms](./references/relay-crm.html#L108), [handoff form](./references/relay-crm.html#L130), [submission](./references/relay-crm.html#L155).
+Sources: [PDF pp. 2–3, 5](./references/old/relay-crm-documentation.pdf#page=5), [field constraints](./references/old/relay-crm.html#L94), [record forms](./references/old/relay-crm.html#L108), [handoff form](./references/old/relay-crm.html#L130), [submission](./references/old/relay-crm.html#L155).
 
 | ID | Validation |
 |---|---|
@@ -194,7 +194,7 @@ Sources: [PDF pp. 2–3, 5](./references/relay-crm-documentation.pdf#page=5), [f
 
 ## 5. User workflows
 
-Sources: [PDF p. 4: customer journey](./references/relay-crm-documentation.pdf#page=4), [PDF p. 5: assistant](./references/relay-crm-documentation.pdf#page=5), [HTML actions](./references/relay-crm.html#L138), [analysis §5](./requirements-analysis.md#5-user-workflows-and-functional-requirements).
+Sources: [PDF p. 4: customer journey](./references/old/relay-crm-documentation.pdf#page=4), [PDF p. 5: assistant](./references/old/relay-crm-documentation.pdf#page=5), [HTML actions](./references/old/relay-crm.html#L138), [analysis §5](./requirements-analysis.md#5-user-workflows-and-functional-requirements).
 
 | ID | User journey | Governing requirements |
 |---|---|---|
@@ -210,7 +210,7 @@ Sources: [PDF p. 4: customer journey](./references/relay-crm-documentation.pdf#p
 
 ## 6. Frontend non-functional requirements
 
-Sources: [project instructions](../AGENTS.md), [PDF pp. 3, 5](./references/relay-crm-documentation.pdf#page=5), [HTML styles and shell](./references/relay-crm.html#L7), [seed and persistence](./references/relay-crm.html#L32), [audit](./references/relay-crm.html#L51), [chat retention](./references/relay-crm.html#L124), [analysis §8](./requirements-analysis.md#8-existing-data-persistence-behavior).
+Sources: [project instructions](../AGENTS.md), [PDF pp. 3, 5](./references/old/relay-crm-documentation.pdf#page=5), [HTML styles and shell](./references/old/relay-crm.html#L7), [seed and persistence](./references/old/relay-crm.html#L32), [audit](./references/old/relay-crm.html#L51), [chat retention](./references/old/relay-crm.html#L124), [analysis §8](./requirements-analysis.md#8-existing-data-persistence-behavior).
 
 | ID | Constraint |
 |---|---|
@@ -227,7 +227,7 @@ Sources: [project instructions](../AGENTS.md), [PDF pp. 3, 5](./references/relay
 
 ## 7. Acceptance criteria
 
-These are verification scenarios, not test results. Use a fresh fictional dataset on its seed date for AC-01, without active filters. Other scenarios may use controlled fictional records. See [initial data and expected indicators](./requirements-analysis.md#84-initial-fictional-dataset), [HTML seed](./references/relay-crm.html#L32) and [recommended coverage](./requirements-analysis.md#12-recommended-automated-test-coverage).
+These are verification scenarios, not test results. Use a fresh fictional dataset on its seed date for AC-01, without active filters. Other scenarios may use controlled fictional records. See [initial data and expected indicators](./requirements-analysis.md#84-initial-fictional-dataset), [HTML seed](./references/old/relay-crm.html#L32) and [recommended coverage](./requirements-analysis.md#12-recommended-automated-test-coverage).
 
 | ID | Given / when | Expected result | Requirements |
 |---|---|---|---|

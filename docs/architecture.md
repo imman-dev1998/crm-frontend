@@ -2,7 +2,7 @@
 
 **Approved:** ADR-01 through ADR-20, including Angular Material with a custom SCSS theme and CDK drag and drop. See the [decision register and rationale](./decisions.md). This is the design baseline, not a record of completed implementation.
 
-[Project instructions](../AGENTS.md) · [MVP requirements](./requirements.md) · [Decision register](./requirements-analysis.md#9-original-findings-and-approved-mvp-decisions) · [HTML prototype](./references/relay-crm.html) · [Workflow documentation](./references/relay-crm-documentation.pdf)
+[Project instructions](../AGENTS.md) · [MVP requirements](./requirements.md) · [Decision register](./requirements-analysis.md#9-original-findings-and-approved-mvp-decisions) · [HTML prototype](./references/old/relay-crm.html) · [Workflow documentation](./references/old/relay-crm-documentation.pdf)
 
 ## 1. Approved architecture at a glance
 
@@ -23,7 +23,7 @@ The approved MVP rules take precedence over the prototype. The architecture dete
 | ADR-11 | Data access | Local CRM repository and storage adapter. The repository validates the stored currency and uses configuration to seed new datasets. |
 | ADR-12 | Storage key and schema | `relay-crm-angular-v1`, separate from the prototype. Support only the current versioned schema with an explicit dataset currency. |
 | ADR-13 | Forms | Typed Reactive Forms using the approved C24 limits alongside existing validation. |
-| ADR-14 | Styling and UI components | Apply the approved [SALES palette, typography and compact component styling](./references/sales-design-system.md#approved-crm-baseline) through CRM tokens, a custom SCSS theme and supported Angular Material APIs. |
+| ADR-14 | Styling and UI components | Apply the approved [SALES palette, typography and compact component styling](./references/old/sales-design-system.md#approved-crm-baseline) through CRM tokens, a custom SCSS theme and supported Angular Material APIs. |
 | ADR-15 | Drag and drop | Angular CDK Drag and Drop. |
 | ADR-16 | Charts and icons | Native CSS charts and prototype SVG icons. |
 | ADR-17 | Unit and integration testing | Vitest and Angular TestBed. |
@@ -130,7 +130,7 @@ LocalStorage is synchronous and quota-limited, but adequate for a single-tab fic
 
 Use matching Angular, Material and CDK 22.x releases with typed Reactive Forms. Import Material components selectively: navigation, toolbar, tables and sorting, cards, chips, form fields, inputs, native-adapter datepicker, selects, buttons, dialogs and snackbars where practical. Convert datepicker values to local calendar dates without UTC shifts. Material components must not define domain or storage types.
 
-**Visual baseline (ADR-14).** On December 29, 2026, the project owner approved the [CRM mapping of SALES styling](./references/sales-design-system.md#approved-crm-baseline). Use [CRM tokens](../src/styles/_tokens.scss) for custom components and the [light Material theme](../src/styles/_material-theme.scss). The [raw SALES tokens](./references/sales-tokens.css) are reference data, not a stylesheet to import. Use documented theme and component override APIs, not private DOM selectors or deep overrides.
+**Visual baseline (ADR-14).** On December 29, 2026, the project owner approved the [CRM mapping of SALES styling](./references/old/sales-design-system.md#approved-crm-baseline). Use [CRM tokens](../src/styles/_tokens.scss) for custom components and the [light Material theme](../src/styles/_material-theme.scss). The [raw SALES tokens](./references/old/sales-tokens.css) are reference data, not a stylesheet to import. Use documented theme and component override APIs, not private DOM selectors or deep overrides.
 
 **Button roles.** Use filled Material buttons for the primary action, outlined for supporting actions, and text for tertiary actions such as Cancel. Keep named icon-only utility controls compact and preserve link semantics for navigation. Use `crm-button-selection` with the existing `aria-pressed` state: the selected style uses a teal surface and an underline. Use `crm-button-danger` on outlined destructive triggers and filled confirmation buttons. Keep Cancel first in the confirmation focus order and retain the existing focus restoration.
 

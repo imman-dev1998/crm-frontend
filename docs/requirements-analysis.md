@@ -13,8 +13,8 @@ All three requested files were successfully inspected.
 | Reference | Inspection result |
 |---|---|
 | [AGENTS.md](../AGENTS.md) | Reviewed development instructions, architecture constraints, scope and approval requirements. |
-| [relay-crm.html](./references/relay-crm.html) | Inspected HTML structure, CSS, JavaScript, mock data, event handlers, validations, calculations and persistence logic. |
-| [relay-crm-documentation.pdf](./references/relay-crm-documentation.pdf) | Extracted and reviewed all five pages, including module documentation, business rules and both workflow diagrams' textual content. |
+| [relay-crm.html](./references/old/relay-crm.html) | Inspected HTML structure, CSS, JavaScript, mock data, event handlers, validations, calculations and persistence logic. |
+| [relay-crm-documentation.pdf](./references/old/relay-crm-documentation.pdf) | Extracted and reviewed all five pages, including module documentation, business rules and both workflow diagrams' textual content. |
 
 The analysis is based on source inspection and PDF content extraction. Browser-based interaction testing and visual comparison of rendered PDF pages were not performed.
 
@@ -84,7 +84,7 @@ The PDF defines ten functional areas across pages 2–3. All ten are represented
 
 The **Pipeline** is the initial application screen, not Overview.
 
-Source: [Navigation and initial application state](./references/relay-crm.html#L44).
+Source: [Navigation and initial application state](./references/old/relay-crm.html#L44).
 
 ### 3.2 Overview
 
@@ -117,7 +117,7 @@ Source: [Navigation and initial application state](./references/relay-crm.html#L
 - Displays the four highest-value open opportunities.
 - Stage distribution includes New, Qualified, Proposal and Won, but excludes Lost.
 
-Source: [Overview implementation](./references/relay-crm.html#L85).
+Source: [Overview implementation](./references/old/relay-crm.html#L85).
 
 ### 3.3 Leads
 
@@ -164,7 +164,7 @@ Source: [Overview implementation](./references/relay-crm.html#L85).
 
 Lead deletion is not implemented.
 
-Source: [Lead forms and conversion](./references/relay-crm.html#L110).
+Source: [Lead forms and conversion](./references/old/relay-crm.html#L110).
 
 ### 3.4 Pipeline
 
@@ -236,7 +236,7 @@ This is the application's central operational module.
 
 The default board displays New, Qualified, Proposal and Won. Lost is available through the All stages or Lost filter.
 
-Source: [Pipeline rendering](./references/relay-crm.html#L75) and [opportunity lifecycle logic](./references/relay-crm.html#L113).
+Source: [Pipeline rendering](./references/old/relay-crm.html#L75) and [opportunity lifecycle logic](./references/old/relay-crm.html#L113).
 
 ### 3.5 Contacts
 
@@ -470,7 +470,7 @@ The assistant is a global interface available alongside the main application, no
 
 The assistant uses keyword matching, local data queries and predefined templates. It is not a generative AI integration.
 
-Source: [Assistant implementation](./references/relay-crm.html#L121).
+Source: [Assistant implementation](./references/old/relay-crm.html#L121).
 
 ---
 
@@ -545,7 +545,7 @@ The assistant initially opens automatically when the viewport width is at least 
 
 Tables and Kanban boards support horizontal scrolling.
 
-Source: [Responsive styles](./references/relay-crm.html#L8).
+Source: [Responsive styles](./references/old/relay-crm.html#L8).
 
 ### 4.4 Reusable component candidates
 
@@ -803,7 +803,7 @@ The maximum achievable score with the current weights is actually **95**.
 
 Lead scoring is deterministic, not AI-generated.
 
-Source: [Lead scoring calculation](./references/relay-crm.html#L48).
+Source: [Lead scoring calculation](./references/old/relay-crm.html#L48).
 
 ### 6.3 Lead conversion rules
 
@@ -1055,7 +1055,7 @@ The HTML prototype uses the storage key:
 
 The entire application database is serialized as one JSON object.
 
-Source: [Storage initialization and loading](./references/relay-crm.html#L40).
+Source: [Storage initialization and loading](./references/old/relay-crm.html#L40).
 
 ### 8.2 Stored data
 
@@ -1139,7 +1139,7 @@ Calculated directly from the seed records:
 
 These values provide useful baseline expectations for future automated tests.
 
-Source: [Fictional seed data](./references/relay-crm.html#L32).
+Source: [Fictional seed data](./references/old/relay-crm.html#L32).
 
 ### 8.5 History retention
 
