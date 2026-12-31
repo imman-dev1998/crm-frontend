@@ -14,19 +14,31 @@
   @if (store.status() === 'session-only') {
     <p role="alert">Storage unavailable. Changes will last only for this session.</p>
   }
-  <label class="search">
-    <svg aria-hidden="true" viewBox="0 0 24 24">
-      <circle cx="10" cy="10" r="7" />
-      <path d="m15 15 6 6" />
-    </svg>
-    <input
-      type="search"
-      aria-label="Search contacts"
-      placeholder="Search contacts, companies or emails…"
-      #search
-      (input)="query.set(search.value)"
-    />
-  </label>
+  <div class="search-toolbar">
+    <label class="search">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <circle cx="10" cy="10" r="7" />
+        <path d="m15 15 6 6" />
+      </svg>
+      <input
+        type="search"
+        aria-label="Search contacts"
+        placeholder="Search contacts, companies or emails…"
+        #search
+        [value]="query()"      (input)="query.set(search.value)"
+      />
+    </label>
+    @if (canClear()) {
+      <button matButton="outlined" type="button" (click)="clearSearch(search)">
+        Clear search
+      </button>
+    }
+  </div>
+  @if (!rows().length) {
+    <p class="result-empty" role="status">
+      {{ store.data()?.contacts?.length ? 'No contacts match your search.' : 'No contacts yet.' }}
+    </p>
+  }
   <section class="panel">
     <h2 aria-live="polite">Contacts ({{ rows().length }})</h2>
     <div class="scroll" role="region" aria-label="Contact list" tabindex="0">
@@ -81,10 +93,6 @@
                   </button>
                 </div>
               </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td class="empty" colspan="6">No matching records.</td>
             </tr>
           }
         </tbody>

@@ -14,19 +14,31 @@
   @if (store.status() === 'session-only') {
     <p role="alert">Storage unavailable. Changes will last only for this session.</p>
   }
-  <label class="search">
-    <svg aria-hidden="true" viewBox="0 0 24 24">
-      <circle cx="10" cy="10" r="7" />
-      <path d="m15 15 6 6" />
-    </svg>
-    <input
-      type="search"
-      aria-label="Search salespeople"
-      placeholder="Search salesperson or team…"
-      #search
-      (input)="query.set(search.value)"
-    />
-  </label>
+  <div class="search-toolbar">
+    <label class="search">
+      <svg aria-hidden="true" viewBox="0 0 24 24">
+        <circle cx="10" cy="10" r="7" />
+        <path d="m15 15 6 6" />
+      </svg>
+      <input
+        type="search"
+        aria-label="Search salespeople"
+        placeholder="Search salesperson or team…"
+        #search
+        [value]="query()"      (input)="query.set(search.value)"
+      />
+    </label>
+    @if (canClear()) {
+      <button matButton="outlined" type="button" (click)="clearSearch(search)">
+        Clear search
+      </button>
+    }
+  </div>
+  @if (!results().length) {
+    <p class="result-empty" role="status">
+      {{ store.data()?.salespeople?.length ? 'No team members match your search.' : 'No team members yet.' }}
+    </p>
+  }
   <div class="cards">
     @for (card of results(); track card.person.id) {
       @let p = card.person;
@@ -64,8 +76,6 @@
           View pipeline
         </a>
       </section>
-    } @empty {
-      <p role="status" class="empty">No matching records.</p>
     }
   </div>
 }

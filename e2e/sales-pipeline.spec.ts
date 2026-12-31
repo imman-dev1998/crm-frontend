@@ -104,7 +104,7 @@ test('M05: board defaults, lane totals, sortable list, filtered KPIs and route-l
   await expect(page.locator('tbody tr')).toHaveCount(1);
   await expect(page.getByText('PHP 2,700.00', { exact: true })).toBeVisible();
   await search.fill('unmatched!');
-  await expect(page.getByText('No matching records.')).toBeVisible();
+  await expect(page.getByText('No opportunities match your filters.')).toBeVisible();
 
   await page.getByRole('link', { name: 'Leads', exact: true }).click();
   await expect(page.getByText('PHP 75,500.00', { exact: true })).toBeVisible();

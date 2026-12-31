@@ -39,7 +39,7 @@ export class ReportsPage {
   });
 
   // Drive both the visible report and CSV from one selection so owner filters cannot diverge.
-  private readonly selection = computed(() => {
+  protected readonly selection = computed(() => {
     const owner = this.ownerId();
     const records = this.store.data()?.opportunities ?? [];
     return owner === undefined ? records : records.filter(({ ownerId }) => ownerId === owner);
@@ -85,6 +85,11 @@ export class ReportsPage {
       performance: salespersonPerformance(data.salespeople, records, this.ownerId()),
     };
   });
+
+  protected clearFilters(ownerFilter: HTMLSelectElement): void {
+    this.owner.set('all');
+    ownerFilter.focus();
+  }
 
   protected exportCsv() {
     const data = this.store.data();

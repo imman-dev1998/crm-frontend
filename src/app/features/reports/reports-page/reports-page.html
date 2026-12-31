@@ -28,7 +28,17 @@
           <option [value]="'owner:' + person.id">{{ person.name }}</option>
         }
       </select>
+      @if (owner() !== 'all') {
+        <button matButton="outlined" type="button" (click)="clearFilters(ownerFilter)">
+          Clear filters
+        </button>
+      }
     </div>
+    @if (!selection().length) {
+      <p class="result-empty" role="status">
+        {{ data.opportunities.length ? 'No opportunities match this salesperson filter.' : 'No opportunities yet.' }}
+      </p>
+    }
     <app-dashboard-kpis [metrics]="view.kpis" />
     <div class="dashboard-grid">
       <section class="dashboard-panel" aria-labelledby="monthly-forecast">

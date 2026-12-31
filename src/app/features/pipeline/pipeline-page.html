@@ -44,6 +44,7 @@
         type="search"
         aria-label="Search opportunities"
         placeholder="Search opportunities…"
+        [value]="query()"
         (input)="query.set(search.value)"
       />
     </label>
@@ -70,8 +71,18 @@
         <option [value]="person.id" [selected]="owner() === person.id">{{ person.name }}</option>
       }
     </select>
+    @if (canClear()) {
+      <button matButton="outlined" type="button" (click)="clearFilters(search)">
+        Clear filters
+      </button>
+    }
   </div>
 
+  @if (!rows().length) {
+    <p class="result-empty" role="status">
+      {{ store.data()?.opportunities?.length ? 'No opportunities match your filters.' : 'No opportunities yet.' }}
+    </p>
+  }
   @if (view() === 'board') {
     <div class="scroll-region" role="region" aria-label="Pipeline board" tabindex="0">
       <div class="board" cdkDropListGroup [style.--lane-count]="lanes().length">
@@ -173,9 +184,6 @@
         }
       </div>
     </div>
-    @if (!rows().length) {
-      <p class="empty" role="status">No matching records.</p>
-    }
     <p class="hint">Drag cards to change stage, or open an opportunity and use Change stage.</p>
   } @else {
     @defer (on immediate) {
@@ -251,10 +259,6 @@
                       Edit
                     </button>
                   </td>
-                </tr>
-              } @empty {
-                <tr>
-                  <td colspan="8" class="empty">No matching records.</td>
                 </tr>
               }
             </tbody>

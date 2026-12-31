@@ -40,7 +40,17 @@
         <option [value]="option">{{ option }}</option>
       }
     </select>
+    @if (canClear()) {
+      <button matButton="outlined" type="button" (click)="clearFilters(search)">
+        Clear filters
+      </button>
+    }
   </div>
+  @if (!rows().length) {
+    <p class="result-empty" role="status">
+      {{ store.data()?.communications?.length ? 'No communications match your filters.' : 'No communications yet.' }}
+    </p>
+  }
   <section class="panel">
     <h2 aria-live="polite">Communications ({{ rows().length }})</h2>
     <div class="scroll-region" role="region" aria-label="Communication list" tabindex="0">
@@ -82,10 +92,6 @@
                   Open
                 </button>
               </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="6" class="empty">No matching communications.</td>
             </tr>
           }
         </tbody>

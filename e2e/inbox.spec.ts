@@ -150,7 +150,7 @@ test('AC-13: combine search and type, log a manual inquiry and read an incoming 
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText('Discovery meeting notes');
   await search.fill('Oak & Tide');
-  await expect(page.getByText('No matching communications.')).toBeVisible();
+  await expect(page.getByText('No communications match your filters.')).toBeVisible();
   await expect(badge(page, 1)).toBeVisible();
   await filter.selectOption('Inquiry');
   await expect(rows.first()).toContainText('New website inquiry');

@@ -48,7 +48,17 @@
         <option [value]="person.id">{{ person.name }}</option>
       }
     </select>
+    @if (canClear()) {
+      <button matButton="outlined" type="button" (click)="clearFilters(search)">
+        Clear filters
+      </button>
+    }
   </div>
+  @if (!rows().length) {
+    <p class="result-empty" role="status">
+      {{ store.data()?.leads?.length ? 'No leads match your filters.' : 'No leads yet.' }}
+    </p>
+  }
   <section class="panel">
     <h2 aria-live="polite">Leads ({{ rows().length }})</h2>
     <div class="scroll-region" role="region" aria-label="Lead list" tabindex="0">
@@ -108,10 +118,6 @@
                   }
                 </div>
               </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td class="empty" colspan="7">No matching records.</td>
             </tr>
           }
         </tbody>

@@ -30,6 +30,13 @@ export class SalesTeamsPage {
   protected readonly store = inject(CrmStore);
   private readonly dialog = inject(MatDialog);
   protected readonly query = signal('');
+  protected readonly canClear = computed(() => this.query() !== '');
+
+  protected clearSearch(search: HTMLInputElement): void {
+    this.query.set('');
+    search.focus();
+  }
+
   private readonly search = viewChild.required<ElementRef<HTMLInputElement>>('search');
   private readonly destroyRef = inject(DestroyRef);
   canLeave() {

@@ -13,7 +13,7 @@ test('Contacts: search, sort, inspect links and prevent linked deletion', async 
   await expect(page.getByText(/Cannot delete a contact/)).toBeVisible();
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   await search.fill('unmatched!');
-  await expect(page.getByText('No matching records.')).toBeVisible();
+  await expect(page.getByText('No contacts match your search.')).toBeVisible();
   await search.clear();
   const sort = page.getByRole('columnheader', { name: 'Contact', exact: true });
   await sort.click();
@@ -61,7 +61,7 @@ test('Sales teams: search, add, reject duplicate, edit and persist', async ({ pa
   await expect(page.locator('main section')).toHaveCount(2);
   await expect(page.getByText('PHP 40,600.00')).toBeVisible();
   await search.fill('unmatched!');
-  await expect(page.getByText('No matching records.')).toBeVisible();
+  await expect(page.getByText('No team members match your search.')).toBeVisible();
   await search.clear();
   await page.getByText('Add salesperson').click();
   await page.getByLabel('Full name').fill('Test Rep');
@@ -211,7 +211,7 @@ test('filtered Contacts restore the trigger when retained and search when remove
   await expect(detail.getByRole('button', { name: 'Edit contact', exact: true })).toBeFocused();
   await page.keyboard.press('Escape');
   await expect(search).toBeFocused();
-  await expect(page.getByText('No matching records.')).toBeVisible();
+  await expect(page.getByText('No contacts match your search.')).toBeVisible();
 
   await search.fill('Renamed Contact');
   await page.getByRole('button', { name: 'Edit contact Renamed Contact', exact: true }).click();
@@ -231,7 +231,7 @@ test('editing a filtered salesperson restores focus to the search if the card di
   await page.getByLabel('Email', { exact: true }).fill('renamed@relay.example');
   await page.getByRole('button', { name: 'Save', exact: true }).click();
   await expect(search).toBeFocused();
-  await expect(page.getByText('No matching records.')).toBeVisible();
+  await expect(page.getByText('No team members match your search.')).toBeVisible();
 });
 
 test('phone keyboard focus clears the sticky header and deletion error, with visible Material outlines', async ({

@@ -52,6 +52,27 @@ small,
 .muted {
   color: var(--crm-badge-neutral-text);
 }
+.search-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--crm-gap-controls);
+  margin-bottom: var(--crm-gap-panel);
+}
+.search-toolbar .search {
+  flex: 1 1 210px;
+  min-width: 0;
+  margin: 0;
+}
+.result-empty {
+  margin-bottom: var(--crm-gap-panel);
+  padding: 24px 16px;
+  border: 1px solid var(--crm-border);
+  border-radius: var(--crm-radius-panel);
+  background: var(--crm-surface);
+  color: var(--crm-text-muted);
+  text-align: center;
+}
 .panel {
   border-radius: var(--crm-radius-panel);
   overflow-wrap: anywhere;
@@ -117,5 +138,8 @@ tbody tr:hover {
   }
   .search {
     max-width: none;
+  }
+  .search-toolbar .search {
+    flex-basis: 100%;
   }
 }

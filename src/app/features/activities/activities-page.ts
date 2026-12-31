@@ -45,6 +45,15 @@ export class ActivitiesPage {
   protected readonly actions = injectActivityActions();
   protected readonly query = signal('');
   protected readonly owner = signal('all');
+  protected readonly canClear = computed(() => this.query() !== '' || this.status() !== 'All' || this.owner() !== 'all');
+
+  protected clearFilters(search: HTMLInputElement): void {
+    this.query.set('');
+    this.status.set('All');
+    this.owner.set('all');
+    search.focus();
+  }
+
   protected readonly status = signal('Pending');
   protected readonly sort = signal<Sort>({ active: 'due', direction: 'asc' });
   protected readonly statuses = [

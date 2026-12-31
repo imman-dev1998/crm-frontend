@@ -24,6 +24,14 @@ export class InboxPage {
   protected readonly types = COMMUNICATION_TYPES;
   protected readonly query = signal('');
   protected readonly type = signal('');
+  protected readonly canClear = computed(() => this.query() !== '' || this.type() !== '');
+
+  protected clearFilters(search: HTMLInputElement): void {
+    this.query.set('');
+    this.type.set('');
+    search.focus();
+  }
+
   protected readonly rows = computed(() => {
     const data = this.store.data();
     if (!data) return [];
