@@ -548,6 +548,30 @@ export class CrmStore {
     );
   }
 
+  setDemoGrant(value: unknown, enabled: boolean, confirmed: boolean): ChangeResult {
+    const data = this.fullData();
+    if (!data) return 'invalid-data';
+    const persona = DEMO_PERSONAS.find(({ id }) => id === value);
+    if (
+      !this.session.administrator() ||
+      !persona ||
+      persona.id === 'administrator' ||
+      typeof enabled !== 'boolean'
+    ) {
+      return 'invalid-record';
+    }
+    if (data.demoGrants[persona.id] === enabled) return 'unchanged';
+    if (confirmed !== true) return 'confirmation-required';
+    return this.commit(
+      { ...data, demoGrants: { ...data.demoGrants, [persona.id]: enabled } },
+      {
+        action: enabled ? 'Enable persona' : 'Revoke persona',
+        record: persona.id,
+        text: `${persona.name} — ${enabled ? 'Enabled' : 'Revoked'}.`,
+      },
+    );
+  }
+
   setAssistantMode(mode: AssistantMode): ChangeResult {
     if (!this.assistantAvailable()) return 'invalid-record';
     const data = this.data();

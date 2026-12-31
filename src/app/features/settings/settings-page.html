@@ -56,6 +56,15 @@
     <h3>Dataset currency</h3>
     <p>{{ store.currency() ?? 'Unavailable' }}</p>
   </div>
+  @if (store.session.administrator()) {
+    <div class="setting-row">
+      <div>
+        <h3>Demo personas</h3>
+        <p>Manage which fictional personas can be previewed.</p>
+      </div>
+      <a #grantsLink matButton="outlined" [routerLink]="['/settings', grantsPath]">User grants</a>
+    </div>
+  }
   <div class="setting-row">
     <div>
       <h3>Data persistence</h3>

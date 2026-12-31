@@ -1,20 +1,25 @@
 import { DatePipe, DOCUMENT } from '@angular/common';
 import {
+  afterNextRender,
   Component,
   DestroyRef,
   effect,
+  ElementRef,
   inject,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
+import { Router, RouterLink } from '@angular/router';
 import { Confirmation } from '../../core/confirmation';
 import { Feedback } from '../../core/feedback';
 import { DEFAULT_PREFERENCES } from '../../domain/crm';
+import { RETURN_FROM_ROLE_GRANTS, ROLE_GRANTS_PATH } from '../../layout/workspace-navigation';
 import { CrmStore } from '../../state/crm-store';
 
 @Component({
-  imports: [DatePipe, MatButton, ReactiveFormsModule],
+  imports: [DatePipe, MatButton, ReactiveFormsModule, RouterLink],
   templateUrl: './settings-page.html',
   styleUrl: './settings-page.scss',
 })
@@ -24,6 +29,10 @@ export class SettingsPage {
   private readonly feedback = inject(Feedback);
   private readonly document = inject(DOCUMENT);
   private readonly scope = inject(DestroyRef);
+  private readonly grantsLink = viewChild<unknown, ElementRef<HTMLAnchorElement>>('grantsLink', {
+    read: ElementRef,
+  });
+  protected readonly grantsPath = ROLE_GRANTS_PATH;
   protected readonly preferences = inject(NonNullableFormBuilder).group(DEFAULT_PREFERENCES);
 
   constructor() {
@@ -34,6 +43,9 @@ export class SettingsPage {
       if (editable && saved) this.preferences.enable();
       else this.preferences.disable();
     });
+    if (inject(Router).currentNavigation()?.extras.info === RETURN_FROM_ROLE_GRANTS) {
+      afterNextRender(() => this.grantsLink()?.nativeElement.focus());
+    }
   }
 
   protected savePreferences(): void {

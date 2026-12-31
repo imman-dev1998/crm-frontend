@@ -41,6 +41,10 @@ const canLeaveRecordPage: CanDeactivateFn<{ canLeave(): boolean | Observable<boo
 const canLeaveAssistantDraft: CanDeactivateFn<unknown> = () =>
   canCloseRecordDraft(inject(MatDialog));
 
+const canOpenRoleGrants: CanActivateFn = () =>
+  inject(DemoSession).administrator() ||
+  inject(Router).createUrlTree(['/', SETTINGS_NAVIGATION.path]);
+
 export function targetsRoleGrants(navigation: Navigation | null): boolean {
   const target = navigation?.finalUrl ?? navigation?.initialUrl;
   const segments = target?.root.children[PRIMARY_OUTLET]?.segments;
@@ -119,6 +123,12 @@ export const routes: Routes = [
         canDeactivate: [canLeaveAssistantDraft],
         loadComponent: () =>
           import('./features/settings/settings-page').then((m) => m.SettingsPage),
+      },
+      {
+        path: ROLE_GRANTS_PATH,
+        canActivate: [canOpenRoleGrants],
+        loadComponent: () =>
+          import('./features/settings/role-grants-page').then((m) => m.RoleGrantsPage),
       },
     ],
   },

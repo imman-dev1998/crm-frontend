@@ -1,0 +1,57 @@
+<header>
+  <h1>Role grants</h1>
+  <p class="crm-subtitle">
+    These grants control fictional persona previews, not real access to data.
+  </p>
+  <a matButton="outlined" routerLink="/settings" [info]="returnInfo">Back to settings</a>
+</header>
+
+<section class="panel" aria-labelledby="demo-grants">
+  <h2 id="demo-grants">Demo personas</h2>
+  @if (!store.data()) {
+    <p class="empty">Grants are unavailable while stored CRM data is invalid.</p>
+  }
+  <div class="table-scroll" role="region" aria-label="Scroll demo persona grants" tabindex="0">
+    <table aria-labelledby="demo-grants">
+      <thead>
+        <tr>
+          <th scope="col">Name</th>
+          <th scope="col">Role</th>
+          <th scope="col">Scope</th>
+          <th scope="col">Status</th>
+          <th scope="col">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (persona of personas; track persona.id) {
+          <tr>
+            <th scope="row">{{ persona.name }}</th>
+            <td>{{ persona.role }}</td>
+            <td>{{ scopes[persona.id] }}</td>
+            @if (persona.id === 'administrator') {
+              <td>Current administrator</td>
+              <td>—</td>
+            } @else if (store.data()) {
+              @let enabled = store.demoGrants()[persona.id];
+              @let action = enabled ? 'Revoke' : 'Enable';
+              <td>{{ enabled ? 'Enabled' : 'Revoked' }}</td>
+              <td>
+                <button
+                  matButton="outlined"
+                  type="button"
+                  [attr.aria-label]="action + ' ' + persona.name"
+                  (click)="confirmGrant(persona, !enabled)"
+                >
+                  {{ action }}
+                </button>
+              </td>
+            } @else {
+              <td>Unavailable</td>
+              <td>—</td>
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</section>
