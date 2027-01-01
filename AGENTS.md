@@ -83,6 +83,20 @@ Additional architectural decisions require human approval.
 - Avoid unnecessary abstractions and dependencies.
 - Keep mock data outside presentation components.
 
+### Naming Conventions
+
+- Follow the Angular Style Guide and approved project naming conventions.
+- Use kebab-case for source files, directories, routes, and CSS classes.
+- Use PascalCase for classes, interfaces, and types.
+- Use camelCase for variables, properties, methods, and functions.
+- Use uppercase snake_case for fixed constants.
+- Use the app- prefix for component selectors and the configured camelCase convention for attribute directives.
+- Keep component, template, stylesheet, and test filenames consistent. Use .spec.ts for unit tests.
+- Use business-domain names for feature folders and descriptive names for reusable components and services.
+- Avoid temporary or milestone-specific names in permanent application and infrastructure identifiers.
+- Preserve existing public routes, persistence keys, and deployment identifiers unless an approved migration requires changes.
+- Check naming consistency during code review. Do not rename unrelated files solely for style.
+
 ### TypeScript
 
 - Use strict type checking and typed domain models.
