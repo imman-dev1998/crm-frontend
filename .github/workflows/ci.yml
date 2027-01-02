@@ -25,6 +25,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
         with:
+          fetch-depth: 2
           persist-credentials: false
 
       - name: Set up Node.js
@@ -38,6 +39,15 @@ jobs:
           npm install --global npm@12.2.3 --ignore-scripts --no-audit --no-fund
           node --version
           test "$(npm --version)" = "12.2.3"
+
+      - name: Verify browser test selection
+        run: node --test scripts/select-browser-tests.test.mjs
+
+      - name: Select browser test scope
+        id: scope
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/select-browser-tests.mjs
 
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
@@ -60,12 +70,17 @@ jobs:
           test -s "$CRM_AXE_PATH"
 
       - name: Browser regression suite
-        run: npm run test:e2e -- --workers=1 --retries=0 --reporter=list
+        env:
+          BROWSER_SPECS: ${{ steps.scope.outputs.specs }}
+        run: |
+          read -r -a specs <<< "$BROWSER_SPECS"
+          npm run test:e2e -- --workers=1 --retries=0 --reporter=list "${specs[@]}"
 
       - name: Production asset smoke test
         run: node scripts/verify-demo-build.mjs
 
       - name: Archive the verified static build
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: crm-demo-${{ github.sha }}

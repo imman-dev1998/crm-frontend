@@ -30,14 +30,28 @@ if using the Cloudflare GitHub integration.
 
 ## CI and release gates
 
-`.github/workflows/ci.yml` checks relevant main branch pushes, pull requests targeting main,
-and manual requests without deploying. It installs locked dependencies, audits advisories,
-runs lint, Vitest, production build and the Chromium regression suite, and verifies compiled
-assets with the same CSP and header rules in a loopback-only smoke-test server.
+The [CRM CI workflow](../.github/workflows/ci.yml) keeps one `verify` job for all pushes to
+`main`, pull requests targeting `main`, and manual runs. Every run installs locked dependencies,
+audits advisories, runs lint and the full Vitest suite, builds for production, and checks compiled
+assets with the same CSP and header rules in a loopback-only smoke-test server. CI does not deploy.
+
+| Change or event | Chromium coverage |
+|---|---|
+| PR modifying only mapped page templates/styles, mapped E2E specs, or existing documentation in the allowlist | Workspace and filter suites (including axe), plus the union of affected browser specs. |
+| PR with shared or high-risk changes, an unmapped path, an addition/deletion/rename/type change, or an empty or unreliable comparison | Full suite. |
+| Push to `main` or manual run | Full suite, including when validating a PR revision on a branch by manual dispatch. |
+
+The [selector](../scripts/select-browser-tests.mjs) compares the PR merge checkout to its verified
+base parent and logs the scope and reason. It does not accept a change label or PR-supplied list of
+test commands. If review identifies wider impact than the map covers, verify the full suite before
+acceptance. Pass/fail evidence from a targeted PR run is not release evidence.
+
 The audit command fails for high or critical advisories; review any remaining advisories for
 actual release-blocking risks. The E2E runner enables the pinned axe-core 4.11.1 by setting
 `CRM_AXE_PATH` explicitly, not by relying on an optional environment on the developer's PC.
-A successful CI run archives only the browser output, named with the commit SHA, for seven days.
+Only a successful push or manual CI run on `main` archives the verified browser output as
+`crm-demo-<full commit SHA>` for seven days. The staging workflow still promotes that exact ZIP
+by CI run ID, SHA, artifact identity, and digest, without rebuilding or bypassing approval.
 
 Verify independently reviewed changes and documented human acceptance. Check GitHub Actions for a
 successful run on the exact commit intended for release. Review security findings and test scope:

@@ -98,6 +98,11 @@ npm.cmd run test:e2e
 
 Automated axe checks supplement, but do not replace, a manual WCAG 2.2 AA review.
 
+For a scoped change, run the affected Playwright specs with axe enabled. The `verify` CI job
+uses targeted browser coverage for explicitly mapped pull requests and full coverage for
+unmapped, high-risk, `main`, and manual runs. See [CI and release gates](docs/deployment.md#ci-and-release-gates)
+for selection rules and the exact-revision release requirement.
+
 ## Production build
 
 ```bash
