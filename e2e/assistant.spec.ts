@@ -175,7 +175,14 @@ for (const [company, request] of [
     await ask(panel, request);
     await expect(handoff).toBeVisible();
     await expect(handoff.getByLabel('Request details')).toHaveValue(request);
-    await button(handoff, 'Cancel').press('Enter');
+    await expect(handoff.getByRole('textbox', { name: 'Subject' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(handoff.getByRole('combobox', { name: 'Assigned salesperson' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(handoff.getByRole('textbox', { name: 'Request details' })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(button(handoff, 'Cancel')).toBeFocused();
+    await page.keyboard.press('Enter');
     await expect(handoff).toBeHidden();
     expect((await readData(page)).communications).toEqual(data.communications);
   });

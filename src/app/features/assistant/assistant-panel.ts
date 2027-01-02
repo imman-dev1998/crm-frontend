@@ -353,6 +353,7 @@ export class AssistantPanel {
                 ...recordDialog,
                 data: text,
                 autoFocus: 'input',
+                delayFocusTrap: false,
               },
             ),
           );
