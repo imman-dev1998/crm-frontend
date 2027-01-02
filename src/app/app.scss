@@ -350,6 +350,14 @@ svg {
   }
 }
 
+@media ($breakpoint-mobile < width <= $breakpoint-icon-navigation) {
+  .breadcrumb {
+    // Let the page name move below the prefix before it reaches the header actions.
+    flex-wrap: wrap;
+    row-gap: var(--crm-gap-small);
+  }
+}
+
 @media (max-width: $breakpoint-mobile) {
   .workspace {
     grid-template-columns: minmax(0, 1fr);

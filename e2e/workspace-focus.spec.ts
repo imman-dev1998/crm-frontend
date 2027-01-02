@@ -51,6 +51,66 @@ async function checkRecordAction(page: Page, action: Locator) {
   await expectVisibleFocus(action);
 }
 
+for (const width of [520, 521, 530, 550, 560, 800, 801]) {
+  test(`signed-out Contacts keeps shell controls readable at ${width} CSS px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/contacts');
+    await expect(page.getByRole('heading', { name: 'Contacts', exact: true })).toBeVisible();
+
+    const header = page.getByRole('banner');
+    const menu = header.getByRole('button', { name: 'Open navigation' });
+    const assistant = header.getByRole('button', { name: 'AI Assistant' });
+    const due = header.getByRole('link', { name: /^Due activities:/ });
+    const account = header.getByRole('button', { name: 'Demo sign-in' });
+    const navigation = page.getByRole('navigation', { name: 'Workspace' });
+    const breadcrumb = header.locator('.breadcrumb');
+    await expect(breadcrumb.locator('strong')).toHaveText('Contacts');
+
+    if (width === 520) {
+      await expect(navigation).toBeHidden();
+      await tabTo(page, menu);
+      await expectVisibleFocus(menu);
+    } else {
+      await expect(menu).toBeHidden();
+      const contacts = navigation.getByRole('link', { name: 'Contacts', exact: true });
+      await expect(contacts).toHaveAttribute('aria-current', 'page');
+      await expect(contacts.locator('.nav-label')).toHaveCSS(
+        'display',
+        width <= 800 ? 'none' : 'block',
+      );
+      await tabTo(page, contacts);
+      await expectVisibleFocus(contacts);
+    }
+
+    const breadcrumbRight = await breadcrumb.evaluate(
+      (element) => element.getBoundingClientRect().right,
+    );
+    const labels = width === 520 ? ['strong'] : ['.breadcrumb-prefix', 'strong'];
+    for (const selector of labels) {
+      const textRight = await breadcrumb.locator(selector).evaluate((element) => {
+        const text = document.createRange();
+        text.selectNodeContents(element);
+        return text.getBoundingClientRect().right;
+      });
+      expect(textRight, `unclipped breadcrumb text: ${selector}`).toBeLessThanOrEqual(
+        breadcrumbRight,
+      );
+    }
+
+    for (const control of [assistant, due, account]) {
+      await tabTo(page, control);
+      await expectVisibleFocus(control);
+    }
+
+    const table = page.getByRole('region', { name: 'Contact list' });
+    await expect(table.getByRole('table', { name: 'Contacts' })).toBeVisible();
+    expect(await table.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true);
+    expect(await page.locator('html').evaluate((root) => root.scrollWidth)).toBe(width);
+
+    if (width === 521) await auditAccessibility(page);
+  });
+}
+
 for (const width of [320, 768, 1440]) {
   test(`workspace keyboard focus stays visible at ${width} CSS px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
