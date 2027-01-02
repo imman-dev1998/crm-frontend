@@ -12,6 +12,8 @@ Each milestone can be tested once its listed dependencies are available. Use fic
 
 Before implementation of a milestone, inspect affected files and requirements, identify components and dependencies, and present the scoped plan for approval as directed by [AGENTS.md](../AGENTS.md). Obtain approval before dependency installation or Git commits or pushes. This document does not authorize those actions.
 
+Apply the [risk-based verification strategy](../AGENTS.md#testing-and-verification-strategy) to new changes. Reuse valid evidence and run full browser regression for high-risk changes and release candidates. Targeted CI does not replace independent review, independent QA against the applicable acceptance criteria, or human acceptance. Historical verification records and milestone-specific criteria below are unchanged.
+
 ### Dependency order
 
 | Milestone | Depends on | Completion status |

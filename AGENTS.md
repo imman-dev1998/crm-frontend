@@ -215,13 +215,13 @@ After implementation:
 
 ### Testing and Verification Strategy
 
-- During implementation, run targeted tests for changed functionality and directly affected dependencies.
-- Before accepting a completed feature or fix, run the full unit test suite, production build, lint checks, and applicable targeted E2E tests.
-- Before releasing, run the complete regression suite, including E2E and applicable accessibility and security checks.
+- During implementation, run the smallest sufficient tests for the changed behavior and directly affected dependencies. Record the scope and reuse successful evidence if the relevant inputs have not changed.
+- Before accepting a feature or fix, require lint, the full unit suite, a production build, and applicable browser and accessibility checks. Reuse valid CI evidence instead of repeating equivalent local checks.
+- In CI, keep the `verify` job on pull requests to `main`, pushes to `main`, and manual runs. Narrow only the browser suite for explicitly mapped, low-risk pull requests; retain the workspace and axe baseline, locked install, dependency audit, lint, full unit suite, production build, and production asset smoke test.
+- Use full browser regression when a change affects shared or high-risk behavior, configuration, security controls, or test infrastructure, or when the impact or comparison cannot be established. All `main` promotion candidates require full regression and applicable accessibility and security verification on the exact revision. See [CI and release gates](docs/deployment.md#ci-and-release-gates).
 - Preserve independent code review and QA verification for application code changes.
 - Do not repeat successful checks without relevant changes or new evidence.
 - Report actual verification results and any checks that could not run.
-- Run the smallest sufficient set of tests during implementation. Run the full unit suite and production build once before final acceptance. Reserve full E2E regression testing for releases or high-risk changes. Reuse valid verification evidence and avoid duplicate execution. Summarize passing tests and investigate failures only.
 
 ## Agent Workflow and Handoffs
 
